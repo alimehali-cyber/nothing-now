@@ -53,9 +53,12 @@ Requirements: JDK 17 and the Android SDK with platform 35.
 `minSdk` is 31 because the player needs OpenGL ES 3 and the modern asset APIs.
 
 The **release** build is the one to install: R8 minifies and shrinks the code,
-and the 289 MB of clips, rigs and equipment are deflated inside the zip (they
-compress about 3x), which brings the APK to roughly 100 MB — smaller than the
-300 MB an unpacked-assets build weighs, and under Play's 150 MB base-module cap.
+and the 289 MB of clips, rigs and equipment are deflated inside the zip instead
+of being stored raw, which brings the APK to **148 MB** (155,088,866 bytes on the
+first CI build) — less than half of the ~304 MB an unpacked-assets build weighs,
+and just under Play's 150 MB base-module cap. The clips compress about 3x on
+their own; the equipment meshes compress closer to 2x, which is why the package
+does not land nearer 100 MB.
 
 Signing: set `YAL_KEYSTORE`, `YAL_KEYSTORE_PASSWORD`, `YAL_KEY_ALIAS` and
 `YAL_KEY_PASSWORD` in the environment to sign with your own key; without them
@@ -132,12 +135,12 @@ correct about what the movement is, but cues for 583 movements are shared by
 pattern rather than written per movement: two different squats can show the same
 two sentences. That is the honest trade, and the app's Method page says so.
 
-Consequence for size: with the assets stored raw the package is about 300 MB,
+Consequence for size: with the assets stored raw the package is about 304 MB,
 which is past Play's 150 MB base-module cap. Deflated in the zip — how the
-release build packs them — the same library lands around 100 MB, so the release
-APK is both the smaller artifact and the one that fits Play. The clips are read
-with `AssetManager.open(...).readBytes()`, so inflating them costs a few
-milliseconds per clip load and nothing else.
+release build packs them — the same library lands at 148 MB, so the release APK
+is both the smaller artifact and the one that fits Play, though with only two
+megabytes to spare. The clips are read with `AssetManager.open(...).readBytes()`,
+so inflating them costs a few milliseconds per clip load and nothing else.
 
 The animations are keyframe-solved poses, so joint angles are close but not
 measured. Muscle highlighting is approximate. Neither is a substitute for a
