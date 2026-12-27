@@ -107,7 +107,7 @@ fun ProfileScreen(
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(strings.historyTitle, strings.experienceName(profile.experience), Modifier.weight(1f), Palette.amber)
+                StatTile(strings.trainingTitle, strings.experienceName(profile.experience), Modifier.weight(1f), Palette.amber)
                 StatTile(strings.daysLabel, strings.n(profile.daysPerWeek), Modifier.weight(1f), Palette.mint)
                 StatTile(strings.minutesLabel, strings.n(profile.minutesPerSession), Modifier.weight(1f), Palette.azure)
             }

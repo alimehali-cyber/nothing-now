@@ -103,8 +103,8 @@ interface Strings {
     fun bodyTypeName(value: BodyType): String
     fun bodyTypeNote(value: BodyType): String
     val bodyDisclaimer: String
-    val historyTitle: String
-    val historyBody: String
+    val trainingTitle: String
+    val trainingBody: String
     fun experienceName(value: Experience): String
     fun experienceNote(value: Experience): String
     val goalTitle: String
@@ -405,8 +405,8 @@ class FaStrings : Strings {
         BodyType.UNSURE -> "از حالت میانه شروع می‌کنیم و بعد از چهار هفته با روند وزن تنظیمش می‌کنیم."
     }
     override val bodyDisclaimer = "این دسته‌بندی تقدیر نیست؛ فقط کالری و حجم را کمی جابه‌جا می‌کند."
-    override val historyTitle = "سابقه‌ی تمرین"
-    override val historyBody = "چند وقت است منظم با وزنه تمرین می‌کنی؟"
+    override val trainingTitle = "سابقه‌ی تمرین"
+    override val trainingBody = "چند وقت است منظم با وزنه تمرین می‌کنی؟"
     override fun experienceName(value: Experience) = when (value) {
         Experience.BEGINNER -> "تازه شروع کرده‌ام"
         Experience.INTERMEDIATE -> "یک تا سه سال"

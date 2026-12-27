@@ -27,6 +27,7 @@ import app.yal.fit.data.Sex
 import app.yal.fit.ui.theme.Palette
 import app.talktofit.exerciseplayer.Exercise
 import app.talktofit.exerciseplayer.ExercisePlayer
+import app.talktofit.exerciseplayer.ExerciseSex
 import app.talktofit.exerciseplayer.ExerciseTheme
 
 /**
@@ -73,7 +74,7 @@ fun ThreeDExercise(
             exercise = exercise,
             library = state.playerLibrary,
             modifier = Modifier.fillMaxSize(),
-            sex = if (sex == Sex.MALE) Sex.MALE else Sex.FEMALE,
+            sex = if (sex == Sex.MALE) ExerciseSex.MALE else ExerciseSex.FEMALE,
             playing = playing,
             speed = speed,
             frame = frame,

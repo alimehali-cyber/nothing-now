@@ -263,7 +263,7 @@ fun OnboardingScreen(
                 }
 
                 STEP_HISTORY -> {
-                    StepHeader(strings.historyTitle, strings.historyBody)
+                    StepHeader(strings.trainingTitle, strings.trainingBody)
                     Experience.entries.forEach { level ->
                         ChoiceTile(
                             title = strings.experienceName(level),
@@ -322,7 +322,7 @@ fun OnboardingScreen(
                         ReviewRow(strings.heightLabel, strings.n(height))
                         ReviewRow(strings.weightLabel, strings.kg(weight))
                         ReviewRow(strings.bodyTitle, strings.bodyTypeName(body))
-                        ReviewRow(strings.historyTitle, strings.experienceName(experience))
+                        ReviewRow(strings.trainingTitle, strings.experienceName(experience))
                         ReviewRow(strings.goalTitle, strings.goalName(goal))
                         ReviewRow(strings.daysLabel, strings.n(days))
                         ReviewRow(strings.minutesLabel, strings.minutes(minutes))

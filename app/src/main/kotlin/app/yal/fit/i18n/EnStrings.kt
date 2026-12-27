@@ -122,8 +122,8 @@ class EnStrings : Strings {
         BodyType.UNSURE -> "We start in the middle and adjust after four weeks of body weight data."
     }
     override val bodyDisclaimer = "This is not destiny; it only nudges calories and volume."
-    override val historyTitle = "Training history"
-    override val historyBody = "How long have you been training with weights?"
+    override val trainingTitle = "Training history"
+    override val trainingBody = "How long have you been training with weights?"
     override fun experienceName(value: Experience) = when (value) {
         Experience.BEGINNER -> "Just starting"
         Experience.INTERMEDIATE -> "One to three years"
