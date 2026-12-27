@@ -61,7 +61,8 @@ maintenance.
 **What the app shows.** The plan page shows the *direction* — a small deficit,
 maintenance, or a small surplus — and a protein range, not a calorie figure. The
 calorie and macro numbers are still computed and documented here, but a number
-that rests on an equation is not presented in the app as if it were a measurement. Two weeks of body weight is the measurement.
+that rests on an equation is not presented in the app as if it were a measurement.
+Two weeks of body weight is the measurement.
 
 **Protein.** 1.5–2.1 g/kg depending on goal, plus 0.1 g/kg from age 45 and
 0.2 g/kg from 60, because protein needs rise slightly with age and in a deficit.
