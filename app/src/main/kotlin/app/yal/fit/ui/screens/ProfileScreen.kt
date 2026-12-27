@@ -1,0 +1,250 @@
+package app.yal.fit.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import app.yal.fit.AppState
+import app.yal.fit.data.Lang
+import app.yal.fit.data.Sex
+import app.yal.fit.ui.components.GlassCard
+import app.yal.fit.ui.components.HairLine
+import app.yal.fit.ui.components.Label
+import app.yal.fit.ui.components.NoteBox
+import app.yal.fit.ui.components.PrimaryButton
+import app.yal.fit.ui.components.Quiet
+import app.yal.fit.ui.components.SecondaryButton
+import app.yal.fit.ui.components.SectionTitle
+import app.yal.fit.ui.components.StatTile
+import app.yal.fit.ui.components.Tag
+import app.yal.fit.ui.theme.Palette
+
+@Composable
+fun ProfileScreen(
+    state: AppState,
+    onEdit: () -> Unit,
+    onMethod: () -> Unit,
+) {
+    val strings = state.strings
+    val profile = state.data.profile ?: return
+    var expanded by remember { mutableStateOf<String?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        Text(strings.profileTitle, style = MaterialTheme.typography.headlineLarge, color = Palette.text)
+
+        // --- who
+        GlassCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(
+                    Modifier
+                        .size(58.dp)
+                        .clip(CircleShape)
+                        .background(Palette.mint.copy(alpha = 0.18f))
+                        .border(1.dp, Palette.mint.copy(alpha = 0.4f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        profile.name.trim().take(1).ifBlank { strings.appName.take(1) },
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Palette.mint,
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        profile.name.ifBlank { strings.profileTitle },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Palette.text,
+                    )
+                    Text(strings.profileSummary, style = MaterialTheme.typography.labelSmall, color = Palette.textQuiet)
+                }
+                Tag(strings.goalName(profile.goal), Palette.mint)
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(strings.ageLabel, strings.n(profile.age), Modifier.weight(1f), Palette.azure)
+                StatTile(strings.heightLabel, strings.n(profile.heightCm), Modifier.weight(1f), Palette.lilac)
+                StatTile(strings.currentWeight, strings.kg(state.data.weights.lastOrNull()?.kg ?: profile.weightKg), Modifier.weight(1f), Palette.mint)
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(strings.historyTitle, strings.experienceName(profile.experience), Modifier.weight(1f), Palette.amber)
+                StatTile(strings.daysLabel, strings.n(profile.daysPerWeek), Modifier.weight(1f), Palette.mint)
+                StatTile(strings.minutesLabel, strings.n(profile.minutesPerSession), Modifier.weight(1f), Palette.azure)
+            }
+            Spacer(Modifier.height(16.dp))
+            PrimaryButton(strings.editProfile, modifier = Modifier.fillMaxWidth(), onClick = onEdit)
+        }
+
+        // --- language and body
+        GlassCard {
+            Label(strings.languageLabel)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Segment(strings.lang == Lang.FA, "فارسی") { state.setLang(Lang.FA) }
+                Segment(strings.lang == Lang.EN, "English") { state.setLang(Lang.EN) }
+            }
+            Spacer(Modifier.height(18.dp))
+            HairLine()
+            Spacer(Modifier.height(18.dp))
+            Label(strings.bodyModelLabel)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Segment(state.data.bodyModel == Sex.MALE, strings.bodyLabel(Sex.MALE)) { state.setBodyModel(Sex.MALE) }
+                Segment(state.data.bodyModel == Sex.FEMALE, strings.bodyLabel(Sex.FEMALE)) { state.setBodyModel(Sex.FEMALE) }
+            }
+            Spacer(Modifier.height(8.dp))
+            Quiet(strings.bodyModelNote)
+        }
+
+        // --- the method and the small print
+        GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(18.dp)) {
+            RowRow(
+                title = strings.methodTitle,
+                onClick = onMethod,
+            )
+            Spacer(Modifier.height(12.dp))
+            HairLine()
+            Spacer(Modifier.height(12.dp))
+            RowRow(
+                title = strings.licensesTitle,
+                onClick = { expanded = if (expanded == "licenses") null else "licenses" },
+            )
+            AnimatedVisibility(visible = expanded == "licenses") {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Quiet(strings.licensesBody)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            HairLine()
+            Spacer(Modifier.height(12.dp))
+            RowRow(
+                title = strings.disclaimerTitle,
+                onClick = { expanded = if (expanded == "disclaimer") null else "disclaimer" },
+            )
+            AnimatedVisibility(visible = expanded == "disclaimer") {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Quiet(strings.disclaimerBody)
+                }
+            }
+        }
+
+        NoteBox(strings.safetyBody, accent = Palette.azure)
+
+        SecondaryButton(
+            strings.resetData,
+            modifier = Modifier.fillMaxWidth(),
+        ) { confirmReset = true }
+
+        Text(
+            strings.versionLabel + " 1.0.0",
+            style = MaterialTheme.typography.labelSmall,
+            color = Palette.textQuiet,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            containerColor = Palette.deep,
+            titleContentColor = Palette.text,
+            textContentColor = Palette.textSoft,
+            title = { Text(strings.resetData) },
+            text = { Text(strings.resetBody) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmReset = false
+                    state.resetEverything()
+                }) { Text(strings.resetConfirm, color = Palette.coral) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text(strings.cancel, color = Palette.textSoft) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun RowRow(title: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = Palette.text, modifier = Modifier.weight(1f))
+        androidx.compose.material3.Icon(
+            Icons.Rounded.ArrowForward,
+            contentDescription = null,
+            tint = Palette.textQuiet,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun Segment(selected: Boolean, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+            .border(
+                1.dp,
+                if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
+                RoundedCornerShape(50),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 9.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) Palette.mint else Palette.textSoft,
+        )
+    }
+}

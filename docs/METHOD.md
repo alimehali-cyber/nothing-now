@@ -1,0 +1,290 @@
+# How the plan is built, and what it will not promise
+
+Every number in this app is produced by `domain/Science.kt` and assembled by
+`domain/Planner.kt`. This document explains where those numbers come from, why
+the choices were made, and where the evidence runs out.
+
+Three rules hold everywhere:
+
+1. **Prefer the boring, well-replicated finding.** Weekly sets, proximity to
+   failure, protein, adherence and sleep explain most of the result. The plan is
+   built on those and stops there.
+2. **Leave room to be corrected.** Any estimate that depends on the individual —
+   starting loads, calorie needs, twelve-week gains — is presented as a range or
+   a starting point, never as a target the app claims to know.
+3. **Say when something is a judgement.** Where a decision is coaching practice
+   rather than a measured effect (session order, warm-up length), this page calls
+   it that.
+
+---
+
+## 1. Energy
+
+**Resting rate.** Mifflin-St Jeor (1990):
+
+```
+men:   10 × kg + 6.25 × cm − 5 × age + 5
+women: 10 × kg + 6.25 × cm − 5 × age − 161
+```
+
+It is the most accurate of the simple equations for the general population and it
+is wrong in predictable ways: it overestimates for very heavy bodies and
+underestimates for very lean, muscular ones. This is why totals are rounded to 25
+kcal and framed as a two-week starting point, not a prescription.
+
+**Daily use.** Resting rate × an activity factor set by chosen training days:
+
+| Sessions per week | Factor |
+|---|---|
+| 0–2 | 1.35 |
+| 3 | 1.45 |
+| 4 | 1.55 |
+| 5 | 1.65 |
+| 6+ | 1.75 |
+
+Minus 0.05 from age 60 and another 0.05 from 70. The factors assume the training
+you selected plus an ordinary day — not a job on your feet for ten hours. People
+who move a lot for work eat more than the app says; the two-week adjustment
+advice in the app exists for exactly that.
+
+**Deficit.** 20 % of daily use, capped at 600 kcal, then adjusted ±100 kcal for
+self-described softer or leaner body types. A floor of 1.1 × resting rate applies
+so the plan cannot produce a crash diet. Expected rate is about 0.5 % of body
+weight per week, which is the range where most of the loss is fat rather than
+muscle when protein and training are in place.
+
+**Surplus.** Modest on purpose: 300 kcal for lean, 200 kcal typical, 150 kcal for
+someone who describes themselves as softer (where a large surplus mostly adds fat).
+Strength goals get a small 100 kcal surplus; health and endurance goals aim at
+maintenance.
+
+**What the app shows.** The plan page shows the *direction* — a small deficit,
+maintenance, or a small surplus — and a protein range, not a calorie figure. The
+calorie and macro numbers are still computed and documented here, but a number
+that rests on an equation is not presented in the app as if it were a measurement. Two weeks of body weight is the measurement.
+
+**Protein.** 1.5–2.1 g/kg depending on goal, plus 0.1 g/kg from age 45 and
+0.2 g/kg from 60, because protein needs rise slightly with age and in a deficit.
+The 1.6 g/kg plateau in the meta-analytic data is the anchor; the ranges above it
+are margins, not extra benefit.
+
+**Fat.** 0.85 g/kg, minimum 40 g. **Carbohydrate.** The remainder, minimum 50 g.
+
+**High body-fat correction.** When BMI is above 30, protein and fat are calculated
+on a reference weight — the weight at BMI 27 plus 25 % of the excess — instead of
+total body weight. Otherwise a 140 kg person is told to eat 250 g of protein for
+no added benefit.
+
+---
+
+## 2. Training
+
+**Split by available days.**
+
+| Days | Split |
+|---|---|
+| 1–2 | full body |
+| 3 | full body, three different sessions |
+| 4 | upper / lower |
+| 5 | upper / lower / push / pull / legs |
+| 6 | push / pull / legs twice |
+
+Training each muscle twice a week is the default because frequency at equal
+weekly volume has little effect on hypertrophy but makes each session shorter and
+more repeatable — which is what makes a plan survive a busy week.
+
+**Session structure.**
+
+```
+warm-up (2 movements, ~5 min, rotating)
+main lift        — the heaviest, most technical movement of the day
+secondary lift   — same pattern family, moderate load
+accessory        — 1–2 isolation or single-leg movements
+core             — anti-extension / anti-rotation
+conditioning     — optional, goal dependent
+cool-down (2 movements, rotating)
+```
+
+Warm-up and cool-down rotate by day of the week so the same two movements are not
+repeated every session. If the chosen minutes cannot fit the template, accessory
+items are dropped from the end first, then secondary, then the least important
+main lift — the first exercise is never cut. On deload weeks, sets are halved
+(rounded up to at least one) and the top set is not taken close to failure.
+
+**Sets, reps and rest by goal.**
+
+| Goal | Main | Secondary | Accessory | Rest (main) |
+|---|---|---|---|---|
+| Muscle | 3–4 × 6–10 | 3 × 8–12 | 3 × 10–15 | 150 s |
+| Strength | 4–5 × 3–5 | 3 × 5–8 | 3 × 8–12 | 180 s |
+| Fat loss | 3 × 6–10 | 3 × 10–15 | 3 × 12–15 | 120 s |
+| Health | 3 × 8–12 | 2 × 10–15 | 2 × 12–15 | 120 s |
+| Endurance | 3 × 10–15 | 3 × 12–20 | 2 × 15–20 | 90 s |
+
+Rest gets +10 s from age 40 and +15 s from 50: recovery between sets slows with
+age and the sessions get worse, not better, when rest is cut to save time.
+
+**Proximity to failure.** Expressed as reps in reserve (RIR): 2 for main lifts on
+a muscle goal, 1 for accessories, 2–3 for health and endurance. Sets are not
+programmed to failure — the evidence shows similar hypertrophy a rep or two short
+of it, with less fatigue and better technique, and the app would rather you came
+back on Thursday.
+
+**Weekly volume.** Sets per muscle per week, counting a movement as a full set for
+its primary muscle and half a set for muscles with a 25–50 % share:
+
+| Experience | Minimum | Target | Upper useful |
+|---|---|---|---|
+| Beginner | 4 | 8–12 | 16 |
+| Intermediate | 6 | 12–18 | 22 |
+| Advanced | 8 | 14–20 | 26 |
+
+These are volume *landmarks* from the dose-response literature and current
+coaching practice. The upper figure is where extra sets stop buying much, not a
+safety limit.
+
+**Progression.** Double progression: stay in the rep range, add a rep when you can
+keep the target RIR, add load when the top of the range is reached on all sets.
+The session screen pre-fills last session's weight and adds one increment when the
+last set hit the top of the range. It is deliberately unexciting: linear progress
+stops working after a few months and the app does not pretend otherwise.
+
+**Deloads.** Week 6 and 12 for beginners, 5 and 10 for intermediate, 4, 8 and 12
+for advanced. Half the sets, same movements, no testing.
+
+---
+
+## 3. Cardio
+
+| Goal | Sessions | Minutes |
+|---|---|---|
+| Fat loss | 3 | 35 |
+| Health | 3 | 30 |
+| Endurance | 4 | 40 |
+| Muscle | 2 | 25 |
+| Strength | 1 | 20 |
+
+Cardio is placed away from the hardest lower-body session where the schedule
+allows it, and low-impact options are ordered first for people over 55 or with
+knee pain. The WHO guideline of 150–300 minutes of moderate activity per week is
+the floor the health goal aims at, not a target the app enforces.
+
+---
+
+## 4. What twelve weeks looks like
+
+Population ranges, not promises. The low end is what happens when life interferes;
+the high end needs good sleep, enough food and near-perfect attendance.
+
+| Goal | Muscle | Strength | Weight |
+|---|---|---|---|
+| Muscle | ×0.6–1.3 of the experience rate | +15–30 % (beginner), +6–12 % (trained) | up |
+| Fat loss | — | +10–20 % (beginner), +4–10 % (trained) | −2.5 % to −5.5 % |
+| Strength | 0.6–1.8 kg | +18–32 % (beginner), +4–9 % (advanced) | — |
+| Health | — | +15–30 % (beginner) | — |
+
+Experience rates before adjustment: 1.0 kg of muscle per month for a beginner,
+0.5 for intermediate, 0.25 for advanced; ×0.65 for women, ×0.6 over 55, ×0.9 for
+a softer starting point. Strength percentages shrink with training age and by
+about 30 % over 55.
+
+Anyone who promises more than this — or who prints a single number instead of a
+range — is selling something.
+
+---
+
+## 5. Starting loads and calibration
+
+First-session weights are estimates from body weight, movement pattern, training
+age, sex and age:
+
+```
+ratio  = pattern base × training-age factor × limb factor
+load   = ratio × body weight   (adjusted for machine/cable, age, sex)
+```
+
+Bodyweight-only movements start at body weight with no added load. The app shows
+the estimate *and* a range, labels it an estimate, and switches to your own logged
+weights from the second session onward.
+
+For anyone who would rather not guess, the exercise page and the first set of a
+movement offer a **calibration**: two or three easy sets, well short of failure,
+starting at about 45 % of the estimate. After each set you say whether it felt
+light, right or heavy; light climbs by 20 %, heavy drops to 85 %, and the first
+"right" becomes the working weight. It takes a few minutes, it is stored per
+exercise, and from then on the suggestion comes from that number instead of a
+formula. Logged sets always outrank it.
+
+---
+
+## 6. Exercise selection
+
+* Only movements whose 3D clip ships with the app can be programmed.
+* Movements you are not equipped for are excluded by equipment set, not by wish.
+* Movements whose recorded `safety` list intersects your reported painful joints
+  are excluded; the remaining library still covers every movement pattern.
+* A main lift is compound and free-weight where one exists for the pattern;
+  machines and cables fill in for accessories and for beginners who need the
+  stability.
+* Each movement carries cues, the mistakes that matter for it, and what to
+  progress to next.
+
+---
+
+## 7. The 3D layer
+
+The player renders a rigged skeleton with skinned equipment, driven by keyframed
+poses. It is a teaching tool: joint angles are close to the reference footage but
+not measured, muscle highlighting is an approximation of a share, and it cannot
+see you. It is not a form check.
+
+---
+
+## 8. Where this stops
+
+* Not medical advice, and not a diagnosis. Joint pain, chest pain, dizziness,
+  pregnancy, recent surgery, or a BMI well into the highest range are reasons to
+  talk to a clinician before starting — the app says this on the way in.
+* No injury prediction. The app removes movements flagged for the joints you
+  reported and nothing more.
+* No claim about fat loss beyond the energy balance above; adherence explains more
+  of the outcome than any macro split.
+* The calorie estimate is an estimate. Two weeks of weight data beats it every
+  time, and the app tells you to adjust there rather than defend the number.
+
+---
+
+## Sources
+
+1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly
+   resistance training volume and increases in muscle mass. *J Sports Sci.*
+   2017;35(11):1073-1082.
+2. Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy
+   adaptations between low- vs. high-load resistance training: a systematic review
+   and meta-analysis. *J Strength Cond Res.* 2017;31(12):3508-3523.
+3. Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of resistance
+   training proximity-to-failure on skeletal muscle hypertrophy. *Sports Med.*
+   2023;53(3):649-665.
+4. Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and
+   meta-regression of the effect of protein supplementation on resistance
+   training-induced gains in muscle mass and strength. *Br J Sports Med.*
+   2018;52(6):376-384.
+5. Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural
+   bodybuilding contest preparation: nutrition and supplementation. *J Int Soc
+   Sports Nutr.* 2014;11:20.
+6. Aragon AA, Schoenfeld BJ. Magnitude and composition of the energy surplus for
+   maximizing muscle hypertrophy. *J Strength Cond Res.* 2020;34(3):885-889.
+7. Mifflin MD, St Jeor ST, Hill LA, et al. A new predictive equation for resting
+   energy expenditure in healthy individuals. *Am J Clin Nutr.* 1990;51(2):241-247.
+8. Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020
+   guidelines on physical activity and sedentary behaviour. *Br J Sports Med.*
+   2020;54(24):1451-1462.
+9. Ralston GW, Kilgore L, Wyatt FB, Baker JS. Weekly training frequency effects on
+   strength gain: a meta-analysis. *Sports Med Open.* 2018;4:36.
+10. Schoenfeld BJ, Pope ZK, Benik FM, et al. Longer interset rest periods enhance
+    muscle strength and hypertrophy in resistance-trained men. *J Strength Cond
+    Res.* 2016;30(7):1805-1812.
+11. Israetel M, Hoffmann J, Smith CW. *Scientific Principles of Hypertrophy
+    Training.* RP Strength Publishing; 2020.
+12. Ratamess NA, Alvar BA, Evetoch TK, et al. Progression models in resistance
+    training for healthy adults. *Med Sci Sports Exerc.* 2009;41(3):687-708.

@@ -1,0 +1,476 @@
+package app.yal.fit.i18n
+
+import app.yal.fit.data.BodyType
+import app.yal.fit.data.EquipmentAccess
+import app.yal.fit.data.Experience
+import app.yal.fit.data.Focus
+import app.yal.fit.data.Goal
+import app.yal.fit.data.ItemRole
+import app.yal.fit.data.Lang
+import app.yal.fit.data.Limitation
+import app.yal.fit.data.Metric
+import app.yal.fit.data.Pattern
+import app.yal.fit.data.ProgramItem
+import app.yal.fit.data.Sex
+import app.yal.fit.data.Split
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+class EnStrings : Strings {
+    override val lang = Lang.EN
+    override val isRtl = false
+
+    override val appName = "YAL"
+    override val tagline = "Training that follows the evidence"
+    override val tabToday = "Today"
+    override val tabPlan = "Plan"
+    override val tabProgress = "Trends"
+    override val tabMe = "You"
+
+    override val next = "Next"
+    override val back = "Back"
+    override val skip = "Skip"
+    override val done = "Done"
+    override val cancel = "Cancel"
+    override val save = "Save"
+    override val edit = "Edit"
+    override val close = "Close"
+    override val start = "Start"
+    override val pause = "Pause"
+    override val play = "Play"
+    override val resume = "Resume"
+
+    override fun n(value: Int) = value.toString()
+    override fun n(value: Float, decimals: Int): String {
+        val rounded = if (decimals == 0) value.roundToInt().toString() else {
+            val factor = if (decimals == 1) 10 else 100
+            val scaled = (value * factor).roundToInt()
+            val whole = scaled / factor
+            val rest = abs(scaled % factor)
+            "$whole" + "." + rest.toString().padStart(decimals, '0')
+        }
+        return rounded
+    }
+    override fun sets(value: Int) = if (value == 1) "1 set" else "$value sets"
+    override fun reps(low: Int, high: Int) = "$low to $high reps"
+    override fun repsExact(value: Int) = if (value == 1) "1 rep" else "$value reps"
+    override fun seconds(value: Int) = "$value s"
+    override fun minutes(value: Int) = "$value min"
+    override fun kg(value: Float) = "${n(value, if (value % 1f == 0f) 0 else 1)} kg"
+    override fun kgRange(low: Float, high: Float) = "${kg(low)} to ${kg(high)}"
+    override fun percent(low: Float, high: Float) = "${n(low, 0)}% to ${n(high, 0)}%"
+    override fun relativeDay(offset: Int) = when (offset) {
+        0 -> "today"
+        1 -> "tomorrow"
+        2 -> "in two days"
+        else -> "in $offset days"
+    }
+    override fun date(iso: String): String {
+        val parts = iso.split("-")
+        if (parts.size != 3) return iso
+        val month = parts[1].toIntOrNull() ?: return iso
+        val names = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        return "${parts[2].trimStart('0')} ${names.getOrElse(month - 1) { "" }} ${parts[0]}"
+    }
+    override fun weekdayShort(offsetFromSaturday: Int) =
+        listOf("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri").getOrElse(offsetFromSaturday) { "" }
+    override fun prescription(item: ProgramItem, isometric: Boolean): String = when {
+        item.role == ItemRole.CARDIO -> minutes(item.minutes)
+        isometric -> "${sets(item.sets)} × ${seconds(item.repLow)} to ${seconds(item.repHigh)}"
+        else -> "${sets(item.sets)} × ${reps(item.repLow, item.repHigh)}"
+    }
+    override fun restOf(seconds: Int) = "Rest ${this.seconds(seconds)}"
+    override val setsLabel = "Set"
+    override val repsLabel = "Reps"
+    override val kgLabel = "kg"
+    override val rirLabel = "Reps in reserve"
+    override fun rir(value: Int) = if (value == 0) "to failure" else "stop $value reps before failure"
+    override fun workoutCount(value: Int) = if (value == 1) "1 workout" else "$value workouts"
+    override fun exerciseCount(value: Int) = if (value == 1) "1 exercise" else "$value exercises"
+    override fun sessionLine(count: Int, minutes: Int) = "$count exercises · $minutes min"
+
+    override val stepOfTemplate: (Int, Int) -> String = { step, total -> "Step $step of $total" }
+    override val introTitle = "A plan that fits you"
+    override val introBody = "A few short questions, then twelve weeks that match your age, your training history, the time you really have and what you want. Every number has a reason you can read."
+    override val introPointOne = "Exercises are in 3D: turn the body, slow it down, compare it with common mistakes."
+    override val introPointTwo = "No wild promises; you see the realistic range for your goal."
+    override val introPointThree = "Everything stays on this phone. Your plan and history are never uploaded."
+    override val startSetup = "Let's start"
+    override val languageTitle = "Language"
+    override val languageBody = "Persian or English. You can change it later in the settings."
+    override val aboutYouTitle = "About you"
+    override val aboutYouBody = "These are only used to build the plan."
+    override val nameLabel = "Name"
+    override val nameHint = "Optional"
+    override val ageLabel = "Age"
+    override val sexLabel = "Sex"
+    override fun sexName(value: Sex) = if (value == Sex.MALE) "Male" else "Female"
+    override val heightLabel = "Height"
+    override val weightLabel = "Weight"
+    override val bodyTitle = "Your body today"
+    override val bodyBody = "How has your body responded to food and training so far?"
+    override fun bodyTypeName(value: BodyType) = when (value) {
+        BodyType.LEAN -> "I stay lean"
+        BodyType.ATHLETIC -> "Middle of the road"
+        BodyType.SOFTER -> "I gain fat easily"
+        BodyType.UNSURE -> "Not sure"
+    }
+    override fun bodyTypeNote(value: BodyType) = when (value) {
+        BodyType.LEAN -> "Weight is hard to gain and muscle comes slowly. You get a slightly higher calorie target and a little less volume, spent where it counts."
+        BodyType.ATHLETIC -> "You respond well to training and do not gain weight easily."
+        BodyType.SOFTER -> "Fat arrives easily. The deficit is a little more careful and cardio gets more room."
+        BodyType.UNSURE -> "We start in the middle and adjust after four weeks of body weight data."
+    }
+    override val bodyDisclaimer = "This is not destiny; it only nudges calories and volume."
+    override val historyTitle = "Training history"
+    override val historyBody = "How long have you been training with weights?"
+    override fun experienceName(value: Experience) = when (value) {
+        Experience.BEGINNER -> "Just starting"
+        Experience.INTERMEDIATE -> "One to three years"
+        Experience.ADVANCED -> "More than three years"
+    }
+    override fun experienceNote(value: Experience) = when (value) {
+        Experience.BEGINNER -> "Under six months of regular training, or coming back after a break"
+        Experience.INTERMEDIATE -> "I know the main lifts and have trained a few times a week"
+        Experience.ADVANCED -> "The early years are behind me and I train on a plan"
+    }
+    override val goalTitle = "Goal"
+    override val goalBody = "What should these twelve weeks be for?"
+    override fun goalName(value: Goal) = when (value) {
+        Goal.FAT_LOSS -> "Lose fat"
+        Goal.MUSCLE -> "Build muscle"
+        Goal.STRENGTH -> "Get stronger"
+        Goal.HEALTH -> "Health and fitness"
+        Goal.ENDURANCE -> "Endurance"
+    }
+    override fun goalNote(value: Goal) = when (value) {
+        Goal.FAT_LOSS -> "A moderate deficit, weights to keep muscle, steady cardio"
+        Goal.MUSCLE -> "A small surplus and enough weekly volume to grow"
+        Goal.STRENGTH -> "Heavier main lifts, low reps, long rests"
+        Goal.HEALTH -> "Balanced training, better blood pressure and posture, more energy"
+        Goal.ENDURANCE -> "Planned cardio plus the strength that keeps it standing"
+    }
+    override val timeTitle = "Time and equipment"
+    override val timeBody = "The plan is built on the time you really have, not the time you wish you had."
+    override val daysLabel = "Days per week"
+    override val minutesLabel = "Minutes per session"
+    override val equipmentLabel = "Where do you train?"
+    override val equipmentBody = "Exercises whose equipment you do not have never enter the plan."
+    override fun equipmentName(value: EquipmentAccess) = when (value) {
+        EquipmentAccess.BODYWEIGHT -> "Bodyweight only"
+        EquipmentAccess.HOME -> "Home, with band and dumbbells"
+        EquipmentAccess.GYM -> "Gym"
+    }
+    override fun equipmentNote(value: EquipmentAccess) = when (value) {
+        EquipmentAccess.BODYWEIGHT -> "Nothing but a floor, a chair, a wall and a table"
+        EquipmentAccess.HOME -> "Band, dumbbells and a pull-up bar; no bench or machines"
+        EquipmentAccess.GYM -> "Barbells, machines, cables and cardio kit"
+    }
+    override val limitsTitle = "Limitations"
+    override val limitsBody = "Tell us where it hurts and the exercises that load it are filtered out."
+    override fun limitationName(value: Limitation) = when (value) {
+        Limitation.KNEE -> "Knee"
+        Limitation.LOW_BACK -> "Lower back"
+        Limitation.SHOULDER -> "Shoulder"
+        Limitation.WRIST -> "Wrist"
+        Limitation.ANKLE -> "Ankle"
+        Limitation.HIP -> "Hip"
+    }
+    override val noneLabel = "None"
+    override val reviewTitle = "Review"
+    override val reviewBody = "Change anything and the plan changes with it."
+    override val buildPlan = "Build the plan"
+    override val safetyTitle = "Before you start"
+    override val safetyBody = "This app does not replace a doctor. If you have a heart condition, uncontrolled blood pressure, are pregnant, or have a new joint pain, talk to a clinician first. If an exercise gives you a sharp pain, stop and swap it."
+    override val safetyAccept = "Understood"
+    override val daysWarning = "With your history, three or four days a week gives better results. If you still want this, the plan is built for it."
+
+    override val planTitle = "My plan"
+    override fun splitName(value: Split) = when (value) {
+        Split.FULL_BODY_2 -> "Full body, two days"
+        Split.FULL_BODY_3 -> "Full body, three days"
+        Split.UPPER_LOWER -> "Upper and lower"
+        Split.UPPER_LOWER_PPL -> "Upper/lower and push/pull/legs"
+        Split.PPL_X2 -> "Push, pull, legs twice a week"
+        Split.FULL_BODY_UPPER_LOWER -> "Full body and upper/lower"
+    }
+    override fun focusName(value: Focus) = when (value) {
+        Focus.FULL_BODY -> "Full body"
+        Focus.UPPER -> "Upper body"
+        Focus.LOWER -> "Lower body"
+        Focus.PUSH -> "Push"
+        Focus.PULL -> "Pull"
+        Focus.LEGS -> "Legs"
+    }
+    override fun weekOf(week: Int, total: Int) = "Week $week of $total"
+    override val deloadBadge = "Light week"
+    override val deloadBody = "This week takes half the sets and about 80% of the usual weight. Recovery is part of the plan."
+    override val startWorkout = "Start workout"
+    override val seeSession = "See session"
+    override val volumeTitle = "Weekly volume"
+    override val volumeBody = "Effective sets per muscle group per week. The bright part of the bar is the range where the evidence shows the most benefit."
+    override val nutritionTitle = "Food"
+    override val nutritionBody = "An estimate, not a measurement. Track weight for two weeks at this intake, then adjust from the trend."
+    override val bmrLabel = "Resting burn"
+    override val tdeeLabel = "Maintenance"
+    override val caloriesLabel = "Daily calories"
+    override val proteinLabel = "Protein"
+    override val fatLabel = "Fat"
+    override val carbsLabel = "Carbs"
+    override val nutritionAdjust = "If weight has not moved after two weeks, drop 150 kcal (fat loss) or add 150 kcal (muscle)."
+    override val directionDeficit = "a little below your daily need"
+    override val directionMaintenance = "around your daily need"
+    override val directionSurplus = "a little above your daily need"
+    override val nutritionDirectionBody = "We give the direction instead of a calorie count: a small deficit, maintenance, or a small surplus. The exact number rests on an estimate of your metabolism, and two weeks of weight data beats any formula."
+    override val proteinRangeLabel = "Daily protein"
+    override fun gramsRange(low: Int, high: Int) = "${n(low)}-${n(high)} g"
+    override val cardioTitle = "Cardio"
+    override fun cardioLine(sessions: Int, minutes: Int, weekly: Int) =
+        "$sessions × $minutes min = $weekly min per week"
+    override val cardioBody = "Keep the effort where you can talk but not sing. A brisk walk counts."
+    override val outlookTitle = "What twelve weeks realistically looks like"
+    override val outlookBody = "These ranges come from population data. The low end is compatible with a busy life; the high end needs sleep, protein and consistency."
+    override fun metricName(value: Metric) = when (value) {
+        Metric.WEIGHT_DOWN -> "Weight lost"
+        Metric.WEIGHT_UP -> "Weight gained"
+        Metric.MUSCLE_UP -> "Lean mass"
+        Metric.STRENGTH_UP -> "Strength on the main lifts"
+        Metric.HEALTH_UP -> "Cardio-metabolic fitness"
+        Metric.ENDURANCE_UP -> "Speed over a fixed distance"
+    }
+    override val methodLink = "How this works and the sources"
+    override val regenerate = "Build the plan again"
+    override val regenerateBody = "A fresh plan is built from your current answers. History and weights stay."
+    override val sessionPreview = "Exercises in this session"
+    override val upcoming = "Next session"
+
+    override fun greeting(name: String) = if (name.isBlank()) "Hello" else "Hello $name"
+    override val todayTitle = "Today"
+    override val restDayTitle = "Rest today"
+    override val restDayBody = "You get stronger while you rest. An easy walk and a stretch make tomorrow better."
+    override val nextSessionLabel = "Next session"
+    override val thisWeek = "This week"
+    override val sessionsDone = "Workouts done"
+    override val totalSets = "Sets logged"
+    override val currentWeight = "Current weight"
+    override val quickStart = "Quick start"
+    override val todayCompleted = "Today is logged"
+    override val todayCompletedBody = "Good work. Food and sleep are part of the programme too."
+    override val startGuided = "Start session"
+    override val activeWeek = "Current week"
+
+    override val warmup = "Warm-up"
+    override val cooldown = "Cool-down"
+    override val cardioBlock = "Cardio"
+    override fun roleName(value: ItemRole) = when (value) {
+        ItemRole.WARMUP -> "Warm-up"
+        ItemRole.MAIN -> "Main lift"
+        ItemRole.SECONDARY -> "Second lift"
+        ItemRole.ACCESSORY -> "Accessory"
+        ItemRole.CORE -> "Core"
+        ItemRole.CARDIO -> "Cardio"
+        ItemRole.COOLDOWN -> "Cool-down"
+    }
+    override fun exerciseAt(index: Int, total: Int) = "Exercise $index of $total"
+    override val setOf: (Int, Int) -> String = { current, total -> "Set $current of $total" }
+    override val tapToLog = "Tap reps and weight to log the set"
+    override val logSet = "Log set"
+    override val setDone = "Logged"
+    override val restTitle = "Rest"
+    override fun restLeft(seconds: Int) = this.seconds(seconds)
+    override val skipRest = "Skip rest"
+    override val addTenSeconds = "+10 s"
+    override val howHardTitle = "How hard was that set?"
+    override fun howHardOption(index: Int) = when (index) {
+        0 -> "Easy — 4 or more reps left"
+        1 -> "Moderate — 2 or 3 reps left"
+        2 -> "Hard — 0 or 1 rep left"
+        else -> ""
+    }
+    override val weightHint = "Weight"
+    override val startingLoadHint = "Start here the first time, then adjust by how the set feels"
+    override val bodyweightHint = "No weight; the quality of the reps matters more than the count"
+    override val perHandHint = "per hand"
+    override val progressionHint = "When every set reaches the top of the range, add a little weight next week."
+    override val warmupHint = "Slow and full; keep breathing"
+    override val isometricHint = "A hold; stop when the position breaks"
+    override val unilateralHint = "The count is per side"
+    override val finishWorkout = "Finish workout"
+    override val finishBody = "The session is then saved to your history."
+    override val summaryTitle = "Today's total"
+    override val summaryDuration = "Duration"
+    override val summarySets = "Sets logged"
+    override val summaryVolume = "Weight moved"
+    override val noteLabel = "Note"
+    override val noteHint = "e.g. right knee felt a bit off"
+    override val backToPlan = "Back to the plan"
+    override val techniqueTitle = "Technique"
+    override val openIn3d = "Open in 3D"
+    override val previousBest = "Previous best set"
+    override val calibrateTitle = "Find your weight"
+    override val calibrateBody = "Two or three easy sets, well short of fatigue. After each one, say how it felt and the working weight falls out of that."
+    override val calibrateStart = "Find my weight"
+    override val calibrateLight = "Too light"
+    override val calibrateRight = "About right"
+    override val calibrateHeavy = "Too heavy"
+    override val calibrateResult = "Working weight"
+    override val calibrateHint = "This is a starting point. From the next session the plan follows what you actually log."
+
+    override val mistakeHint = "Tap a mistake; the camera turns to that part of the body."
+    override val goodForm = "Good form"
+    override val showMistake = "Show the mistake"
+    override val mistakeLabel = "Common mistake"
+    override val musclesTitle = "Muscles at work"
+    override val cuesTitle = "Coaching points"
+    override val tempoTitle = "Tempo"
+    override val nextStepTitle = "Next step"
+    override val noNextStep = "This one is the destination; make it heavier."
+    override val speedLabel = "Speed"
+    override val rotateHint = "Drag to turn, pinch to zoom, tap a muscle to isolate it."
+    override val threeD = "3D"
+    override fun bodyLabel(value: Sex) = if (value == Sex.MALE) "Male body" else "Female body"
+    override fun patternName(value: Pattern) = when (value) {
+        Pattern.SQUAT -> "Squat"
+        Pattern.HINGE -> "Hinge"
+        Pattern.LUNGE -> "Lunge"
+        Pattern.CALVES -> "Calves"
+        Pattern.HAM_CURL -> "Hamstring curl"
+        Pattern.QUAD_ISO -> "Knee extension"
+        Pattern.HIP_ABDUCT -> "Hip abduction"
+        Pattern.H_PUSH -> "Horizontal push"
+        Pattern.V_PUSH -> "Overhead push"
+        Pattern.H_PULL -> "Horizontal pull"
+        Pattern.V_PULL -> "Vertical pull"
+        Pattern.LAT_RAISE -> "Lateral raise"
+        Pattern.REAR_DELT -> "Rear delt"
+        Pattern.SHRUG -> "Shrug"
+        Pattern.BICEPS -> "Biceps"
+        Pattern.TRICEPS -> "Triceps"
+        Pattern.CORE_ANTI_EXT -> "Anti-extension"
+        Pattern.CORE_LATERAL -> "Side core"
+        Pattern.CORE_FLEX -> "Core flexion"
+        Pattern.CORE_ANTI_ROT -> "Anti-rotation"
+        Pattern.CONDITIONING -> "Conditioning"
+        Pattern.CARDIO -> "Cardio"
+        Pattern.MOBILITY -> "Mobility"
+    }
+    override val formCompare = "Mistake / good form"
+    override val muscleTapHint = "Tap the body to isolate a muscle"
+
+    override val progressTitle = "Trends"
+    override val weightChartTitle = "Body weight"
+    override val noWeightYet = "Log your first weight to start the chart."
+    override val logWeight = "Log weight"
+    override val weightTodayLabel = "Today's weight"
+    override val historyTitle = "Workout history"
+    override val noHistory = "Nothing logged yet. Your first finished session shows up here."
+    override val weeklyVolume = "Sets per week"
+    override val weeklyVolumeEmpty = "This chart fills up after a few sessions."
+    override val totalVolumeLabel = "Total volume"
+    override val adherence = "Adherence"
+    override val progressNote = "The trend matters more than one morning. Weigh yourself once a week, in the morning, on the same scale."
+    override val streakLabel = "Weeks in a row"
+    override fun streakWeeks(value: Int) = if (value == 1) "1 week" else "$value weeks"
+    override val chartSetsLegend = "sets"
+    override val changeSinceStart = "Since the start"
+
+    override val profileTitle = "You"
+    override val editProfile = "Edit details"
+    override val languageLabel = "Language"
+    override val bodyModelLabel = "3D body"
+    override val bodyModelNote = "Both bodies are modelled; the choice does not change the plan."
+    override val methodTitle = "How this works"
+    override val licensesTitle = "Licences"
+    override val licensesBody = "The 3D exercises and the player come from the talktofit-3d-exercises project under the MIT licence. The font is Vazirmatn under the OFL. The full texts are in the app's licences folder."
+    override val disclaimerTitle = "Caution"
+    override val disclaimerBody = "This app is an educational tool and not medical, physiotherapy or clinical nutrition advice. If you feel pain, dizziness or unusual breathlessness, stop training."
+    override val resetData = "Delete all data"
+    override val resetBody = "The plan, history and weights are removed and you start over."
+    override val resetConfirm = "Delete everything?"
+    override val versionLabel = "Version"
+    override val profileSummary = "Details"
+    override val saved = "Saved"
+
+    override val methodIntro = "This page explains where every number in your plan comes from. Where the evidence is thin, it says so."
+    override val sourcesTitle = "Sources"
+    override fun sections(): List<ScienceSection> = listOf(
+        ScienceSection(
+            "How the week is arranged",
+            listOf(
+                "The number of days comes from the time you really have. With two or three days a full-body split makes more sense; with four, upper and lower; with five or six, push/pull/legs. Two days can still build muscle, each muscle group is just stimulated less often.",
+                "Every muscle group is trained at least twice a week, because with equal volume the evidence slightly favours training a muscle twice over once.",
+                "The heaviest, most demanding lifts come first in a session and the accessories after. Order changes how tired you feel, not the final result.",
+            ),
+        ),
+        ScienceSection(
+            "Volume",
+            listOf(
+                "Volume means sets taken close to failure. Ten to twenty hard sets per muscle group per week is where most of the benefit shows; below five is clearly too little, and past about twenty-five the cost usually outweighs the return.",
+                "In the volume chart, sets of compound lifts are credited to every muscle they involve, so the squat counts toward the glutes. The numbers are not exact, but they are good enough to compare groups.",
+            ),
+        ),
+        ScienceSection(
+            "Effort",
+            listOf(
+                "Take sets to one to three reps before failure (RIR 1 to 3). The difference in growth between RIR 0 and RIR 3 is small, while fatigue and form breakdown climb quickly at RIR 0.",
+                "On heavy compound lifts, keep a rep in reserve; on machines and single-joint work, going closer to failure is safer.",
+            ),
+        ),
+        ScienceSection(
+            "Tempo and range",
+            listOf(
+                "Give the lowering at least two seconds and keep the full range. Full range with less weight beats half range with more.",
+                "Snapping a joint into lockout or heaving with the body turns an exercise into a different one. If you have to swing, the weight is too heavy.",
+            ),
+        ),
+        ScienceSection(
+            "Progressive overload",
+            listOf(
+                "Double progression: add reps inside the prescribed range, and when every set reaches the top, add a small amount of weight (2.5 kg upper body, 5 kg lower) and start again at the bottom of the range.",
+                "The first two weeks are calibration. Choose a weight that leaves about two reps in reserve on the last set. The suggested number is only a starting point.",
+            ),
+        ),
+        ScienceSection(
+            "The light week",
+            listOf(
+                "Every four to six weeks there is a week at half the sets and about 80% of the load. It keeps performance rising in the weeks that follow and gives joints and sleep a chance to catch up.",
+                "If sleep is poor, a joint hurts or reps fall off sharply, take the light week early.",
+            ),
+        ),
+        ScienceSection(
+            "Cardio",
+            listOf(
+                "The World Health Organization recommends 150 to 300 minutes of moderate or 75 to 150 minutes of vigorous aerobic activity a week for adults, plus two strength sessions. Your plan translates that into your time and goal.",
+                "Too much hard cardio without enough sleep and food slows muscle growth, so for a muscle goal the cardio is short and kept away from leg day.",
+            ),
+        ),
+        ScienceSection(
+            "Food",
+            listOf(
+                "Maintenance calories come from the Mifflin-St Jeor equation and a conservative activity factor. The error of that estimate varies a lot between people; two weeks of weight data beat any formula.",
+                "Protein is 1.6 to 2.2 g per kilogram of body weight, towards the top in a deficit and at higher ages. Fat stays above 0.7 g/kg and the rest of the calories are carbohydrate.",
+                "For fat loss, a 20% deficit is about half a percent of body weight per week; more than that costs muscle and energy. For muscle gain, a 5 to 10% surplus is enough.",
+            ),
+        ),
+        ScienceSection(
+            "What is realistic",
+            listOf(
+                "Muscle gain slows with training age: a beginner may gain around a kilogram a month, someone with years of training a quarter of that. Women gain upper-body muscle at roughly two thirds of the male rate and are closer to it in the lower body.",
+                "After forty the rate falls but does not stop; strength training at an older age is one of the highest-return activities there is.",
+                "These ranges are averages. Genetics, sleep, stress and consistency create the difference between two people.",
+            ),
+        ),
+        ScienceSection(
+            "Limits",
+            listOf(
+                "The 3D exercises are built from key poses rather than filmed; fast lifts look a little soft and the changes between phases can look mechanical.",
+                "The muscle colours show which muscles work and roughly how hard, not a measurement. This app is educational, not a medical prescription.",
+            ),
+        ),
+    )
+    override fun references(): List<Reference> = References.all
+
+    override val loadError = "The exercise library could not be opened. Close and reopen the app."
+    override val playerError = "This exercise cannot be drawn on this phone."
+    override val retry = "Try again"
+}

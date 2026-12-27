@@ -1,0 +1,547 @@
+package app.yal.fit.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.yal.fit.AppState
+import app.yal.fit.data.BodyType
+import app.yal.fit.data.EquipmentAccess
+import app.yal.fit.data.Experience
+import app.yal.fit.data.Goal
+import app.yal.fit.data.Lang
+import app.yal.fit.data.Limitation
+import app.yal.fit.data.Sex
+import app.yal.fit.data.UserProfile
+import app.yal.fit.ui.components.ChoiceTile
+import app.yal.fit.ui.components.GlassCard
+import app.yal.fit.ui.components.HairLine
+import app.yal.fit.ui.components.NoteBox
+import app.yal.fit.ui.components.PrimaryButton
+import app.yal.fit.ui.components.Quiet
+import app.yal.fit.ui.components.RoundIconButton
+import app.yal.fit.ui.components.SecondaryButton
+import app.yal.fit.ui.theme.Palette
+
+private const val STEP_INTRO = 0
+private const val STEP_LANGUAGE = 1
+private const val STEP_ABOUT = 2
+private const val STEP_BODY = 3
+private const val STEP_HISTORY = 4
+private const val STEP_GOAL = 5
+private const val STEP_TIME = 6
+private const val STEP_LIMITS = 7
+private const val STEP_REVIEW = 8
+
+@Composable
+fun OnboardingScreen(
+    state: AppState,
+    initial: UserProfile?,
+    editing: Boolean,
+    onDone: (UserProfile) -> Unit,
+    onCancel: () -> Unit = {},
+) {
+    val strings = state.strings
+    val firstStep = if (editing) STEP_ABOUT else STEP_INTRO
+    val lastStep = if (editing) STEP_LIMITS else STEP_REVIEW
+
+    var step by remember { mutableIntStateOf(firstStep) }
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var age by remember { mutableIntStateOf(initial?.age ?: 30) }
+    var sex by remember { mutableStateOf(initial?.sex ?: Sex.MALE) }
+    var height by remember { mutableIntStateOf(initial?.heightCm ?: 175) }
+    var weight by remember { mutableStateOf(initial?.weightKg ?: 75f) }
+    var body by remember { mutableStateOf(initial?.bodyType ?: BodyType.UNSURE) }
+    var experience by remember { mutableStateOf(initial?.experience ?: Experience.BEGINNER) }
+    var goal by remember { mutableStateOf(initial?.goal ?: Goal.MUSCLE) }
+    var days by remember { mutableIntStateOf(initial?.daysPerWeek ?: 3) }
+    var minutes by remember { mutableIntStateOf((initial?.minutesPerSession ?: 45).coerceIn(30, 90)) }
+    var equipment by remember { mutableStateOf(initial?.equipment ?: EquipmentAccess.GYM) }
+    var limitations by remember { mutableStateOf(initial?.limitations ?: emptyList()) }
+    var accepted by remember { mutableStateOf(editing) }
+
+    fun profile() = UserProfile(
+        name = name.trim(),
+        age = age,
+        sex = sex,
+        heightCm = height,
+        weightKg = weight,
+        bodyType = body,
+        experience = experience,
+        goal = goal,
+        daysPerWeek = days,
+        minutesPerSession = minutes,
+        equipment = equipment,
+        limitations = limitations,
+        createdAt = initial?.createdAt ?: 0L,
+    )
+
+    fun goNext() {
+        if (step >= lastStep) {
+            onDone(profile())
+        } else {
+            step += 1
+        }
+    }
+
+    fun goBack() {
+        if (step <= firstStep) {
+            if (editing) onCancel()
+        } else {
+            step -= 1
+        }
+    }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        // --- top
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundIconButton(
+                    icon = if (editing || step > firstStep) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.Close,
+                    label = if (editing || step > firstStep) strings.back else strings.close,
+                    onClick = { if (step > firstStep) goBack() else onCancel() },
+                )
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    if (editing) {
+                        strings.editProfile
+                    } else {
+                        strings.stepOfTemplate(step - firstStep + 1, lastStep - firstStep + 1)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.textQuiet,
+                    modifier = Modifier.weight(1f),
+                )
+                if (editing) {
+                    SecondaryButton(strings.cancel, onClick = onCancel)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (index in firstStep..lastStep) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (index <= step) Palette.mint else Color.White.copy(alpha = 0.10f)),
+                    )
+                }
+            }
+        }
+
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            when (step) {
+                STEP_INTRO -> {
+                    Text(strings.introTitle, style = MaterialTheme.typography.displaySmall, color = Palette.text)
+                    Quiet(strings.introBody)
+                    listOf(strings.introPointOne, strings.introPointTwo, strings.introPointThree).forEach { point ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(
+                                Modifier
+                                    .padding(top = 7.dp)
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(Palette.mint),
+                            )
+                            Text(point, style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft)
+                        }
+                    }
+                    NoteBox(strings.disclaimerBody, accent = Palette.azure)
+                }
+
+                STEP_LANGUAGE -> {
+                    StepHeader(strings.languageTitle, strings.languageBody)
+                    ChoiceTile(
+                        title = "فارسی",
+                        note = "راست‌به‌چپ",
+                        selected = strings.lang == Lang.FA,
+                    ) { state.setLang(Lang.FA) }
+                    ChoiceTile(
+                        title = "English",
+                        note = "Left to right",
+                        selected = strings.lang == Lang.EN,
+                    ) { state.setLang(Lang.EN) }
+                }
+
+                STEP_ABOUT -> {
+                    StepHeader(strings.aboutYouTitle, strings.aboutYouBody)
+                    GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+                        Text(strings.nameLabel, style = MaterialTheme.typography.labelMedium, color = Palette.textQuiet)
+                        Spacer(Modifier.height(6.dp))
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            if (name.isEmpty()) {
+                                Text(strings.nameHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet)
+                            }
+                            BasicTextField(
+                                value = name,
+                                onValueChange = { if (it.length <= 24) name = it },
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
+                                cursorBrush = SolidColor(Palette.mint),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (option in listOf(Sex.MALE, Sex.FEMALE)) {
+                            ChoiceTile(
+                                title = strings.sexName(option),
+                                selected = sex == option,
+                                modifier = Modifier.weight(1f),
+                            ) { sex = option }
+                        }
+                    }
+                    NumberRow(strings.ageLabel, age, 14, 80, 1, strings.n(age)) { age = it }
+                    NumberRow(strings.heightLabel, height, 140, 210, 1, strings.n(height)) { height = it }
+                    NumberRow(strings.weightLabel, weight.round2(), 40f, 200f, 0.5f, strings.kg(weight)) { weight = it }
+                }
+
+                STEP_BODY -> {
+                    StepHeader(strings.bodyTitle, strings.bodyBody)
+                    BodyType.entries.forEach { type ->
+                        ChoiceTile(
+                            title = strings.bodyTypeName(type),
+                            note = strings.bodyTypeNote(type),
+                            selected = body == type,
+                        ) { body = type }
+                    }
+                    NoteBox(strings.bodyDisclaimer, accent = Palette.amber)
+                }
+
+                STEP_HISTORY -> {
+                    StepHeader(strings.historyTitle, strings.historyBody)
+                    Experience.entries.forEach { level ->
+                        ChoiceTile(
+                            title = strings.experienceName(level),
+                            note = strings.experienceNote(level),
+                            selected = experience == level,
+                        ) { experience = level }
+                    }
+                }
+
+                STEP_GOAL -> {
+                    StepHeader(strings.goalTitle, strings.goalBody)
+                    Goal.entries.forEach { option ->
+                        ChoiceTile(
+                            title = strings.goalName(option),
+                            note = strings.goalNote(option),
+                            selected = goal == option,
+                        ) { goal = option }
+                    }
+                }
+
+                STEP_TIME -> {
+                    StepHeader(strings.timeTitle, strings.timeBody)
+                    NumberRow(strings.daysLabel, days, 1, 6, 1, strings.n(days)) { days = it }
+                    if (days >= 6) {
+                        NoteBox(strings.daysWarning, accent = Palette.amber)
+                    }
+                    NumberRow(strings.minutesLabel, minutes, 30, 90, 5, strings.minutes(minutes)) { minutes = it }
+                    Spacer(Modifier.height(4.dp))
+                    Text(strings.equipmentLabel, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                    Quiet(strings.equipmentBody)
+                    EquipmentAccess.entries.forEach { option ->
+                        ChoiceTile(
+                            title = strings.equipmentName(option),
+                            note = strings.equipmentNote(option),
+                            selected = equipment == option,
+                        ) { equipment = option }
+                    }
+                }
+
+                STEP_LIMITS -> {
+                    StepHeader(strings.limitsTitle, strings.limitsBody)
+                    LimitationGrid(
+                        selected = limitations,
+                        machine = strings.noneLabel,
+                        nameOf = { strings.limitationName(it) },
+                    ) { limitations = it }
+                    NoteBox(strings.safetyBody, accent = Palette.azure)
+                }
+
+                STEP_REVIEW -> {
+                    StepHeader(strings.reviewTitle, strings.reviewBody)
+                    GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+                        ReviewRow(strings.nameLabel, name.ifBlank { "—" })
+                        ReviewRow(strings.ageLabel, strings.n(age))
+                        ReviewRow(strings.sexLabel, strings.sexName(sex))
+                        ReviewRow(strings.heightLabel, strings.n(height))
+                        ReviewRow(strings.weightLabel, strings.kg(weight))
+                        ReviewRow(strings.bodyTitle, strings.bodyTypeName(body))
+                        ReviewRow(strings.historyTitle, strings.experienceName(experience))
+                        ReviewRow(strings.goalTitle, strings.goalName(goal))
+                        ReviewRow(strings.daysLabel, strings.n(days))
+                        ReviewRow(strings.minutesLabel, strings.minutes(minutes))
+                        ReviewRow(strings.equipmentLabel, strings.equipmentName(equipment))
+                        ReviewRow(
+                            strings.limitsTitle,
+                            if (limitations.isEmpty()) strings.noneLabel
+                            else limitations.joinToString(" · ") { strings.limitationName(it) },
+                        )
+                    }
+                    GlassCard {
+                        Text(strings.safetyTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                        Spacer(Modifier.height(6.dp))
+                        Quiet(strings.safetyBody)
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .background(if (accepted) Palette.mint.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.06f))
+                                    .border(1.dp, if (accepted) Palette.mint else Color.White.copy(alpha = 0.2f), CircleShape)
+                                    .toggle {
+                                        accepted = !accepted
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (accepted) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.mint, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                            Text(
+                                strings.safetyAccept,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Palette.textSoft,
+                                modifier = Modifier.toggle { accepted = !accepted },
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        // --- bottom
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (step > firstStep) {
+                SecondaryButton(strings.back, modifier = Modifier.weight(0.4f), onClick = { goBack() })
+            }
+            PrimaryButton(
+                text = when {
+                    editing && step >= lastStep -> strings.save
+                    step == STEP_INTRO -> strings.startSetup
+                    step >= lastStep -> strings.buildPlan
+                    else -> strings.next
+                },
+                modifier = Modifier.weight(1f),
+                enabled = !(step >= lastStep && !accepted),
+                onClick = { goNext() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepHeader(title: String, body: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = Palette.text)
+        Quiet(body)
+    }
+}
+
+@Composable
+private fun NumberRow(
+    label: String,
+    value: Int,
+    min: Int,
+    max: Int,
+    step: Int,
+    display: String,
+    onChange: (Int) -> Unit,
+) {
+    GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft, modifier = Modifier.weight(1f))
+            MiniRound(Icons.Rounded.Remove) { if (value - step >= min) onChange(value - step) }
+            Text(
+                display,
+                style = MaterialTheme.typography.titleLarge,
+                color = Palette.text,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(74.dp),
+            )
+            MiniRound(Icons.Rounded.Add) { if (value + step <= max) onChange(value + step) }
+        }
+    }
+}
+
+@Composable
+private fun NumberRow(
+    label: String,
+    value: Float,
+    min: Float,
+    max: Float,
+    step: Float,
+    display: String,
+    onChange: (Float) -> Unit,
+) {
+    GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft, modifier = Modifier.weight(1f))
+            MiniRound(Icons.Rounded.Remove) { if (value - step >= min) onChange(value - step) }
+            Text(
+                display,
+                style = MaterialTheme.typography.titleLarge,
+                color = Palette.text,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(74.dp),
+            )
+            MiniRound(Icons.Rounded.Add) { if (value + step <= max) onChange(value + step) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LimitationGrid(
+    selected: List<Limitation>,
+    machine: String,
+    nameOf: (Limitation) -> String,
+    onChange: (List<Limitation>) -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Pill(
+            label = machine,
+            selected = selected.isEmpty(),
+        ) { onChange(emptyList()) }
+        Limitation.entries.forEach { limit ->
+            Pill(
+                label = nameOf(limit),
+                selected = limit in selected,
+            ) {
+                onChange(
+                    if (limit in selected) selected - limit else selected + limit,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+            .border(
+                1.dp,
+                if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
+                RoundedCornerShape(50),
+            )
+            .toggle(onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) Palette.mint else Palette.textSoft,
+        )
+    }
+}
+
+@Composable
+private fun MiniRound(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.07f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .toggle(onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Palette.text, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun ReviewRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = Palette.textQuiet, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = Palette.text)
+    }
+}
+
+private fun Float.round2(): Float = kotlin.math.round(this * 2f) / 2f
+
+private fun Modifier.toggle(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
+
+@Composable
+fun EditProfileScreen(state: AppState, onDone: () -> Unit, onCancel: () -> Unit) {
+    OnboardingScreen(
+        state = state,
+        initial = state.data.profile,
+        editing = true,
+        onDone = { profile ->
+            state.updateProfile(profile)
+            onDone()
+        },
+        onCancel = onCancel,
+    )
+}

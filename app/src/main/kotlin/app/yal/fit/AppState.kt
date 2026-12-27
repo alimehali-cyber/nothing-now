@@ -1,0 +1,195 @@
+package app.yal.fit
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.yal.fit.data.AppData
+import app.yal.fit.data.Calibration
+import app.yal.fit.data.Lang
+import app.yal.fit.data.Library
+import app.yal.fit.data.Sex
+import app.yal.fit.data.UserProfile
+import app.yal.fit.data.WeightEntry
+import app.yal.fit.data.WorkoutLog
+import app.yal.fit.domain.Planner
+import app.yal.fit.domain.Schedule
+import app.yal.fit.i18n.EnStrings
+import app.yal.fit.i18n.FaStrings
+import app.yal.fit.i18n.Strings
+import app.talktofit.exerciseplayer.ExerciseLibrary
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.util.UUID
+
+/** Everything the app remembers, saved as one small JSON file in the app's own folder. */
+class Store(context: Context) {
+    private val file = File(context.filesDir, "yal.json")
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        prettyPrint = false
+    }
+
+    fun load(): AppData {
+        if (!file.exists()) return AppData()
+        return runCatching { json.decodeFromString(AppData.serializer(), file.readText()) }
+            .getOrElse { AppData() }
+    }
+
+    fun save(data: AppData) {
+        runCatching {
+            val temp = File(file.parentFile, "yal.json.tmp")
+            temp.writeText(json.encodeToString(AppData.serializer(), data))
+            temp.renameTo(file)
+        }
+    }
+}
+
+sealed interface LibraryState {
+    data object Loading : LibraryState
+    data class Ready(val library: Library) : LibraryState
+    data class Failed(val message: String) : LibraryState
+}
+
+/**
+ * The single source of truth for the screens. It holds the saved data, the
+ * library of exercises and the 3D player, and it is the only place that writes.
+ */
+class AppState(context: Context) {
+    private val app = context.applicationContext
+    private val store = Store(app)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    var data by mutableStateOf(AppData())
+        private set
+
+    var libraryState by mutableStateOf<LibraryState>(LibraryState.Loading)
+        private set
+
+    var ready by mutableStateOf(false)
+        private set
+
+    /** The vendored player reads the clips from assets/data. */
+    val playerLibrary: ExerciseLibrary = ExerciseLibrary(app.assets, "data")
+
+    val strings: Strings
+        get() = if (data.lang == Lang.FA) faStrings else enStrings
+
+    private val faStrings = FaStrings()
+    private val enStrings = EnStrings()
+
+    val library: Library? get() = (libraryState as? LibraryState.Ready)?.library
+
+    init {
+        io.launch {
+            val loaded = store.load()
+            val result = runCatching { Library.load(app) }
+            withContext(Dispatchers.Main) {
+                data = loaded
+                libraryState = result.fold(
+                    onSuccess = { LibraryState.Ready(it) },
+                    onFailure = { LibraryState.Failed(it.message ?: "exercises.json") },
+                )
+                ready = true
+            }
+        }
+    }
+
+    /** Tries again when the library failed to load, for example after a reboot. */
+    fun reload() {
+        libraryState = LibraryState.Loading
+        io.launch {
+            val result = runCatching { Library.load(app) }
+            withContext(Dispatchers.Main) {
+                libraryState = result.fold(
+                    onSuccess = { LibraryState.Ready(it) },
+                    onFailure = { LibraryState.Failed(it.message ?: "exercises.json") },
+                )
+                ready = true
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ writing
+
+    private fun update(block: (AppData) -> AppData) {
+        val next = block(data)
+        data = next
+        io.launch { store.save(next) }
+    }
+
+    fun setLang(lang: Lang) = update { it.copy(lang = lang) }
+
+    fun setBodyModel(sex: Sex) = update { it.copy(bodyModel = sex) }
+
+    fun finishOnboarding(profile: UserProfile) {
+        val current = library ?: return
+        val program = Planner(current).plan(profile.copy(createdAt = System.currentTimeMillis()), Schedule.iso(Schedule.today()))
+        update {
+            it.copy(
+                profile = profile.copy(createdAt = System.currentTimeMillis()),
+                program = program,
+                bodyModel = profile.sex,
+                onboarded = true,
+            )
+        }
+    }
+
+    /**
+     * Edits keep the original start date: changing the number of days should not
+     * silently put the person back on week one of a twelve week block.
+     */
+    fun updateProfile(profile: UserProfile, rebuild: Boolean = true) {
+        val current = library
+        val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
+        val program = if (rebuild && current != null) {
+            Planner(current).plan(profile, start)
+        } else data.program
+        update { it.copy(profile = profile, program = program, bodyModel = profile.sex) }
+    }
+
+    fun regenerate() {
+        val profile = data.profile ?: return
+        val current = library ?: return
+        val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
+        val program = Planner(current).plan(profile, start)
+        update { it.copy(program = program, planVersion = it.planVersion + 1) }
+    }
+
+    fun logWorkout(log: WorkoutLog) = update { it.copy(workouts = (it.workouts + log).sortedBy { entry -> entry.dateIso }) }
+
+    fun logWeight(kg: Float, dateIso: String = Schedule.iso(Schedule.today())) {
+        val entry = WeightEntry(dateIso, kg)
+        update {
+            it.copy(weights = (it.weights.filterNot { old -> old.dateIso == dateIso } + entry).sortedBy { w -> w.dateIso })
+        }
+    }
+
+    fun calibrationFor(exerciseId: String): Calibration? =
+        data.calibrations.lastOrNull { it.exerciseId == exerciseId }
+
+    fun saveCalibration(exerciseId: String, weightKg: Float, reps: Int) = update { current ->
+        val entry = Calibration(exerciseId, weightKg, reps, Schedule.iso(Schedule.today()))
+        current.copy(calibrations = current.calibrations.filterNot { it.exerciseId == exerciseId } + entry)
+    }
+
+    fun removeWorkout(id: String) = update { it.copy(workouts = it.workouts.filterNot { it.id == id }) }
+
+    fun resetEverything() = update {
+        AppData(lang = it.lang)
+    }
+
+    fun newWorkoutId(): String = UUID.randomUUID().toString()
+
+    /** Kept for the session screen: run something after a frame. */
+    fun launchMain(block: suspend () -> Unit) {
+        scope.launch { block() }
+    }
+}

@@ -1,0 +1,7881 @@
+{
+ "version": 1,
+ "source": "talktofit-3d-exercises (MIT), see THIRD_PARTY_NOTICES.md",
+ "muscles": {
+  "Quads": "چهارسر ران",
+  "Glutes": "سرینی",
+  "Hamstrings": "همسترینگ",
+  "Adductors": "کشاله",
+  "Abductors": "بیرون ران",
+  "Calves": "ساق پا",
+  "Tibialis": "ساق جلو",
+  "Chest": "سینه",
+  "Front Delts": "سرشانه‌ی جلو",
+  "Side Delts": "سرشانه‌ی کنار",
+  "Rear Delts": "سرشانه‌ی پشت",
+  "Traps": "ذوزنقه",
+  "Lats": "زیربغل",
+  "Upper Back": "بالای پشت",
+  "Lower Back": "کمر",
+  "Biceps": "جلو بازو",
+  "Triceps": "پشت بازو",
+  "Forearms": "ساعد",
+  "Core": "شکم",
+  "Obliques": "پهلو",
+  "Hip Flexors": "خم‌کننده‌ی ران",
+  "Neck": "گردن"
+ },
+ "exercises": [
+  {
+   "id": "bodyweight-squat",
+   "name": {
+    "fa": "اسکوات بدون وزنه",
+    "en": "Bodyweight Squat"
+   },
+   "pattern": "SQUAT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "پاها کمی بازتر از عرض لگن، پنجه‌ها ۱۵ درجه بیرون.",
+     "اول لگن را عقب ببر، بعد زانوها را خم کن؛ انگار می‌خواهی روی صندلی بنشینی.",
+     "در پایین‌ترین نقطه، سینه باز و کمر صاف بماند."
+    ],
+    "en": [
+     "Feet a little wider than your hips, toes turned out about 15 degrees.",
+     "Sit back with the hips first, then bend the knees.",
+     "At the bottom, keep the chest open and the spine neutral."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.85
+    },
+    {
+     "name": "Adductors",
+     "share": 0.5
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.35
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "heels",
+     "region": "feet",
+     "label": {
+      "fa": "پاشنه‌ها از زمین بلند می‌شوند",
+      "en": "Heels come off the floor"
+     }
+    },
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-goblet-squat",
+   "name": {
+    "fa": "اسکوات گابلت با دمبل",
+    "en": "Dumbbell Goblet Squat"
+   },
+   "pattern": "SQUAT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دمبل را با دو دست زیر گلوله بگیر و به سینه بچسبان.",
+     "زانوها هم‌جهت پنجه باز شوند؛ نگذار به داخل بریزند.",
+     "پایین که می‌روی، آرنج‌ها داخل زانوها و تنه بین پاها."
+    ],
+    "en": [
+     "Hold the dumbbell by the bell with both hands, close to the chest.",
+     "Let the knees travel in line with the toes; do not let them cave in.",
+     "At the bottom the elbows sit inside the knees and the torso between the legs."
+    ]
+   },
+   "safety": [
+    "KNEE",
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.85
+    },
+    {
+     "name": "Adductors",
+     "share": 0.5
+    },
+    {
+     "name": "Core",
+     "share": 0.35
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "heels",
+     "region": "feet",
+     "label": {
+      "fa": "پاشنه‌ها از زمین بلند می‌شوند",
+      "en": "Heels come off the floor"
+     }
+    },
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-squat",
+   "name": {
+    "fa": "اسکوات با هالتر",
+    "en": "Barbell Squat"
+   },
+   "pattern": "SQUAT",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL",
+    "RACK"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "میله روی عضلهی ذوزنقه بنشیند، نه روی مهره‌های گردن.",
+     "قبل از پایین رفتن نفس بگیر و شکم را سفت کن؛ تا پایان تکرار نگه دار.",
+     "عمق را با کنترل کمر تعیین کن، نه با عدد؛ اگر لگن می‌چرخد، یک قدم عقب‌تر بایست."
+    ],
+    "en": [
+     "Rest the bar on the traps, not on the neck bones.",
+     "Take a breath and brace the trunk before you descend; hold it until you stand.",
+     "Let control set your depth, not a number; if the pelvis tucks, stop a little higher."
+    ]
+   },
+   "safety": [
+    "LOW_BACK",
+    "KNEE"
+   ],
+   "next": "front-squat",
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Adductors",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.4
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.35
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "سینه به جلو می‌افتد",
+      "en": "Chest falls forward"
+     }
+    },
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "اسکوات کم‌عمق است",
+      "en": "Squat is too shallow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine-leg-press",
+   "name": {
+    "fa": "پرس پا دستگاه",
+    "en": "Machine Leg Press"
+   },
+   "pattern": "SQUAT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "کمر و لگن کامل روی تکیه‌گاه بچسبند؛ فاصله‌ی لگن از صندلی یعنی عمق زیاد است.",
+     "پاها به عرض شانه، پنجه‌ها کمی بیرون.",
+     "تا ۹۰ درجه‌ی زانو پایین برو و بدون قفل کردن زانو برگرد."
+    ],
+    "en": [
+     "Keep the whole back and pelvis on the pad; a gap under the pelvis means too much depth.",
+     "Feet shoulder width, toes slightly out.",
+     "Lower to about 90 degrees at the knee and return without locking out."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 114,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.35
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-reverse-lunge",
+   "name": {
+    "fa": "لانژ عقب با دمبل",
+    "en": "Dumbbell Reverse Lunge"
+   },
+   "pattern": "LUNGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "یک قدم عقب برو، نه اینکه زانو را به جلو پرت کنی.",
+     "زانوی عقب تا نزدیکی زمین پایین بیاید و تنه صاف بماند.",
+     "با پای جلو فشار بده و برگرد؛ همان مسیر را معکوس کن."
+    ],
+    "en": [
+     "Step back rather than throwing the knee forward.",
+     "Lower the back knee close to the floor with the torso upright.",
+     "Push through the front foot to return along the same path."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 168,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.45
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    },
+    {
+     "name": "Forearms",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "تنه روی پای جلو می‌افتد",
+      "en": "Torso tips over the front leg"
+     }
+    },
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "زانوی عقب بالا می‌ماند",
+      "en": "Back knee stays too high"
+     }
+    }
+   ]
+  },
+  {
+   "id": "walking-lunge",
+   "name": {
+    "fa": "لانژ راه‌رفتن",
+    "en": "Walking Lunge"
+   },
+   "pattern": "LUNGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "1 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "قدم بلندتر بردار تا زانوی جلو از پنجه جلوتر نزند.",
+     "تنه صاف و نگاه رو‌به‌رو؛ لگن را به زمین نده.",
+     "با پای جلو بلند شو و بلافاصله پای دیگر را جلو ببر."
+    ],
+    "en": [
+     "Step long enough that the front knee stays over the foot.",
+     "Keep the torso tall and the gaze forward; do not let the pelvis sink.",
+     "Rise on the front leg and move straight into the other side."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 156,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.45
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "تنه روی پای جلو می‌افتد",
+      "en": "Torso tips over the front leg"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "name": {
+    "fa": "اسکوات بلغاری",
+    "en": "Bulgarian Split Squat"
+   },
+   "pattern": "LUNGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "CHAIR"
+   ],
+   "compound": true,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "پشت پای عقب را روی صندلی بگذار؛ فاصله‌ی صندلی را طوری تنظیم کن که زانوی جلو از پنجه جلوتر نرود.",
+     "تقریباً تمام وزن روی پای جلو باشد.",
+     "صاف پایین برو؛ اگر لگن کج می‌شود، ارتفاع صندلی را بیشتر کن."
+    ],
+    "en": [
+     "Place the top of the back foot on a chair; set the distance so the front knee stays over the foot.",
+     "Keep nearly all the weight on the front leg.",
+     "Descend straight down; if the pelvis tilts, raise the chair."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 114,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.45
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "تنه روی پای جلو می‌افتد",
+      "en": "Torso tips over the front leg"
+     }
+    },
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "زانوی عقب بالا می‌ماند",
+      "en": "Back knee stays too high"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-goblet-bulgarian-split-squat",
+   "name": {
+    "fa": "اسکوات بلغاری گابلت",
+    "en": "Dumbbell Goblet Bulgarian Split Squat"
+   },
+   "pattern": "LUNGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "CHAIR"
+   ],
+   "compound": true,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دمبل را زیر گلوله بگیر و به سینه بچسبان.",
+     "پای عقب روی صندلی، تنه کمی به جلو، پایین برو تا ران جلو موازی زمین شود.",
+     "فشار را روی پای جلو نگه دار و بالا بیا؛ زانو را داخل نریز."
+    ],
+    "en": [
+     "Hold the dumbbell at the chest.",
+     "Back foot on a chair, torso slightly forward, lower until the front thigh is parallel.",
+     "Drive through the front leg and keep the knee tracking over the foot."
+    ]
+   },
+   "safety": [
+    "KNEE",
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 114,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.45
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "تنه روی پای جلو می‌افتد",
+      "en": "Torso tips over the front leg"
+     }
+    },
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "زانوی عقب بالا می‌ماند",
+      "en": "Back knee stays too high"
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine-leg-extension",
+   "name": {
+    "fa": "جلو پا دستگاه",
+    "en": "Machine Leg Extension"
+   },
+   "pattern": "QUAD_ISO",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "محور دستگاه را با محور زانو هم‌تراز کن.",
+     "بالا که می‌آیی یک لحظه نگه دار، اما زانو را با ضربه قفل نکن.",
+     "کمر و لگن روی صندلی بماند؛ بلند شدن از صندلی یعنی وزنه سنگین است."
+    ],
+    "en": [
+     "Line up the machine pivot with the knee.",
+     "Squeeze at the top for a moment without snapping the knee into lockout.",
+     "Keep the pelvis on the seat; lifting off means the weight is too heavy."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها کامل صاف نمی‌شوند",
+      "en": "Knees do not straighten"
+     }
+    },
+    {
+     "id": "lift",
+     "region": "back",
+     "label": {
+      "fa": "کمر از تکیه‌گاه جدا می‌شود",
+      "en": "Back leaves the pad"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "seated-leg-curl",
+   "name": {
+    "fa": "پشت پا نشسته",
+    "en": "Seated Leg Curl"
+   },
+   "pattern": "HAM_CURL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۳ ثانیه پایین",
+    "en": "1 s up, 3 s down"
+   },
+   "cues": {
+    "fa": [
+     "زانو با محور دستگاه هم‌تراز باشد و پد روی مچ پا بنشیند.",
+     "پاشنه را به سمت باسن بکش و یک ثانیه نگه دار.",
+     "برگشت را آرام انجام بده؛ بیشترین سود در همین بخش است."
+    ],
+    "en": [
+     "Line the knee up with the pivot and the pad on the ankle.",
+     "Curl the heels toward the glutes and hold for a second.",
+     "Return slowly; that part does most of the work."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hamstrings",
+     "share": 1.0
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "فقط نصف مسیر",
+      "en": "Only half of the way"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "بدن برای کمک به جلو خم می‌شود",
+      "en": "Body leans forward to help"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lying-leg-curl",
+   "name": {
+    "fa": "پشت پا خوابیده",
+    "en": "Lying Leg Curl"
+   },
+   "pattern": "HAM_CURL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۳ ثانیه پایین",
+    "en": "1 s up, 3 s down"
+   },
+   "cues": {
+    "fa": [
+     "لگن را روی پد فشار بده تا بالا نیاید.",
+     "پاشنه‌ها را به باسن نزدیک کن و بالا نگه دار.",
+     "پایین آمدن سه ثانیه طول بکشد."
+    ],
+    "en": [
+     "Press the pelvis into the pad so the hips stay down.",
+     "Bring the heels toward the glutes and hold at the top.",
+     "Take three seconds to lower."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hamstrings",
+     "share": 1.0
+    },
+    {
+     "name": "Calves",
+     "share": 0.35
+    },
+    {
+     "name": "Glutes",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "فقط نصف مسیر",
+      "en": "Only half of the way"
+     }
+    },
+    {
+     "id": "lift",
+     "region": "hips",
+     "label": {
+      "fa": "لگن برای کمک بالا می‌آید",
+      "en": "Hips lift to help"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "single-leg-standing-calf-raise",
+   "name": {
+    "fa": "ساق ایستاده تک‌لگ",
+    "en": "Single-Leg Standing Calf Raise"
+   },
+   "pattern": "CALVES",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "روی لبه‌ی یک پله بایست تا پاشنه پایین برود.",
+     "با شست پا فشار بده و تا بالاترین نقطه بلند شو.",
+     "پایین آمدن را آرام و کامل انجام بده."
+    ],
+    "en": [
+     "Stand on the edge of a step so the heel can drop.",
+     "Push through the big toe to the highest point you can reach.",
+     "Lower slowly and all the way down."
+    ]
+   },
+   "safety": [
+    "ANKLE"
+   ],
+   "next": null,
+   "frames": 84,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Calves",
+     "share": 1.0
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "feet",
+     "label": {
+      "fa": "پاشنه‌ها نصفه بالا می‌آیند",
+      "en": "Heels rise only half of the way"
+     }
+    },
+    {
+     "id": "soft",
+     "region": "torso",
+     "label": {
+      "fa": "بدن به جلو تاب می‌خورد",
+      "en": "Body rocks forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "seated-calf-raise",
+   "name": {
+    "fa": "ساق نشسته",
+    "en": "Seated Calf Raise"
+   },
+   "pattern": "CALVES",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "زانوها ۹۰ درجه خم و پد روی ران‌ها باشد.",
+     "پاشنه را تا انتها بالا ببر و یک ثانیه نگه دار.",
+     "دامنه‌ی کامل را حفظ کن؛ نیمه‌کاره فایده‌ی کمتری دارد."
+    ],
+    "en": [
+     "Knees bent to 90 degrees with the pad on the thighs.",
+     "Rise as high as possible on the toes and hold for a second.",
+     "Keep the full range; half reps give half the result."
+    ]
+   },
+   "safety": [
+    "ANKLE"
+   ],
+   "next": null,
+   "frames": 84,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Calves",
+     "share": 1.0
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "feet",
+     "label": {
+      "fa": "پاشنه‌ها نصفه بالا می‌آیند",
+      "en": "Heels rise only half of the way"
+     }
+    },
+    {
+     "id": "soft",
+     "region": "torso",
+     "label": {
+      "fa": "بدن به جلو تاب می‌خورد",
+      "en": "Body rocks forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-hip-thrust",
+   "name": {
+    "fa": "هیپ تراست با هالتر",
+    "en": "Barbell Hip Thrust"
+   },
+   "pattern": "HINGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL",
+    "BENCH"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "پشت‌تان روی نیمکت و میله روی لگن با پد باشد.",
+     "با پاشنه فشار بده و لگن را تا امتداد تنه بالا ببر، نه بیشتر.",
+     "در بالا باسن را منقبض کن؛ کمر را قوس نده."
+    ],
+    "en": [
+     "Shoulder blades on a bench, bar across the hips with a pad.",
+     "Drive through the heels until the hip is level with the trunk, no further.",
+     "Squeeze the glutes at the top; do not arch the lower back."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Quads",
+     "share": 0.3
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "لگن در پایین متوقف می‌شود",
+      "en": "Hips stop too low"
+     }
+    },
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "glute-bridge",
+   "name": {
+    "fa": "پل باسن",
+    "en": "Glute Bridge"
+   },
+   "pattern": "HINGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "کف پاها روی زمین، فاصله‌ی پاشنه‌ها یک وجب از باسن.",
+     "با باسن بالا بیا، نه با کمر؛ دنده‌ها به سمت پایین بمانند.",
+     "بالا یک ثانیه نگه دار و آرام پایین برو."
+    ],
+    "en": [
+     "Feet flat, heels about a hand-span from the glutes.",
+     "Rise with the glutes, not the low back; keep the ribs down.",
+     "Hold the top for a second and lower slowly."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Quads",
+     "share": 0.3
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "لگن در پایین متوقف می‌شود",
+      "en": "Hips stop too low"
+     }
+    },
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "single-leg-glute-bridge",
+   "name": {
+    "fa": "پل باسن تک‌لگ",
+    "en": "Single Leg Glute Bridge"
+   },
+   "pattern": "HINGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "یک پا صاف روی زمین، پای دیگر بالا و زانو خم.",
+     "لگن را افقی نگه دار؛ یک طرف نباید پایین‌تر برود.",
+     "با باسن پای تکیه‌گاه بالا بیا و آرام برگرد."
+    ],
+    "en": [
+     "One foot planted, the other leg lifted with the knee bent.",
+     "Keep the pelvis level; one side must not drop.",
+     "Drive up with the glute of the planted leg and return slowly."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.8
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    },
+    {
+     "name": "Abductors",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "لگن در پایین متوقف می‌شود",
+      "en": "Hips stop too low"
+     }
+    },
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine-hip-abduction",
+   "name": {
+    "fa": "دستگاه ابداکشن ران",
+    "en": "Machine Hip Abduction"
+   },
+   "pattern": "HIP_ABDUCT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه باز، ۲ ثانیه بسته",
+    "en": "1 s open, 2 s close"
+   },
+   "cues": {
+    "fa": [
+     "صاف بنشین و کمر را به تکیه‌گاه بچسبان.",
+     "پاها را تا جایی باز کن که لگن از صندلی بلند نشود.",
+     "بستن را آرام انجام بده و در بسته شدن کشش را نگه دار."
+    ],
+    "en": [
+     "Sit tall with the back against the pad.",
+     "Open the knees only as far as you can without lifting off the seat.",
+     "Close slowly and keep tension on the way back."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Abductors",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "پاها نصفه باز می‌شوند",
+      "en": "Legs open only halfway"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bodyweight-hip-abduction",
+   "name": {
+    "fa": "ابداکشن ران بدون وزنه",
+    "en": "Bodyweight Hip Abduction"
+   },
+   "pattern": "HIP_ABDUCT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "به پهلو دراز بکش و پای بالا را صاف نگه دار.",
+     "پنجه‌ی پای بالا رو به جلو باشد، نه رو به سقف.",
+     "پا را تا ۴۵ درجه بالا ببر و آرام پایین بیاور."
+    ],
+    "en": [
+     "Lie on your side with the top leg straight.",
+     "Keep the top toes pointing forward, not at the ceiling.",
+     "Lift the leg about 45 degrees and lower slowly."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Abductors",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "side",
+     "region": "torso",
+     "label": {
+      "fa": "بدن به پهلو خم می‌شود",
+      "en": "Body leans away"
+     }
+    },
+    {
+     "id": "roll",
+     "region": "hips",
+     "label": {
+      "fa": "لگن به عقب می‌چرخد",
+      "en": "Hips roll back"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "banded-clamshell",
+   "name": {
+    "fa": "صدف با کش",
+    "en": "Banded Clamshell"
+   },
+   "pattern": "HIP_ABDUCT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه باز، ۲ ثانیه بسته",
+    "en": "1 s open, 2 s close"
+   },
+   "cues": {
+    "fa": [
+     "به پهلو دراز بکش، زانوها خم و کش بالای زانوها.",
+     "پاشنه‌ها به هم بچسبند و فقط زانوی بالا باز شود.",
+     "لگن را عقب نچرخان؛ حرکت باید از باسن بیاید."
+    ],
+    "en": [
+     "Lie on your side, knees bent, band above the knees.",
+     "Keep the heels together and open only the top knee.",
+     "Do not roll the pelvis back; the movement comes from the glute."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Abductors",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "knees",
+     "label": {
+      "fa": "پاها نصفه باز می‌شوند",
+      "en": "Legs open only halfway"
+     }
+    },
+    {
+     "id": "roll",
+     "region": "hips",
+     "label": {
+      "fa": "لگن به عقب می‌چرخد",
+      "en": "Hips roll back"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-deadlift",
+   "name": {
+    "fa": "ددلیفت با هالتر",
+    "en": "Barbell Deadlift"
+   },
+   "pattern": "HINGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "میله بالای وسط پا؛ ساق نزدیک میله و شانه‌ها کمی جلوتر از میله.",
+     "قبل از کشیدن، شکم را سفت کن و میله را به بدن بچسبان.",
+     "با فشار پا زمین را دور کن؛ میله باید مستقیم بالا بیاید."
+    ],
+    "en": [
+     "Bar over mid-foot, shins close to the bar, shoulders slightly in front.",
+     "Brace the trunk before you pull and keep the bar against the body.",
+     "Push the floor away; the bar should rise in a straight line."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 126,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.9
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.75
+    },
+    {
+     "name": "Quads",
+     "share": 0.6
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.45
+    },
+    {
+     "name": "Traps",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "squat",
+     "region": "hips",
+     "label": {
+      "fa": "لگن از ابتدا زیادی پایین است",
+      "en": "Hips start too low"
+     }
+    },
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "در بالا به عقب تکیه می‌دهی",
+      "en": "Leaning back at the top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-romanian-deadlift",
+   "name": {
+    "fa": "ددلیفت رومانیایی",
+    "en": "Barbell Romanian Deadlift"
+   },
+   "pattern": "HINGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "زانو کمی خم و ثابت؛ حرکت از مفصل لگن می‌آید.",
+     "میله روی ران‌ها سُر بخورد و کمر صاف بماند.",
+     "وقتی کشش پشت پا را حس کردی برگرد؛ لازم نیست به زمین برسی."
+    ],
+    "en": [
+     "Knees slightly bent and fixed; the movement comes from the hips.",
+     "Let the bar slide down the thighs while the back stays flat.",
+     "Reverse when you feel the hamstrings stretch; you do not need to reach the floor."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hamstrings",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.65
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.35
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "squat",
+     "region": "knees",
+     "label": {
+      "fa": "به جای باز کردن لگن، زانو را خم می‌کنی",
+      "en": "Squatting instead of hinging"
+     }
+    },
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "در بالا به عقب تکیه می‌دهی",
+      "en": "Leaning back at the top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-stiff-leg-deadlift",
+   "name": {
+    "fa": "ددلیفت پا صاف با دمبل",
+    "en": "Dumbbell Stiff Leg Deadlift"
+   },
+   "pattern": "HINGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دمبل‌ها جلوی ران، شانه‌ها عقب و کمر صاف.",
+     "لگن را عقب ببر؛ زانو تقریباً صاف می‌ماند.",
+     "دمبل‌ها نزدیک ساق پایین بروند و با باسن برگرد."
+    ],
+    "en": [
+     "Dumbbells in front of the thighs, shoulders back, back flat.",
+     "Push the hips backward while the knees stay almost straight.",
+     "Let the weights travel close to the shins and return with the glutes."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hamstrings",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.65
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.35
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "squat",
+     "region": "knees",
+     "label": {
+      "fa": "به جای باز کردن لگن، زانو را خم می‌کنی",
+      "en": "Squatting instead of hinging"
+     }
+    },
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "در بالا به عقب تکیه می‌دهی",
+      "en": "Leaning back at the top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-romanian-deadlift",
+   "name": {
+    "fa": "ددلیفت رومانیایی با کش",
+    "en": "Band Romanian Deadlift"
+   },
+   "pattern": "HINGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "کش را زیر پاها بینداز و دو سر آن را در دست بگیر.",
+     "لگن را عقب بفرست و کمر را صاف نگه دار.",
+     "با باسن برگرد و در بالا کش را کامل جمع کن."
+    ],
+    "en": [
+     "Stand on the band and hold both ends.",
+     "Send the hips back with a flat back.",
+     "Return by squeezing the glutes and finish tall."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hamstrings",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.65
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.35
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "squat",
+     "region": "knees",
+     "label": {
+      "fa": "به جای باز کردن لگن، زانو را خم می‌کنی",
+      "en": "Squatting instead of hinging"
+     }
+    },
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "در بالا به عقب تکیه می‌دهی",
+      "en": "Leaning back at the top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kettlebell-swing",
+   "name": {
+    "fa": "سوئینگ کتلبل",
+    "en": "Kettlebell Swing"
+   },
+   "pattern": "HINGE",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "KETTLEBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۱ ثانیه پایین",
+    "en": "1 s up, 1 s down"
+   },
+   "cues": {
+    "fa": [
+     "کتلبل را مثل یک آونگ بین پاها بفرست، نه اینکه با دست بلندش کنی.",
+     "با ضربه‌ی لگن و باسن کتلبل را تا سطح سینه بالا بیاور.",
+     "در بالا بدن مثل تخته صاف و باسن منقبض باشد."
+    ],
+    "en": [
+     "Let the bell swing back between the legs like a pendulum; do not lift it with the arms.",
+     "Snap the hips to bring the bell up to chest height.",
+     "At the top the body is a plank and the glutes are tight."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 60,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.95
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.6
+    },
+    {
+     "name": "Core",
+     "share": 0.5
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "squat",
+     "region": "knees",
+     "label": {
+      "fa": "به جای باز کردن لگن، زانو را خم می‌کنی",
+      "en": "Squatting instead of hinging"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به عقب پرت می‌شود",
+      "en": "Head is thrown back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "back-extension",
+   "name": {
+    "fa": "فیله‌ی کمر",
+    "en": "Back Extension"
+   },
+   "pattern": "HINGE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BENCH"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "لگن روی پد بنشیند و ستون فقرات آزاد باشد.",
+     "تا امتداد بدن بالا بیا، نه بیشتر؛ قوس اضافه لازم نیست.",
+     "پایین رفتن را آرام و کنترل‌شده انجام بده."
+    ],
+    "en": [
+     "Set the hip on the pad so the spine can move freely.",
+     "Rise only until the body is in line; no extra arch.",
+     "Lower under control."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 114,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Lower Back",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.9
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.8
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "بالا آمدن بیش از حد",
+      "en": "Going up too far"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به عقب پرت می‌شود",
+      "en": "Head is thrown back"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wall-sit",
+   "name": {
+    "fa": "وال سیت",
+    "en": "Wall Sit"
+   },
+   "pattern": "QUAD_ISO",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": true,
+   "tempo": {
+    "fa": "۳۰ تا ۶۰ ثانیه نگه‌داشتن",
+    "en": "Hold 30 to 60 seconds"
+   },
+   "cues": {
+    "fa": [
+     "کمر کامل به دیوار بچسبد و زانوها ۹۰ درجه.",
+     "زانوها هم‌جهت پنجه بمانند.",
+     "وزن روی تمام کف پا، نه فقط پنجه."
+    ],
+    "en": [
+     "Back flat on the wall and knees at 90 degrees.",
+     "Keep the knees in line with the toes.",
+     "Weight spread over the whole foot, not just the toes."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.6
+    },
+    {
+     "name": "Adductors",
+     "share": 0.4
+    },
+    {
+     "name": "Calves",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "high",
+     "region": "hips",
+     "label": {
+      "fa": "زیادی بالا نشسته‌ای",
+      "en": "Sitting too high"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "کمر از دیوار جدا می‌شود",
+      "en": "Back leaves the wall"
+     }
+    },
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cossack-squat",
+   "name": {
+    "fa": "اسکوات قزاق",
+    "en": "Cossack Squat"
+   },
+   "pattern": "LUNGE",
+   "level": "ADVANCED",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "پاها خیلی باز؛ وزن را روی یک پا بینداز و پای دیگر را صاف نگه دار.",
+     "پنجه‌ی پای خمیده رو به بالا بماند و پاشنه زمین را ترک نکند.",
+     "تا جایی پایین برو که کمر گرد نشود."
+    ],
+    "en": [
+     "Stand wide; shift onto one leg and keep the other straight.",
+     "Keep the toes of the bent leg up and the heel down.",
+     "Go only as deep as you can with a neutral spine."
+    ]
+   },
+   "safety": [
+    "KNEE",
+    "HIP"
+   ],
+   "next": null,
+   "frames": 192,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Adductors",
+     "share": 1.0
+    },
+    {
+     "name": "Quads",
+     "share": 0.9
+    },
+    {
+     "name": "Glutes",
+     "share": 0.85
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.35
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "به اندازه‌ی کافی عمق نداری",
+      "en": "Not deep enough"
+     }
+    }
+   ]
+  },
+  {
+   "id": "push-up",
+   "name": {
+    "fa": "شنا سوئدی",
+    "en": "Push Up"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها کمی بازتر از عرض شانه و زیر شانه‌ها.",
+     "بدن از سر تا پاشنه یک خط باشد؛ شکم و باسن سفت.",
+     "آرنج‌ها ۴۵ درجه از بدن فاصله بگیرند، نه ۹۰ درجه."
+    ],
+    "en": [
+     "Hands slightly wider than the shoulders and under them.",
+     "Body in one line from head to heels, trunk and glutes braced.",
+     "Elbows travel about 45 degrees from the body, not straight out."
+    ]
+   },
+   "safety": [
+    "SHOULDER",
+    "WRIST"
+   ],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Triceps",
+     "share": 0.8
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "pike",
+     "region": "hips",
+     "label": {
+      "fa": "باسن زیادی بالاست",
+      "en": "Hips are too high"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bodyweight-knee-push-ups",
+   "name": {
+    "fa": "شنا سوئدی روی زانو",
+    "en": "Bodyweight Knee Push Ups"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "زانوها روی زمین و بدن از سر تا زانو یک خط.",
+     "لگن را پایین نیاور؛ این حالت ساده‌تر نباید به قوس کمر تبدیل شود.",
+     "سینه را تا نزدیک زمین پایین ببر و کامل بالا بیا."
+    ],
+    "en": [
+     "Knees down, a straight line from head to knees.",
+     "Do not let the hips sag; easier must not mean an arched back.",
+     "Lower the chest close to the floor and press all the way up."
+    ]
+   },
+   "safety": [
+    "WRIST"
+   ],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Triceps",
+     "share": 0.8
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "pike",
+     "region": "hips",
+     "label": {
+      "fa": "باسن زیادی بالاست",
+      "en": "Hips are too high"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incline-push-up",
+   "name": {
+    "fa": "شنا سوئدی با دست بالا",
+    "en": "Incline Push Up"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "CHAIR"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها روی سطحی بلندتر از زمین؛ هرچه بالاتر، ساده‌تر.",
+     "بدن یک خط صاف بماند و سینه به سمت لبه برود.",
+     "آرنج‌ها نزدیک بدن، نه باز."
+    ],
+    "en": [
+     "Put the hands on a raised surface; higher is easier.",
+     "Keep the body in a straight line and lower the chest to the edge.",
+     "Keep the elbows closer to the body."
+    ]
+   },
+   "safety": [
+    "WRIST"
+   ],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Triceps",
+     "share": 0.8
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "pike",
+     "region": "hips",
+     "label": {
+      "fa": "باسن زیادی بالاست",
+      "en": "Hips are too high"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-bench-press",
+   "name": {
+    "fa": "پرس سینه با هالتر",
+    "en": "Barbell Bench Press"
+   },
+   "pattern": "H_PUSH",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL",
+    "BENCH",
+    "RACK"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "کتف‌ها را عقب و پایین جمع کن و روی نیمکت بچسبان.",
+     "میله را به سمت پایین قفسه سینه بیاور، نه به سمت گردن.",
+     "پاها روی زمین، باسن روی نیمکت؛ آرنج حدود ۶۰ درجه."
+    ],
+    "en": [
+     "Pull the shoulder blades down and back into the bench.",
+     "Bring the bar to the lower chest, never to the throat.",
+     "Feet on the floor, glutes on the bench, elbows about 60 degrees."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 108,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Triceps",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    },
+    {
+     "id": "half",
+     "region": "chest",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    },
+    {
+     "id": "hips",
+     "region": "hips",
+     "label": {
+      "fa": "باسن از نیمکت بلند می‌شود",
+      "en": "Hips come off the bench"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-bench-press",
+   "name": {
+    "fa": "پرس سینه با دمبل",
+    "en": "Dumbbell Bench Press"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "BENCH"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دمبل‌ها بالای سینه، کف دست‌ها رو به جلو.",
+     "آرنج‌ها ۴۵ تا ۶۰ درجه پایین بروند؛ دمبل‌ها با سینه هم‌سطح.",
+     "بالا که می‌آیی دمبل‌ها را به هم نکوبان؛ کمی فاصله نگه دار."
+    ],
+    "en": [
+     "Dumbbells above the chest, palms facing forward.",
+     "Lower with elbows at 45 to 60 degrees until the dumbbells are level with the chest.",
+     "Press up without clanging the bells together; leave a small gap."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Triceps",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    },
+    {
+     "id": "half",
+     "region": "chest",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    },
+    {
+     "id": "hips",
+     "region": "hips",
+     "label": {
+      "fa": "باسن از نیمکت بلند می‌شود",
+      "en": "Hips come off the bench"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-incline-bench-press",
+   "name": {
+    "fa": "پرس بالاسینه با دمبل",
+    "en": "Dumbbell Incline Bench Press"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "BENCH"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "شیب نیمکت ۳۰ درجه کافی است؛ بیشتر از این کار سرشانه می‌شود.",
+     "دمبل‌ها را روی خط بالای سینه پایین ببر.",
+     "پاها روی زمین و کمر کمی قوس طبیعی داشته باشد."
+    ],
+    "en": [
+     "A 30 degree bench is enough; steeper turns it into a shoulder press.",
+     "Lower the dumbbells to the line above the chest.",
+     "Feet planted, with a small natural arch in the lower back."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 0.9
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.8
+    },
+    {
+     "name": "Triceps",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    },
+    {
+     "id": "half",
+     "region": "chest",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine-chest-press",
+   "name": {
+    "fa": "پرس سینه دستگاه",
+    "en": "Machine Chest Press"
+   },
+   "pattern": "H_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "MACHINE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دسته‌ها را با نوک سینه هم‌سطح تنظیم کن.",
+     "کمر و سر به پشتی بچسبند.",
+     "تا کشش کامل سینه پایین برو و بدون قفل کردن آرنج برگرد."
+    ],
+    "en": [
+     "Set the handles level with the mid-chest.",
+     "Keep the head and back against the pad.",
+     "Lower until you feel a chest stretch and return without locking the elbows."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Triceps",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر",
+      "en": "Only half of the way"
+     }
+    },
+    {
+     "id": "off",
+     "region": "back",
+     "label": {
+      "fa": "کمر از تکیه‌گاه جدا می‌شود",
+      "en": "Back leaves the pad"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-chest-fly",
+   "name": {
+    "fa": "فلای سینه با دمبل",
+    "en": "Dumbbell Chest Fly"
+   },
+   "pattern": "H_PUSH",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "BENCH"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه باز، ۱ ثانیه بسته",
+    "en": "3 s open, 1 s close"
+   },
+   "cues": {
+    "fa": [
+     "آرنج کمی خم و ثابت بماند؛ حرکت باید فقط از شانه باشد.",
+     "دمبل‌ها را در قوس وسیع پایین ببر، تا هم‌سطح سینه.",
+     "در بالا سینه را جمع کن، نه اینکه دمبل‌ها را فشار بدهی."
+    ],
+    "en": [
+     "Keep a slight, fixed bend in the elbows; the shoulders do the moving.",
+     "Open the arms in a wide arc down to chest level.",
+     "At the top squeeze the chest rather than pressing the bells together."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 114,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.5
+    },
+    {
+     "name": "Biceps",
+     "share": 0.25
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "bent",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها خم می‌شوند و حرکت به پرس تبدیل می‌شود",
+      "en": "Elbows bend into a press"
+     }
+    },
+    {
+     "id": "far",
+     "region": "shoulders",
+     "label": {
+      "fa": "دست‌ها بیش از حد پایین می‌روند",
+      "en": "Arms go too low"
+     }
+    },
+    {
+     "id": "hips",
+     "region": "hips",
+     "label": {
+      "fa": "باسن از نیمکت بلند می‌شود",
+      "en": "Hips come off the bench"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pike-push-up",
+   "name": {
+    "fa": "شنا سوئدی پایک",
+    "en": "Pike Push-Up"
+   },
+   "pattern": "V_PUSH",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "لگن را بالا ببر تا بدن شکل V شود و سر بین دست‌ها.",
+     "تاج سر را به زمین نزدیک کن، نه پیشانی را.",
+     "آرنج‌ها کمی جلو بیایند تا فشار روی سرشانه بماند."
+    ],
+    "en": [
+     "Raise the hips so the body makes a V and the head sits between the hands.",
+     "Bring the crown of the head toward the floor, not the forehead.",
+     "Let the elbows travel slightly forward so the load stays on the shoulders."
+    ]
+   },
+   "safety": [
+    "SHOULDER",
+    "WRIST"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Triceps",
+     "share": 0.8
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    },
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-overhead-press",
+   "name": {
+    "fa": "پرس سرشانه با هالتر",
+    "en": "Barbell Overhead Press"
+   },
+   "pattern": "V_PUSH",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL",
+    "RACK"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "میله روی استخوان ترقوه، آرنج کمی جلوتر از میله.",
+     "شکم و باسن سفت؛ کمر را قوس نده، سر را کمی عقب ببر تا میله رد شود.",
+     "در بالا سر را جلو بیاور و میله را روی خط گوش نگه دار."
+    ],
+    "en": [
+     "Bar on the collarbone with the elbows slightly in front of it.",
+     "Brace the trunk; do not arch the back, move the head back so the bar can pass.",
+     "At the top bring the head through and finish with the bar over the ears."
+    ]
+   },
+   "safety": [
+    "SHOULDER",
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "دست‌ها تا انتها بالا نمی‌روند",
+      "en": "Arms stop short"
+     }
+    },
+    {
+     "id": "front",
+     "region": "arms",
+     "label": {
+      "fa": "وزن به جلو می‌رود",
+      "en": "Weight drifts forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "standing-dumbbell-overhead-press",
+   "name": {
+    "fa": "پرس سرشانه ایستاده با دمبل",
+    "en": "Standing Dumbbell Overhead Press"
+   },
+   "pattern": "V_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دمبل‌ها کنار شانه، کف دست رو به جلو.",
+     "شکم را سفت کن تا کمر قوس برندارد.",
+     "بالا دمبل‌ها را کمی به هم نزدیک کن، بدون کوبیدن."
+    ],
+    "en": [
+     "Dumbbells at shoulder height, palms forward.",
+     "Tighten the trunk so the lower back does not arch.",
+     "Press up and let the bells drift slightly together without hitting."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "دست‌ها تا انتها بالا نمی‌روند",
+      "en": "Arms stop short"
+     }
+    },
+    {
+     "id": "front",
+     "region": "arms",
+     "label": {
+      "fa": "وزن به جلو می‌رود",
+      "en": "Weight drifts forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-seated-overhead-press",
+   "name": {
+    "fa": "پرس سرشانه نشسته با دمبل",
+    "en": "Dumbbell Seated Overhead Press"
+   },
+   "pattern": "V_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "BENCH"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "پشتی نیمکت نزدیک عمود؛ کمر به آن بچسبد.",
+     "آرنج‌ها کمی جلوتر از بدن بمانند.",
+     "تا نزدیکی شانه پایین برو و کامل بالا بیا."
+    ],
+    "en": [
+     "Set the bench nearly upright and keep the back against it.",
+     "Keep the elbows slightly in front of the body.",
+     "Lower to about shoulder level and press all the way up."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "دست‌ها تا انتها بالا نمی‌روند",
+      "en": "Arms stop short"
+     }
+    },
+    {
+     "id": "front",
+     "region": "arms",
+     "label": {
+      "fa": "وزن به جلو می‌رود",
+      "en": "Weight drifts forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-overhead-press",
+   "name": {
+    "fa": "پرس سرشانه با کش",
+    "en": "Band Overhead Press"
+   },
+   "pattern": "V_PUSH",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "وسط کش را زیر پا بگیر و دو سر را کنار شانه.",
+     "شکم را سفت کن و بالا فشار بده.",
+     "پایین آمدن را آرام انجام بده تا کش کنترل شود."
+    ],
+    "en": [
+     "Stand on the middle of the band and hold the ends at the shoulders.",
+     "Brace the trunk and press up.",
+     "Lower slowly so the band stays under control."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "دست‌ها تا انتها بالا نمی‌روند",
+      "en": "Arms stop short"
+     }
+    },
+    {
+     "id": "front",
+     "region": "arms",
+     "label": {
+      "fa": "وزن به جلو می‌رود",
+      "en": "Weight drifts forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-lateral-raise",
+   "name": {
+    "fa": "نشر از جانب با دمبل",
+    "en": "Dumbbell Lateral Raise"
+   },
+   "pattern": "LAT_RAISE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "آرنج کمی خم و ثابت؛ دمبل‌ها را از پهلو بالا ببر، نه از جلو.",
+     "تا سطح شانه کافی است؛ بالاتر از این کار ذوزنقه است.",
+     "بدن تکان نخورد؛ اگر تاب می‌دهی، وزنه سنگین است."
+    ],
+    "en": [
+     "Slight fixed bend in the elbows; raise the weights out to the sides, not forward.",
+     "Stop at shoulder height; higher mostly works the traps.",
+     "Keep the body still; swinging means the weight is too heavy."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Side Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Traps",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "high",
+     "region": "shoulders",
+     "label": {
+      "fa": "دست‌ها بیش از حد بالا می‌روند",
+      "en": "Arms go too high"
+     }
+    },
+    {
+     "id": "bent",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها بیش از حد خم می‌شوند",
+      "en": "Elbows bend too much"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-lateral-raise",
+   "name": {
+    "fa": "نشر از جانب با کش",
+    "en": "Band Lateral Raise"
+   },
+   "pattern": "LAT_RAISE",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "کش را زیر پا بگیر و دسته‌ها را کنار بدن.",
+     "کش را از پهلو تا سطح شانه باز کن.",
+     "در پایین کش را کامل شل نکن."
+    ],
+    "en": [
+     "Stand on the band with the handles beside the body.",
+     "Open the arms out to the sides up to shoulder height.",
+     "Do not let the band go completely slack at the bottom."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Side Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Traps",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "high",
+     "region": "shoulders",
+     "label": {
+      "fa": "دست‌ها بیش از حد بالا می‌روند",
+      "en": "Arms go too high"
+     }
+    },
+    {
+     "id": "bent",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها بیش از حد خم می‌شوند",
+      "en": "Elbows bend too much"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-rear-delt-fly",
+   "name": {
+    "fa": "نشر خم با دمبل",
+    "en": "Dumbbell Rear Delt Fly"
+   },
+   "pattern": "REAR_DELT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "از لگن خم شو، کمر صاف و سر هم‌راستا.",
+     "دمبل‌ها را به طرفین باز کن، نه به سمت بالا.",
+     "شانه‌ها را پایین نگه دار؛ بالا آمدن شانه یعنی وزنه زیاد است."
+    ],
+    "en": [
+     "Hinge at the hips with a flat back and a neutral head.",
+     "Open the arms out to the sides rather than lifting them up.",
+     "Keep the shoulders down; shrugging means the weight is too heavy."
+    ]
+   },
+   "safety": [
+    "LOW_BACK",
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Rear Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.4
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "bent",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها خم می‌شوند و حرکت به قایقی تبدیل می‌شود",
+      "en": "Elbows bend into a row"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "سینه بالا می‌آید",
+      "en": "Chest swings up"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cable-rope-face-pulls",
+   "name": {
+    "fa": "فیس پول با طناب",
+    "en": "Cable Rope Face Pulls"
+   },
+   "pattern": "REAR_DELT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه کشیدن، ۲ ثانیه برگشت",
+    "en": "1 s pull, 2 s return"
+   },
+   "cues": {
+    "fa": [
+     "قرقره را هم‌سطح صورت تنظیم کن و طناب را با دو دست بگیر.",
+     "طناب را به سمت پیشانی بکش و آرنج‌ها را بالا نگه دار.",
+     "در پایان، شانه‌ها را عقب ببر و یک لحظه نگه دار."
+    ],
+    "en": [
+     "Set the pulley at face height and grab the rope with both hands.",
+     "Pull the rope toward the forehead with the elbows high.",
+     "Finish by drawing the shoulder blades back and hold for a moment."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Rear Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.8
+    },
+    {
+     "name": "Traps",
+     "share": 0.7
+    },
+    {
+     "name": "Biceps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "low",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها پایین می‌افتند",
+      "en": "Elbows drop"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "برای کشیدن به عقب تکیه می‌دهی",
+      "en": "Leaning back to pull"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-high-face-pull",
+   "name": {
+    "fa": "فیس پول با کش",
+    "en": "Band High Face Pull"
+   },
+   "pattern": "REAR_DELT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه کشیدن، ۲ ثانیه برگشت",
+    "en": "1 s pull, 2 s return"
+   },
+   "cues": {
+    "fa": [
+     "کش را به نقطه‌ای هم‌سطح صورت ببند.",
+     "دو سر کش را به سمت پیشانی بکش و آرنج‌ها را باز نگه دار.",
+     "تنه را عقب نبر؛ فقط شانه و پشت کار کنند."
+    ],
+    "en": [
+     "Anchor the band at face height.",
+     "Pull the ends toward the forehead with the elbows wide.",
+     "Do not lean back; let the shoulders and upper back do the work."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Rear Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.8
+    },
+    {
+     "name": "Traps",
+     "share": 0.7
+    },
+    {
+     "name": "Biceps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "low",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها پایین می‌افتند",
+      "en": "Elbows drop"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "برای کشیدن به عقب تکیه می‌دهی",
+      "en": "Leaning back to pull"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bench-dips",
+   "name": {
+    "fa": "پشت بازو روی نیمکت",
+    "en": "Bench Dips"
+   },
+   "pattern": "TRICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "CHAIR"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها روی لبه، انگشتان به جلو و بدن نزدیک نیمکت.",
+     "آرنج‌ها را عقب خم کن، نه اینکه به طرفین باز شوند.",
+     "تا ۹۰ درجه آرنج پایین برو و با پشت بازو بالا بیا."
+    ],
+    "en": [
+     "Hands on the edge, fingers forward, body close to the bench.",
+     "Bend the elbows backward instead of letting them flare.",
+     "Lower to about 90 degrees and press up with the triceps."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Triceps",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Chest",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    },
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    }
+   ]
+  },
+  {
+   "id": "parallel-bar-dips",
+   "name": {
+    "fa": "پارالل",
+    "en": "Parallel Bar Dips"
+   },
+   "pattern": "TRICEPS",
+   "level": "ADVANCED",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "PULLUP_BAR"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "2 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "روی میله‌های موازی، شانه‌ها را پایین و عقب نگه دار.",
+     "تا جایی پایین برو که شانه بالاتر از آرنج بماند.",
+     "بدن کمی به جلو متمایل؛ مستقیم و بدون تاب بالا بیا."
+    ],
+    "en": [
+     "On the parallel bars, keep the shoulders down and back.",
+     "Descend only until the shoulder stays above the elbow.",
+     "Lean slightly forward and press up without swinging."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Chest",
+     "share": 1.0
+    },
+    {
+     "name": "Triceps",
+     "share": 0.9
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر پایین",
+      "en": "Only half of the way down"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    },
+    {
+     "id": "flare",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به بیرون باز می‌شوند",
+      "en": "Elbows flare out"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ez-bar-skullcrusher",
+   "name": {
+    "fa": "پشت بازو خوابیده با هالتر خمیده",
+    "en": "EZ Bar Skullcrusher"
+   },
+   "pattern": "TRICEPS",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "EZ_BAR",
+    "BENCH"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ ثانیه پایین، ۱ ثانیه بالا",
+    "en": "3 s down, 1 s up"
+   },
+   "cues": {
+    "fa": [
+     "میله را بالای سینه بگیر و آرنج‌ها را ثابت نگه دار.",
+     "میله را به سمت پیشانی پایین ببر، نه به سمت صورت با شتاب.",
+     "فقط ساعد حرکت کند؛ بازو ثابت بماند."
+    ],
+    "en": [
+     "Hold the bar over the chest and keep the elbows fixed.",
+     "Lower the bar toward the forehead, not toward the face with speed.",
+     "Only the forearms move; the upper arms stay still."
+    ]
+   },
+   "safety": [
+    "SHOULDER",
+    "WRIST"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Triceps",
+     "share": 1.0
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "wide",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها از هم باز می‌شوند",
+      "en": "Elbows spread apart"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "فقط نصف مسیر",
+      "en": "Only half of the way"
+     }
+    },
+    {
+     "id": "hips",
+     "region": "hips",
+     "label": {
+      "fa": "باسن از نیمکت بلند می‌شود",
+      "en": "Hips come off the bench"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cable-bar-pushdown",
+   "name": {
+    "fa": "پشت بازو سیم‌کش",
+    "en": "Cable Bar Pushdown"
+   },
+   "pattern": "TRICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه پایین، ۲ ثانیه بالا",
+    "en": "1 s down, 2 s up"
+   },
+   "cues": {
+    "fa": [
+     "آرنج‌ها به بدن چسبیده و ثابت باشند.",
+     "تا باز شدن کامل آرنج پایین ببر و یک لحظه فشار بده.",
+     "با وزن بدن فشار نده؛ بالا آمدن را آرام انجام بده."
+    ],
+    "en": [
+     "Keep the elbows pinned to the body.",
+     "Press down to full extension and squeeze for a moment.",
+     "Do not lean on the weight; let it come back slowly."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Triceps",
+     "share": 1.0
+    },
+    {
+     "name": "Forearms",
+     "share": 0.25
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "drift",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به جلو می‌روند",
+      "en": "Elbows drift forward"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "روی وزنه تکیه می‌دهی",
+      "en": "Leaning on the weight"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها کامل باز نمی‌شوند",
+      "en": "Arms do not straighten"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-tricep-kickbacks",
+   "name": {
+    "fa": "پشت بازو کیک‌بک با کش",
+    "en": "Band Tricep Kickbacks"
+   },
+   "pattern": "TRICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه باز، ۲ ثانیه برگشت",
+    "en": "1 s extend, 2 s return"
+   },
+   "cues": {
+    "fa": [
+     "از لگن خم شو و بازو را موازی تنه نگه دار.",
+     "فقط ساعد باز شود؛ آرنج نباید پایین بیاید.",
+     "در انتها یک لحظه نگه دار و آرام برگرد."
+    ],
+    "en": [
+     "Hinge forward and keep the upper arm parallel to the trunk.",
+     "Only the forearm extends; the elbow must not drop.",
+     "Hold at the end for a moment and return slowly."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 90,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Triceps",
+     "share": 1.0
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "drop",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج پایین می‌افتد",
+      "en": "Elbow drops"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن با تکان بالا می‌آید",
+      "en": "Body jerks up"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج کامل باز نمی‌شود",
+      "en": "Arm does not straighten"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lat-pulldown",
+   "name": {
+    "fa": "لت سیم‌کش",
+    "en": "Lat Pulldown"
+   },
+   "pattern": "V_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه پایین، ۲ ثانیه بالا",
+    "en": "1 s down, 2 s up"
+   },
+   "cues": {
+    "fa": [
+     "قبل از کشیدن، شانه‌ها را از گوش پایین بیاور.",
+     "میله را به سمت بالای سینه بکش، نه به پشت گردن.",
+     "آرنج‌ها را به سمت پهلوها پایین بکش و در پایین یک لحظه نگه دار."
+    ],
+    "en": [
+     "Pull the shoulders down away from the ears before you pull.",
+     "Draw the bar to the upper chest, never behind the neck.",
+     "Drive the elbows down toward the sides and hold at the bottom."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Lats",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.7
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.4
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "زیادی به عقب تکیه می‌دهی",
+      "en": "Leaning far back"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "میله زیادی بالا می‌ماند",
+      "en": "Bar stops too high"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pull-ups",
+   "name": {
+    "fa": "بارفیکس",
+    "en": "Pull Ups"
+   },
+   "pattern": "V_PULL",
+   "level": "ADVANCED",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "PULLUP_BAR"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "از حالت آویزان، اول شانه‌ها را پایین بکش.",
+     "چانه را از بالای میله رد کن بدون اینکه گردن را دراز کنی.",
+     "پایین آمدن کامل و آرام؛ تاب دادن ممنوع."
+    ],
+    "en": [
+     "From a dead hang, first pull the shoulder blades down.",
+     "Take the chin over the bar without craning the neck.",
+     "Lower all the way under control; no kipping."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Lats",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.8
+    },
+    {
+     "name": "Biceps",
+     "share": 0.7
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "چانه از میله رد نمی‌شود",
+      "en": "Chin stays below the bar"
+     }
+    },
+    {
+     "id": "kick",
+     "region": "hips",
+     "label": {
+      "fa": "پاها برای کمک تاب می‌خورند",
+      "en": "Legs kick to help"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "گردن برای رسیدن به میله دراز می‌شود",
+      "en": "Chin reaches for the bar"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-assisted-pull-up",
+   "name": {
+    "fa": "بارفیکس با کش کمکی",
+    "en": "Band Assisted Pull-Up"
+   },
+   "pattern": "V_PULL",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "PULLUP_BAR",
+    "BAND"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "کش را دور میله بینداز و زانو یا پا را داخل آن بگذار.",
+     "با کمک کش بالا بیا، ولی حرکت را با پشت انجام بده.",
+     "هر هفته کمک را کمتر کن تا مستقل شوی."
+    ],
+    "en": [
+     "Loop the band over the bar and put a knee or foot inside it.",
+     "Use the band to help, but still pull with the back.",
+     "Reduce the help over the weeks until you can do it alone."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Lats",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.8
+    },
+    {
+     "name": "Biceps",
+     "share": 0.7
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "چانه از میله رد نمی‌شود",
+      "en": "Chin stays below the bar"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "گردن برای رسیدن به میله دراز می‌شود",
+      "en": "Chin reaches for the bar"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "inverted-row",
+   "name": {
+    "fa": "زیربغل افقی (رو)",
+    "en": "Inverted Row"
+   },
+   "pattern": "H_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "TABLE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "میله یا لبه‌ی میز را بگیر و بدن را صاف نگه دار.",
+     "سینه را به میله برسان و کتف‌ها را جمع کن.",
+     "پایین آمدن را آرام و کامل انجام بده."
+    ],
+    "en": [
+     "Grip a bar or the edge of a table and keep the body straight.",
+     "Pull the chest to the bar and squeeze the shoulder blades.",
+     "Lower slowly and all the way."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.8
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "half",
+     "region": "chest",
+     "label": {
+      "fa": "سینه از میله دور می‌ماند",
+      "en": "Chest stays far from the bar"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "towel-doorframe-row",
+   "name": {
+    "fa": "زیربغل با حوله در چارچوب در",
+    "en": "Towel Doorframe Row"
+   },
+   "pattern": "H_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "TOWEL",
+    "DOORFRAME"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "حوله را دور دستگیره‌ی محکم بینداز و دو سرش را بگیر.",
+     "عقب بنشین تا بازوها کشیده شوند، بعد خودت را بالا بکش.",
+     "بدن صاف بماند و کتف‌ها در پایان جمع شوند."
+    ],
+    "en": [
+     "Loop a towel around a solid handle and hold both ends.",
+     "Lean back until the arms are straight, then pull yourself in.",
+     "Keep the body straight and squeeze the shoulder blades at the end."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.8
+    },
+    {
+     "name": "Biceps",
+     "share": 0.7
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.5
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "half",
+     "region": "chest",
+     "label": {
+      "fa": "سینه از چارچوب دور می‌ماند",
+      "en": "Chest stays far from the door"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-bent-over-row",
+   "name": {
+    "fa": "زیربغل خم با هالتر",
+    "en": "Barbell Bent Over Row"
+   },
+   "pattern": "H_PULL",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "از لگن خم شو تا تنه نزدیک ۴۵ درجه شود و کمر صاف بماند.",
+     "میله را به سمت ناف بکش و آرنج‌ها را کنار بدن نگه دار.",
+     "بدن را با هر تکرار بالا و پایین تکان نده."
+    ],
+    "en": [
+     "Hinge until the torso is near 45 degrees with a flat back.",
+     "Pull the bar toward the navel with the elbows close to the body.",
+     "Do not heave the torso up and down with every rep."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.9
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Traps",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن با تکان بالا می‌آید",
+      "en": "Body jerks up"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها زود متوقف می‌شوند",
+      "en": "Elbows stop too early"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-single-arm-row",
+   "name": {
+    "fa": "زیربغل تک‌لگ با دمبل",
+    "en": "Dumbbell Single Arm Row"
+   },
+   "pattern": "H_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL",
+    "CHAIR"
+   ],
+   "compound": true,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "یک دست و یک زانو روی صندلی، کمر صاف و موازی زمین.",
+     "دمبل را به سمت لگن بکش، نه به سمت شانه.",
+     "لگن نچرخد؛ بالاتنه ثابت بماند."
+    ],
+    "en": [
+     "One hand and one knee on a chair, back flat and parallel to the floor.",
+     "Pull the dumbbell toward the hip, not toward the shoulder.",
+     "Do not let the pelvis twist; the trunk stays still."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.9
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Traps",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن با تکان بالا می‌آید",
+      "en": "Body jerks up"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها زود متوقف می‌شوند",
+      "en": "Elbows stop too early"
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine-seated-cable-row",
+   "name": {
+    "fa": "قایقی سیم‌کش",
+    "en": "Machine Seated Cable Row"
+   },
+   "pattern": "H_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE",
+    "MACHINE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "زانو کمی خم، سینه باز و کمر صاف.",
+     "دسته را به سمت شکم بکش و کتف‌ها را جمع کن.",
+     "تنه را عقب نبر؛ فقط شانه و پشت کار کنند."
+    ],
+    "en": [
+     "Knees slightly bent, chest open, back flat.",
+     "Pull the handle to the abdomen and squeeze the shoulder blades.",
+     "Do not lean back; let the upper back do the work."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.9
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Traps",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "زیادی به عقب تکیه می‌دهی",
+      "en": "Leaning far back"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "straight-arm-lat-pulldown",
+   "name": {
+    "fa": "پولاور دست صاف سیم‌کش",
+    "en": "Straight-Arm Lat Pulldown"
+   },
+   "pattern": "V_PULL",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه پایین، ۲ ثانیه بالا",
+    "en": "1 s down, 2 s up"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها صاف و کمی خم، میله را تا ران بکش.",
+     "حرکت از شانه است، نه از آرنج.",
+     "در پایین کتف‌ها را جمع کن و آرام برگرد."
+    ],
+    "en": [
+     "Arms long with a slight bend; draw the bar to the thighs.",
+     "The shoulders move, not the elbows.",
+     "Squeeze the shoulder blades at the bottom and return slowly."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Lats",
+     "share": 1.0
+    },
+    {
+     "name": "Triceps",
+     "share": 0.4
+    },
+    {
+     "name": "Chest",
+     "share": 0.3
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.3
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "bent",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج خم می‌شود و به پشت بازو تبدیل می‌شود",
+      "en": "Elbows bend, it becomes a pushdown"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-shrug",
+   "name": {
+    "fa": "شراگ با هالتر",
+    "en": "Barbell Shrug"
+   },
+   "pattern": "SHRUG",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "میله را جلوی ران بگیر و بازوها صاف.",
+     "شانه‌ها را مستقیم بالا ببر، نه اینکه بچرخانی.",
+     "بالا یک لحظه نگه دار و آرام پایین بیا."
+    ],
+    "en": [
+     "Hold the bar in front of the thighs with straight arms.",
+     "Lift the shoulders straight up rather than rolling them.",
+     "Hold at the top for a moment and lower slowly."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 78,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Traps",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.4
+    },
+    {
+     "name": "Forearms",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "roll",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به جلو می‌چرخند",
+      "en": "Shoulders roll forward"
+     }
+    },
+    {
+     "id": "half",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها کم بالا می‌آیند",
+      "en": "Shoulders rise only a little"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو فشار می‌آید",
+      "en": "Head pushes forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-row",
+   "name": {
+    "fa": "زیربغل با کش",
+    "en": "Band Row"
+   },
+   "pattern": "H_PULL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "کش را به نقطه‌ای هم‌سطح سینه ببند و دو سر آن را بگیر.",
+     "عقب برو تا کش کشیده شود، بعد دسته‌ها را به شکم بکش.",
+     "کتف‌ها را در پایان جمع کن و تنه را ثابت نگه دار."
+    ],
+    "en": [
+     "Anchor the band at chest height and take both ends.",
+     "Step back to tension it, then pull the ends to the abdomen.",
+     "Squeeze the shoulder blades at the end and keep the trunk still."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Lats",
+     "share": 0.9
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.6
+    },
+    {
+     "name": "Biceps",
+     "share": 0.6
+    },
+    {
+     "name": "Traps",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن با تکان بالا می‌آید",
+      "en": "Body jerks up"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها زود متوقف می‌شوند",
+      "en": "Elbows stop too early"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-curl",
+   "name": {
+    "fa": "جلو بازو با دمبل",
+    "en": "Dumbbell Curl"
+   },
+   "pattern": "BICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "آرنج‌ها کنار تنه ثابت بمانند.",
+     "دمبل را تا نزدیک شانه بالا بیاور بدون اینکه آرنج جلو برود.",
+     "پایین آمدن را آرام انجام بده؛ تکان دادن بدن یعنی وزنه زیاد است."
+    ],
+    "en": [
+     "Keep the elbows fixed beside the trunk.",
+     "Curl to just below the shoulder without letting the elbows travel forward.",
+     "Lower slowly; swinging means the weight is too heavy."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Biceps",
+     "share": 1.0
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "drift",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به جلو می‌روند",
+      "en": "Elbows drift forward"
+     }
+    },
+    {
+     "id": "wrists",
+     "region": "wrists",
+     "label": {
+      "fa": "مچ‌ها به عقب خم می‌شوند",
+      "en": "Wrists bend back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "barbell-curl",
+   "name": {
+    "fa": "جلو بازو با هالتر",
+    "en": "Barbell Curl"
+   },
+   "pattern": "BICEPS",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BARBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "میله را به عرض شانه بگیر و آرنج‌ها را کنار بدن قفل کن.",
+     "مچ‌ها صاف بمانند و میله را بدون تاب بالا بیاور.",
+     "در پایین بازو را کامل باز کن."
+    ],
+    "en": [
+     "Grip the bar at shoulder width and pin the elbows to the sides.",
+     "Keep the wrists straight and curl without swinging.",
+     "Straighten the arms fully at the bottom."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Biceps",
+     "share": 1.0
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "drift",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به جلو می‌روند",
+      "en": "Elbows drift forward"
+     }
+    },
+    {
+     "id": "wrists",
+     "region": "wrists",
+     "label": {
+      "fa": "مچ‌ها به عقب خم می‌شوند",
+      "en": "Wrists bend back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dumbbell-hammer-curl",
+   "name": {
+    "fa": "جلو بازو چکشی",
+    "en": "Dumbbell Hammer Curl"
+   },
+   "pattern": "BICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "DUMBBELL"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "کف دست‌ها رو به هم و ثابت بمانند.",
+     "آرنج‌ها را کنار بدن نگه دار و تا نزدیکی شانه بالا بیا.",
+     "پایین آمدن دو برابر بالا رفتن طول بکشد."
+    ],
+    "en": [
+     "Palms face each other and stay that way.",
+     "Keep the elbows at the sides and curl to just below the shoulder.",
+     "Let the lowering take twice as long as the lift."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Biceps",
+     "share": 0.9
+    },
+    {
+     "name": "Forearms",
+     "share": 0.8
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "drift",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به جلو می‌روند",
+      "en": "Elbows drift forward"
+     }
+    },
+    {
+     "id": "wrists",
+     "region": "wrists",
+     "label": {
+      "fa": "مچ‌ها به عقب خم می‌شوند",
+      "en": "Wrists bend back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-curl",
+   "name": {
+    "fa": "جلو بازو با کش",
+    "en": "Band Curl"
+   },
+   "pattern": "BICEPS",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "وسط کش را زیر پا بگیر و دو سر را در دست.",
+     "آرنج‌ها ثابت و مچ‌ها صاف.",
+     "در بالاترین نقطه یک لحظه فشار بده."
+    ],
+    "en": [
+     "Stand on the middle of the band and hold both ends.",
+     "Keep the elbows still and the wrists straight.",
+     "Squeeze at the top for a moment."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Biceps",
+     "share": 1.0
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "swing",
+     "region": "back",
+     "label": {
+      "fa": "بدن برای کمک تاب می‌خورد",
+      "en": "Body swings to help"
+     }
+    },
+    {
+     "id": "drift",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها به جلو می‌روند",
+      "en": "Elbows drift forward"
+     }
+    },
+    {
+     "id": "wrists",
+     "region": "wrists",
+     "label": {
+      "fa": "مچ‌ها به عقب خم می‌شوند",
+      "en": "Wrists bend back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "front-plank-on-elbows",
+   "name": {
+    "fa": "پلانک روی ساعد",
+    "en": "Front Plank on Elbows"
+   },
+   "pattern": "CORE_ANTI_EXT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": true,
+   "tempo": {
+    "fa": "۳۰ تا ۶۰ ثانیه نگه‌داشتن",
+    "en": "Hold 30 to 60 seconds"
+   },
+   "cues": {
+    "fa": [
+     "آرنج‌ها زیر شانه و ساعد روی زمین.",
+     "باسن را هم‌سطح بدن بیاور؛ نه بالا، نه پایین.",
+     "شکم را سفت کن و نفس بکش؛ نگه‌داشتن نفس اشتباه است."
+    ],
+    "en": [
+     "Elbows under the shoulders with the forearms on the floor.",
+     "Bring the hips level with the body; not high, not low.",
+     "Brace the abs and keep breathing; holding your breath is wrong."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Glutes",
+     "share": 0.3
+    },
+    {
+     "name": "Quads",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن افت می‌کند",
+      "en": "Hips sag"
+     }
+    },
+    {
+     "id": "pike",
+     "region": "hips",
+     "label": {
+      "fa": "باسن زیادی بالاست",
+      "en": "Hips are too high"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "elbow-side-plank",
+   "name": {
+    "fa": "پلانک پهلو",
+    "en": "Elbow Side Plank"
+   },
+   "pattern": "CORE_LATERAL",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": true,
+   "tempo": {
+    "fa": "۲۰ تا ۴۵ ثانیه هر طرف",
+    "en": "Hold 20 to 45 seconds per side"
+   },
+   "cues": {
+    "fa": [
+     "آرنج زیر شانه و بدن یک خط صاف.",
+     "لگن را بالا نگه دار؛ نگذار پایین برود.",
+     "شانه‌ی تکیه‌گاه را از گوش دور کن."
+    ],
+    "en": [
+     "Elbow under the shoulder and the body in one straight line.",
+     "Keep the hips lifted; do not let them drop.",
+     "Keep the supporting shoulder away from the ear."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Obliques",
+     "share": 1.0
+    },
+    {
+     "name": "Core",
+     "share": 0.9
+    },
+    {
+     "name": "Glutes",
+     "share": 0.4
+    },
+    {
+     "name": "Abductors",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "sag",
+     "region": "hips",
+     "label": {
+      "fa": "باسن پایین می‌افتد",
+      "en": "Hips drop"
+     }
+    },
+    {
+     "id": "roll",
+     "region": "torso",
+     "label": {
+      "fa": "سینه به جلو می‌چرخد",
+      "en": "Chest rolls forward"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dead-bug",
+   "name": {
+    "fa": "دد باگ",
+    "en": "Dead Bug"
+   },
+   "pattern": "CORE_ANTI_EXT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه دراز شدن، ۲ ثانیه برگشت",
+    "en": "2 s out, 2 s back"
+   },
+   "cues": {
+    "fa": [
+     "به پشت دراز بکش، زانوها بالای لگن و دست‌ها به سمت سقف.",
+     "کمر را به زمین بچسبان و در تمام حرکت چسبیده نگه دار.",
+     "دست و پای مخالف را هم‌زمان و آرام دراز کن؛ نفس را نگه ندار."
+    ],
+    "en": [
+     "Lie on your back with the knees over the hips and the arms up.",
+     "Press the lower back into the floor and keep it there.",
+     "Extend the opposite arm and leg slowly; keep breathing."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 168,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.5
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.2
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر از زمین بلند می‌شود",
+      "en": "Lower back lifts off the floor"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "چانه به سینه چسبیده",
+      "en": "Chin is pulled to the chest"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bird-dog",
+   "name": {
+    "fa": "برد داگ",
+    "en": "Bird Dog"
+   },
+   "pattern": "CORE_ANTI_EXT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه دراز شدن، ۲ ثانیه برگشت",
+    "en": "2 s out, 2 s back"
+   },
+   "cues": {
+    "fa": [
+     "چهار دست و پا، دست‌ها زیر شانه و زانوها زیر لگن.",
+     "دست و پای مخالف را هم‌زمان دراز کن تا هم‌سطح بدن.",
+     "لگن نچرخد؛ یک لیوان آب روی کمرت تصور کن که نریزد."
+    ],
+    "en": [
+     "On all fours with the hands under the shoulders and knees under the hips.",
+     "Extend the opposite arm and leg until they are level with the body.",
+     "Do not let the pelvis rotate; imagine a glass of water on your back."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 180,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.7
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "open",
+     "region": "hips",
+     "label": {
+      "fa": "لگن باز می‌چرخد",
+      "en": "Hips roll open"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hanging-knee-raises",
+   "name": {
+    "fa": "بالا آوردن زانو از بارفیکس",
+    "en": "Hanging Knee Raises"
+   },
+   "pattern": "CORE_FLEX",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "PULLUP_BAR"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه بالا، ۲ ثانیه پایین",
+    "en": "1 s up, 2 s down"
+   },
+   "cues": {
+    "fa": [
+     "از میله آویزان شو و شانه‌ها را پایین بکش.",
+     "زانوها را تا سطح لگن بالا بیاور و لگن را کمی جمع کن.",
+     "بدن را تاب نده؛ پایین آمدن آرام."
+    ],
+    "en": [
+     "Hang from the bar and pull the shoulders down.",
+     "Raise the knees to hip height and curl the pelvis slightly.",
+     "Do not swing; lower slowly."
+    ]
+   },
+   "safety": [
+    "SHOULDER",
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.8
+    },
+    {
+     "name": "Forearms",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "پاها کم بالا می‌آیند",
+      "en": "Legs lift only a little"
+     }
+    },
+    {
+     "id": "swing",
+     "region": "torso",
+     "label": {
+      "fa": "بدن تاب می‌خورد",
+      "en": "Body swings"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bicycle-crunches",
+   "name": {
+    "fa": "کرانچ دوچرخه",
+    "en": "Bicycle Crunches"
+   },
+   "pattern": "CORE_FLEX",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه هر طرف",
+    "en": "1 s per side"
+   },
+   "cues": {
+    "fa": [
+     "کمر پایین به زمین چسبیده بماند.",
+     "شانه را به سمت زانوی مخالف بچرخان، نه آرنج را.",
+     "گردن را نکش؛ دست‌ها فقط کنار سر باشند."
+    ],
+    "en": [
+     "Keep the lower back on the floor.",
+     "Rotate the shoulder toward the opposite knee, not the elbow.",
+     "Do not pull on the neck; the hands only rest beside the head."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 78,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Obliques",
+     "share": 0.9
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر از زمین بلند می‌شود",
+      "en": "Lower back lifts off the floor"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "چانه به سینه چسبیده",
+      "en": "Chin is pulled to the chest"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hollow-body-hold",
+   "name": {
+    "fa": "هالو بادی",
+    "en": "Hollow Body Hold"
+   },
+   "pattern": "CORE_ANTI_EXT",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": true,
+   "tempo": {
+    "fa": "۲۰ تا ۴۰ ثانیه نگه‌داشتن",
+    "en": "Hold 20 to 40 seconds"
+   },
+   "cues": {
+    "fa": [
+     "کمر را به زمین بچسبان و دنده‌ها را پایین بیاور.",
+     "دست و پا را تا جایی دراز کن که کمر از زمین بلند نشود.",
+     "اگر کمر بلند شد، زانوها را بیشتر خم کن."
+    ],
+    "en": [
+     "Press the lower back down and pull the ribs down.",
+     "Extend the arms and legs only as far as the back stays down.",
+     "If the back lifts, bend the knees more."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 120,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.4
+    },
+    {
+     "name": "Obliques",
+     "share": 0.4
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر از زمین بلند می‌شود",
+      "en": "Lower back lifts off the floor"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "چانه به سینه چسبیده",
+      "en": "Chin is pulled to the chest"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pallof-press",
+   "name": {
+    "fa": "پرس پالوف",
+    "en": "Pallof Press"
+   },
+   "pattern": "CORE_ANTI_ROT",
+   "level": "BEGINNER",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه جلو، ۲ ثانیه عقب",
+    "en": "2 s out, 2 s back"
+   },
+   "cues": {
+    "fa": [
+     "کنار دستگاه بایست تا کشش از پهلو بیاید.",
+     "دسته را از سینه به جلو فشار بده و نگذار تنه بچرخد.",
+     "پاها به عرض شانه و وزن یکسان روی دو پا."
+    ],
+    "en": [
+     "Stand side-on so the pull comes from your side.",
+     "Press the handle straight out from the chest and resist the twist.",
+     "Feet shoulder width, weight even on both feet."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 108,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Obliques",
+     "share": 1.0
+    },
+    {
+     "name": "Core",
+     "share": 0.9
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "twist",
+     "region": "torso",
+     "label": {
+      "fa": "تنه در برابر کشش می‌چرخد",
+      "en": "Trunk gives way to the pull"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "elbows",
+     "label": {
+      "fa": "آرنج‌ها کامل باز نمی‌شوند",
+      "en": "Arms do not straighten"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cable-wood-chopper",
+   "name": {
+    "fa": "چرخش تنه سیم‌کش",
+    "en": "Cable Wood Chopper"
+   },
+   "pattern": "CORE_ANTI_ROT",
+   "level": "INTERMEDIATE",
+   "kind": "STRENGTH",
+   "equipment": [
+    "CABLE"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ ثانیه چرخش، ۲ ثانیه برگشت",
+    "en": "1 s rotate, 2 s return"
+   },
+   "cues": {
+    "fa": [
+     "دسته را با دو دست بگیر و از بالای شانه به سمت پای مخالف بکش.",
+     "چرخش از تنه و لگن باشد، نه از دست‌ها.",
+     "زانوها نرم و پاشنه‌ها روی زمین."
+    ],
+    "en": [
+     "Hold the handle with both hands and pull from above one shoulder to the opposite hip.",
+     "Rotate from the trunk and hips, not the arms.",
+     "Knees soft, heels down."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 96,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Obliques",
+     "share": 1.0
+    },
+    {
+     "name": "Core",
+     "share": 0.9
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.4
+    },
+    {
+     "name": "Lats",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arms",
+     "region": "torso",
+     "label": {
+      "fa": "فقط دست‌ها حرکت می‌کنند",
+      "en": "Only the arms move"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mountain-climber",
+   "name": {
+    "fa": "کوهنوردی در جا",
+    "en": "Mountain Climber"
+   },
+   "pattern": "CONDITIONING",
+   "level": "BEGINNER",
+   "kind": "CONDITIONING",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "ریتم تند و کنترل‌شده",
+    "en": "Fast but controlled"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها زیر شانه و بدن یک خط صاف.",
+     "زانوها را به سمت سینه بیاور، بدون بالا بردن باسن.",
+     "سرعت را با کنترل تعادل تنظیم کن، نه با کشیدن گردن."
+    ],
+    "en": [
+     "Hands under the shoulders and the body in a straight line.",
+     "Bring the knees to the chest without lifting the hips.",
+     "Let control set the speed, not the neck."
+    ]
+   },
+   "safety": [
+    "WRIST",
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 39,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.8
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.5
+    },
+    {
+     "name": "Quads",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "pike",
+     "region": "hips",
+     "label": {
+      "fa": "باسن زیادی بالاست",
+      "en": "Hips are too high"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "treadmill-run",
+   "name": {
+    "fa": "دویدن روی تردمیل",
+    "en": "Treadmill Run"
+   },
+   "pattern": "CARDIO",
+   "level": "BEGINNER",
+   "kind": "CARDIO",
+   "equipment": [
+    "CARDIO_MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "پیوسته، نفس‌گیر نشو",
+    "en": "Steady, conversational pace"
+   },
+   "cues": {
+    "fa": [
+     "قدم‌ها زیر بدن بنشینند، نه خیلی جلو.",
+     "تنه صاف و نگاه به روبه‌رو.",
+     "سرعت را طوری انتخاب کن که بتوانی جمله بگویی."
+    ],
+    "en": [
+     "Let the feet land under the body, not far in front.",
+     "Keep the trunk tall and look ahead.",
+     "Pick a pace where you can still speak a sentence."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 22,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.9
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Calves",
+     "share": 0.9
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "stride",
+     "region": "feet",
+     "label": {
+      "fa": "پا خیلی جلوتر از بدن فرود می‌آید",
+      "en": "Foot lands too far in front"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "bounce",
+     "region": "hips",
+     "label": {
+      "fa": "بالا و پایین رفتن زیاد است",
+      "en": "Too much up and down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incline-treadmill-walk",
+   "name": {
+    "fa": "پیاده‌روی با شیب روی تردمیل",
+    "en": "Incline Treadmill Walk"
+   },
+   "pattern": "CARDIO",
+   "level": "BEGINNER",
+   "kind": "CARDIO",
+   "equipment": [
+    "CARDIO_MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "پیوسته و بدون چنگ زدن به دسته",
+    "en": "Steady, hands off the rails"
+   },
+   "cues": {
+    "fa": [
+     "شیب ۶ تا ۱۲ درجه و سرعت متوسط.",
+     "دست‌ها آزاد باشند؛ چنگ زدن به دسته شدت را کم می‌کند.",
+     "قدم‌ها کوتاه و پیوسته."
+    ],
+    "en": [
+     "Set the incline at 6 to 12 percent at a moderate speed.",
+     "Keep the hands free; holding the rails lowers the effort.",
+     "Take short, continuous steps."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 33,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 0.8
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Calves",
+     "share": 0.9
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "stride",
+     "region": "feet",
+     "label": {
+      "fa": "پا خیلی جلوتر از بدن فرود می‌آید",
+      "en": "Foot lands too far in front"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    }
+   ]
+  },
+  {
+   "id": "running-intervals",
+   "name": {
+    "fa": "اینتروال دویدن",
+    "en": "Running Intervals"
+   },
+   "pattern": "CARDIO",
+   "level": "INTERMEDIATE",
+   "kind": "CARDIO",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱ دقیقه تند، ۲ دقیقه آرام",
+    "en": "1 min hard, 2 min easy"
+   },
+   "cues": {
+    "fa": [
+     "قبل از اینتروال ۵ تا ۱۰ دقیقه گرم کن.",
+     "دوره‌ی تند را با تلاش ۸ از ۱۰ بدو، نه تمام‌قدرت.",
+     "بین دوره‌ها کامل ریکاوری کن تا فرم خراب نشود."
+    ],
+    "en": [
+     "Warm up for 5 to 10 minutes first.",
+     "Run the hard parts at about 8 out of 10 effort, not all out.",
+     "Recover fully between bouts so your form does not break."
+    ]
+   },
+   "safety": [
+    "KNEE",
+    "ANKLE"
+   ],
+   "next": null,
+   "frames": 18,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.9
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Calves",
+     "share": 0.9
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "stride",
+     "region": "feet",
+     "label": {
+      "fa": "پا خیلی جلوتر از بدن فرود می‌آید",
+      "en": "Foot lands too far in front"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "bounce",
+     "region": "hips",
+     "label": {
+      "fa": "بالا و پایین رفتن زیاد است",
+      "en": "Too much up and down"
+     }
+    }
+   ]
+  },
+  {
+   "id": "indoor-cycling-spin-bike",
+   "name": {
+    "fa": "دوچرخه‌ی ثابت",
+    "en": "Indoor Cycling (Spin Bike)"
+   },
+   "pattern": "CARDIO",
+   "level": "BEGINNER",
+   "kind": "CARDIO",
+   "equipment": [
+    "CARDIO_MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "پیوسته، ۶۰ تا ۷۵ دور در دقیقه",
+    "en": "Steady, 60 to 75 rpm"
+   },
+   "cues": {
+    "fa": [
+     "ارتفاع زین را طوری تنظیم کن که زانو در پایین‌ترین نقطه کمی خم بماند.",
+     "تنه صاف و دست‌ها آرام روی فرمان.",
+     "مقاومت را طوری بگذار که تنفس تند ولی کنترل‌شده باشد."
+    ],
+    "en": [
+     "Set the saddle so the knee stays slightly bent at the bottom.",
+     "Keep the trunk tall and the hands light on the bars.",
+     "Choose a resistance that makes you breathe hard but stay in control."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 22,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Calves",
+     "share": 0.7
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به بیرون می‌چرخند",
+      "en": "Knees point outwards"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "steady-state-rowing-machine",
+   "name": {
+    "fa": "دستگاه قایقی",
+    "en": "Steady-State Rowing Machine"
+   },
+   "pattern": "CARDIO",
+   "level": "INTERMEDIATE",
+   "kind": "CARDIO",
+   "equipment": [
+    "CARDIO_MACHINE"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲۲ تا ۲۶ ضربه در دقیقه",
+    "en": "22 to 26 strokes per minute"
+   },
+   "cues": {
+    "fa": [
+     "اول با پا فشار بده، بعد تنه را عقب ببر، آخر دست‌ها را بکش.",
+     "برگشت به همین ترتیب برعکس: دست، تنه، پا.",
+     "کمر را گرد نکن؛ از لگن خم شو."
+    ],
+    "en": [
+     "Legs first, then the trunk, then the arms.",
+     "Return in reverse order: arms, trunk, legs.",
+     "Do not round the back; hinge from the hips."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 78,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.9
+    },
+    {
+     "name": "Lats",
+     "share": 0.8
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Glutes",
+     "share": 0.7
+    },
+    {
+     "name": "Biceps",
+     "share": 0.5
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.5
+    },
+    {
+     "name": "Core",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "over",
+     "region": "back",
+     "label": {
+      "fa": "بیش از حد به عقب تکیه می‌دهی",
+      "en": "Leaning too far back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "elliptical",
+   "name": {
+    "fa": "الپتیکال",
+    "en": "Elliptical"
+   },
+   "pattern": "CARDIO",
+   "level": "BEGINNER",
+   "kind": "CARDIO",
+   "equipment": [
+    "CARDIO_MACHINE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "پیوسته و متوسط",
+    "en": "Steady, moderate"
+   },
+   "cues": {
+    "fa": [
+     "به دسته‌ها تکیه نده؛ وزن روی پاها بماند.",
+     "تنه صاف و شکم کمی سفت.",
+     "سرعت را ثابت نگه دار، نه پرفشار و کوتاه."
+    ],
+    "en": [
+     "Do not hang on the handles; keep the weight on your feet.",
+     "Keep the trunk tall with the abs lightly braced.",
+     "Hold a steady pace rather than short hard bursts."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 34,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Glutes",
+     "share": 0.8
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.7
+    },
+    {
+     "name": "Calves",
+     "share": 0.6
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.5
+    },
+    {
+     "name": "Chest",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "lean",
+     "region": "back",
+     "label": {
+      "fa": "به دسته‌ها آویزان می‌شوی",
+      "en": "Hanging on the handles"
+     }
+    },
+    {
+     "id": "knees",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها به داخل می‌ریزند",
+      "en": "Knees cave in"
+     }
+    },
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها به سمت گوش بالا می‌آیند",
+      "en": "Shoulders creep up to the ears"
+     }
+    }
+   ]
+  },
+  {
+   "id": "jump-rope",
+   "name": {
+    "fa": "طناب زدن",
+    "en": "Jump Rope"
+   },
+   "pattern": "CARDIO",
+   "level": "INTERMEDIATE",
+   "kind": "CARDIO",
+   "equipment": [
+    "ROPE"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱۲۰ تا ۱۴۰ پرش در دقیقه",
+    "en": "120 to 140 skips per minute"
+   },
+   "cues": {
+    "fa": [
+     "پرش‌ها کوتاه و روی پنجه باشند.",
+     "آرنج‌ها نزدیک بدن و چرخش از مچ.",
+     "اگر ساق پا درد گرفت، یک دقیقه استراحت کن."
+    ],
+    "en": [
+     "Keep the hops small and on the balls of the feet.",
+     "Elbows close to the body, the rope turns from the wrists.",
+     "If the calves complain, take a minute off."
+    ]
+   },
+   "safety": [
+    "ANKLE",
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 17,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Calves",
+     "share": 1.0
+    },
+    {
+     "name": "Quads",
+     "share": 0.5
+    },
+    {
+     "name": "Forearms",
+     "share": 0.5
+    },
+    {
+     "name": "Core",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    },
+    {
+     "id": "lean",
+     "region": "torso",
+     "label": {
+      "fa": "سینه به جلو می‌افتد",
+      "en": "Chest falls forward"
+     }
+    }
+   ]
+  },
+  {
+   "id": "high-knees-running",
+   "name": {
+    "fa": "زانو بلند در جا",
+    "en": "High Knees Running"
+   },
+   "pattern": "CONDITIONING",
+   "level": "BEGINNER",
+   "kind": "CONDITIONING",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "ریتم تند، ۲۰ تا ۳۰ ثانیه",
+    "en": "Fast, 20 to 30 seconds"
+   },
+   "cues": {
+    "fa": [
+     "زانوها تا سطح لگن بالا بیایند.",
+     "روی پنجه فرود بیا و تنه صاف بماند.",
+     "دست‌ها مثل دویدن حرکت کنند."
+    ],
+    "en": [
+     "Bring the knees up to hip height.",
+     "Land on the balls of the feet with the trunk tall.",
+     "Swing the arms as if running."
+    ]
+   },
+   "safety": [
+    "KNEE",
+    "ANKLE"
+   ],
+   "next": null,
+   "frames": 19,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hip Flexors",
+     "share": 1.0
+    },
+    {
+     "name": "Quads",
+     "share": 0.9
+    },
+    {
+     "name": "Calves",
+     "share": 0.8
+    },
+    {
+     "name": "Glutes",
+     "share": 0.5
+    },
+    {
+     "name": "Core",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "low",
+     "region": "knees",
+     "label": {
+      "fa": "زانوها پایین می‌مانند",
+      "en": "Knees stay too low"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shadow-boxing",
+   "name": {
+    "fa": "مشت‌زنی هوایی",
+    "en": "Shadow Boxing"
+   },
+   "pattern": "CONDITIONING",
+   "level": "BEGINNER",
+   "kind": "CONDITIONING",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳ دقیقه گردش، ۱ دقیقه استراحت",
+    "en": "3 min rounds, 1 min rest"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها از صورت پایین نیایند.",
+     "با هر مشت، وزن را از پای عقب به جلو منتقل کن.",
+     "نفس را نگه ندار؛ با هر مشت بازدم کن."
+    ],
+    "en": [
+     "Keep the hands up by the face.",
+     "Shift the weight from the back foot into every punch.",
+     "Do not hold your breath; exhale with each punch."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Side Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.8
+    },
+    {
+     "name": "Calves",
+     "share": 0.4
+    },
+    {
+     "name": "Obliques",
+     "share": 0.7
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "guard",
+     "region": "arms",
+     "label": {
+      "fa": "دست‌ها از صورت پایین می‌آیند",
+      "en": "Hands drop from the face"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    }
+   ]
+  },
+  {
+   "id": "burpee",
+   "name": {
+    "fa": "برپی",
+    "en": "Burpee"
+   },
+   "pattern": "CONDITIONING",
+   "level": "ADVANCED",
+   "kind": "CONDITIONING",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": true,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "روان و بی‌وقفه",
+    "en": "Smooth and continuous"
+   },
+   "cues": {
+    "fa": [
+     "از ایستاده به پلانک برو، یک شنا بزن، بعد بپر.",
+     "در پلانک کمر گرد نشود.",
+     "سرعت را با کیفیت تنظیم کن؛ فرم خراب یعنی توقف."
+    ],
+    "en": [
+     "Drop to a plank, do a push-up, then jump up.",
+     "Keep the back from rounding in the plank.",
+     "Trade speed for quality; when form breaks, stop."
+    ]
+   },
+   "safety": [
+    "LOW_BACK",
+    "SHOULDER",
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 132,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Quads",
+     "share": 1.0
+    },
+    {
+     "name": "Chest",
+     "share": 0.8
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.7
+    },
+    {
+     "name": "Triceps",
+     "share": 0.6
+    },
+    {
+     "name": "Glutes",
+     "share": 0.7
+    },
+    {
+     "name": "Calves",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "back",
+     "region": "back",
+     "label": {
+      "fa": "کمر گرد می‌شود",
+      "en": "Back rounds"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "worlds-greatest-stretch",
+   "name": {
+    "fa": "کشش جامع با چرخش",
+    "en": "World’s Greatest Stretch"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۳۰ تا ۴۵ ثانیه",
+    "en": "30 to 45 seconds per side"
+   },
+   "cues": {
+    "fa": [
+     "لانژ بلند برو، کف دست کنار پای جلو روی زمین.",
+     "آرنج را به سمت داخل مچ بچرخان و سینه را باز کن.",
+     "لگن را پایین نگه دار؛ کشش را در باسن و کشاله حس کن."
+    ],
+    "en": [
+     "Take a long lunge with the hand beside the front foot.",
+     "Rotate the same-side elbow toward the ankle and open the chest.",
+     "Keep the hips low; feel it in the hip and groin."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 240,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hip Flexors",
+     "share": 1.0
+    },
+    {
+     "name": "Adductors",
+     "share": 0.8
+    },
+    {
+     "name": "Glutes",
+     "share": 0.7
+    },
+    {
+     "name": "Core",
+     "share": 0.5
+    },
+    {
+     "name": "Obliques",
+     "share": 0.8
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "torso",
+     "label": {
+      "fa": "دامنه‌ی حرکت کامل نیست",
+      "en": "Not far enough"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cat-camel",
+   "name": {
+    "fa": "گربه-شتر",
+    "en": "Cat Camel"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۲ ثانیه هر جهت",
+    "en": "2 s each direction"
+   },
+   "cues": {
+    "fa": [
+     "چهار دست و پا، دست‌ها زیر شانه و زانوها زیر لگن.",
+     "گرد کردن و قوس دادن کمر را آرام و تا انتها انجام بده.",
+     "حرکت را با نفس هماهنگ کن: بازدم در گرد شدن."
+    ],
+    "en": [
+     "On all fours, hands under the shoulders, knees under the hips.",
+     "Round and arch the spine slowly through its full range.",
+     "Match the breath: exhale as you round."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 150,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.8
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "half",
+     "region": "back",
+     "label": {
+      "fa": "حرکت کمر خیلی کم است",
+      "en": "Back moves only a little"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "quadruped-thoracic-rotation",
+   "name": {
+    "fa": "چرخش سینه‌ای چهار دست و پا",
+    "en": "Quadruped Thoracic Rotation"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۶ تا ۸ تکرار آرام",
+    "en": "6 to 8 slow reps per side"
+   },
+   "cues": {
+    "fa": [
+     "یک دست پشت سر، آرنج به سمت زمین بیاید.",
+     "بعد آرنج را به سمت سقف بچرخان و سینه را باز کن.",
+     "لگن را ثابت نگه دار؛ چرخش باید از قفسه سینه باشد."
+    ],
+    "en": [
+     "Put one hand behind the head and bring the elbow toward the floor.",
+     "Then rotate the elbow to the ceiling and open the chest.",
+     "Keep the hips still; the rotation comes from the ribcage."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 150,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Obliques",
+     "share": 1.0
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.8
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "torso",
+     "label": {
+      "fa": "دامنه‌ی حرکت کامل نیست",
+      "en": "Not far enough"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "adductor-groin-stretch",
+   "name": {
+    "fa": "کشش کشاله‌ی ران",
+    "en": "Adductor Groin Stretch"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۳۰ تا ۴۵ ثانیه",
+    "en": "30 to 45 seconds per side"
+   },
+   "cues": {
+    "fa": [
+     "پاها را باز کن و وزن را روی یک پا بینداز.",
+     "زانوی پای خمیده را آرام خم کن و پای دیگر صاف بماند.",
+     "کشش باید ملایم باشد، نه سوزش."
+    ],
+    "en": [
+     "Stand wide and shift the weight onto one leg.",
+     "Bend the knee of that leg while the other stays straight.",
+     "The stretch should be mild, never sharp."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 180,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Adductors",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "دامنه‌ی حرکت کامل نیست",
+      "en": "Not far enough"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "half-kneeling-hip-flexor-rock",
+   "name": {
+    "fa": "کشش خم‌کننده‌ی ران",
+    "en": "Half Kneeling Hip Flexor Rock"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۳۰ تا ۴۵ ثانیه",
+    "en": "30 to 45 seconds per side"
+   },
+   "cues": {
+    "fa": [
+     "یک زانو روی زمین، پای دیگر جلو با زانوی ۹۰ درجه.",
+     "باسن را جلو ببر و شکم را سفت کن تا کمر قوس نگیرد.",
+     "حرکت را آرام تکرار کن، نه با فشار ناگهانی."
+    ],
+    "en": [
+     "One knee down, the other foot forward with the knee at 90 degrees.",
+     "Shift the hips forward while bracing the abs so the back does not arch.",
+     "Rock gently rather than forcing a sudden stretch."
+    ]
+   },
+   "safety": [
+    "KNEE"
+   ],
+   "next": null,
+   "frames": 108,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hip Flexors",
+     "share": 1.0
+    },
+    {
+     "name": "Quads",
+     "share": 0.7
+    },
+    {
+     "name": "Glutes",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "hips",
+     "label": {
+      "fa": "دامنه‌ی حرکت کامل نیست",
+      "en": "Not far enough"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "leg-swings-front-to-back",
+   "name": {
+    "fa": "تاب دادن پا",
+    "en": "Leg Swings (Front to Back)"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": true,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۱۰ تا ۱۲ تاب",
+    "en": "10 to 12 swings per side"
+   },
+   "cues": {
+    "fa": [
+     "به دیوار یا چارچوب تکیه بده.",
+     "پا را مثل آونگ آزاد و ریلکس جلو و عقب ببر.",
+     "دامنه را کم‌کم زیاد کن، نه از اول."
+    ],
+    "en": [
+     "Hold on to a wall or doorframe.",
+     "Swing the leg forward and back like a pendulum, relaxed.",
+     "Build the range gradually rather than starting wide."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 57,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Hip Flexors",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.8
+    },
+    {
+     "name": "Glutes",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "arm-circles-front-back",
+   "name": {
+    "fa": "چرخش دست‌ها",
+    "en": "Arm Circles Front / Back"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱۰ دور هر جهت",
+    "en": "10 circles each way"
+   },
+   "cues": {
+    "fa": [
+     "دست‌ها را از پهلو باز کن و دایره‌های کوچک بزن.",
+     "کم‌کم دایره‌ها را بزرگ‌تر کن.",
+     "شانه‌ها را پایین نگه دار، نه نزدیک گوش."
+    ],
+    "en": [
+     "Open the arms to the sides and make small circles.",
+     "Make the circles bigger as you warm up.",
+     "Keep the shoulders away from the ears."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 78,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Side Delts",
+     "share": 1.0
+    },
+    {
+     "name": "Front Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Traps",
+     "share": 0.3
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hip-circles",
+   "name": {
+    "fa": "چرخش لگن",
+    "en": "Hip Circles"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۸ تا ۱۰ دور هر جهت",
+    "en": "8 to 10 circles each way"
+   },
+   "cues": {
+    "fa": [
+     "پاها به عرض شانه و دست‌ها روی کمر.",
+     "لگن را در یک دایره‌ی بزرگ بچرخان.",
+     "تنه‌ی بالا ثابت بماند؛ حرکت از لگن باشد."
+    ],
+    "en": [
+     "Feet shoulder width, hands on the hips.",
+     "Draw a large circle with the pelvis.",
+     "Keep the upper body still; the hips do the work."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 102,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Abductors",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.7
+    },
+    {
+     "name": "Glutes",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "side",
+     "region": "torso",
+     "label": {
+      "fa": "بدن به پهلو خم می‌شود",
+      "en": "Body leans away"
+     }
+    },
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "walking-knee-hugs",
+   "name": {
+    "fa": "بغل کردن زانو در راه‌رفتن",
+    "en": "Walking Knee Hugs"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "هر طرف ۸ تا ۱۰ قدم",
+    "en": "8 to 10 steps per side"
+   },
+   "cues": {
+    "fa": [
+     "زانو را بالا بیاور و با دو دست به سینه بچسبان.",
+     "کمر صاف و پای تکیه‌گاه صاف بماند.",
+     "قدم‌ها آرام و پیوسته باشند."
+    ],
+    "en": [
+     "Raise the knee and hug it to the chest with both hands.",
+     "Keep the back tall and the standing leg straight.",
+     "Take slow, continuous steps."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 162,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Glutes",
+     "share": 1.0
+    },
+    {
+     "name": "Hamstrings",
+     "share": 0.6
+    },
+    {
+     "name": "Calves",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "band-shoulder-dislocates",
+   "name": {
+    "fa": "چرخش شانه با کش",
+    "en": "Band Shoulder Dislocates"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BAND"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۱۰ تا ۱۲ تکرار آرام",
+    "en": "10 to 12 slow reps"
+   },
+   "cues": {
+    "fa": [
+     "کش را با دست‌های باز بگیر و از جلوی بدن به بالای سر ببر.",
+     "آرنج‌ها صاف و کش کمی کشیده باشد.",
+     "اگر فشار دردناک شد، دست‌ها را بازتر بگیر."
+    ],
+    "en": [
+     "Hold the band wide and take it from the front to overhead.",
+     "Keep the elbows straight and the band lightly stretched.",
+     "If it pinches, widen the grip."
+    ]
+   },
+   "safety": [
+    "SHOULDER"
+   ],
+   "next": null,
+   "frames": 150,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Front Delts",
+     "share": 0.8
+    },
+    {
+     "name": "Rear Delts",
+     "share": 0.7
+    },
+    {
+     "name": "Chest",
+     "share": 0.4
+    },
+    {
+     "name": "Upper Back",
+     "share": 0.4
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "arch",
+     "region": "back",
+     "label": {
+      "fa": "کمر قوس برمی‌دارد",
+      "en": "Lower back arches"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به جلو می‌افتد",
+      "en": "Head drops forward"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "seated-thoracic-extension-chest-opener",
+   "name": {
+    "fa": "باز کردن قفسه سینه نشسته",
+    "en": "Seated Thoracic Extension Chest Opener"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "CHAIR"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳۰ تا ۴۵ ثانیه",
+    "en": "30 to 45 seconds"
+   },
+   "cues": {
+    "fa": [
+     "روی صندلی بنشین و دست‌ها را پشت سر قلاب کن.",
+     "قفسه سینه را باز کن و بین دو استخوان کتف را جمع کن.",
+     "گردن را دراز نگه دار و شانه‌ها را پایین."
+    ],
+    "en": [
+     "Sit on a chair and clasp the hands behind the head.",
+     "Open the chest and squeeze between the shoulder blades.",
+     "Keep the neck long and the shoulders down."
+    ]
+   },
+   "safety": [],
+   "next": null,
+   "frames": 150,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Upper Back",
+     "share": 1.0
+    },
+    {
+     "name": "Chest",
+     "share": 0.7
+    },
+    {
+     "name": "Lower Back",
+     "share": 0.5
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "slouch",
+     "region": "back",
+     "label": {
+      "fa": "بالای پشت قوز می‌کند",
+      "en": "Upper back slouches"
+     }
+    },
+    {
+     "id": "half",
+     "region": "torso",
+     "label": {
+      "fa": "دامنه‌ی حرکت کامل نیست",
+      "en": "Not far enough"
+     }
+    },
+    {
+     "id": "tempo",
+     "region": "torso",
+     "label": {
+      "fa": "تکرارها با شتاب انجام می‌شوند",
+      "en": "Rushing the reps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "abdominals-stretch-variation-one",
+   "name": {
+    "fa": "کشش شکم",
+    "en": "Abdominals Stretch Variation One"
+   },
+   "pattern": "MOBILITY",
+   "level": "BEGINNER",
+   "kind": "MOBILITY",
+   "equipment": [
+    "BODYWEIGHT",
+    "MAT"
+   ],
+   "compound": false,
+   "unilateral": false,
+   "isometric": false,
+   "tempo": {
+    "fa": "۳۰ تا ۴۵ ثانیه",
+    "en": "30 to 45 seconds"
+   },
+   "cues": {
+    "fa": [
+     "به شکم دراز بکش و کف دست‌ها را زیر شانه بگذار.",
+     "با آرنج‌های کمی خم، سینه را بالا بیاور.",
+     "لگن روی زمین بماند و شانه‌ها پایین."
+    ],
+    "en": [
+     "Lie face down with the hands under the shoulders.",
+     "With slightly bent elbows, lift the chest.",
+     "Keep the pelvis down and the shoulders away from the ears."
+    ]
+   },
+   "safety": [
+    "LOW_BACK"
+   ],
+   "next": null,
+   "frames": 180,
+   "fps": 30,
+   "muscles": [
+    {
+     "name": "Core",
+     "share": 1.0
+    },
+    {
+     "name": "Hip Flexors",
+     "share": 0.6
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "shrug",
+     "region": "shoulders",
+     "label": {
+      "fa": "شانه‌ها بالا و نزدیک گوش می‌شوند",
+      "en": "Shoulders sink to the ears"
+     }
+    },
+    {
+     "id": "neck",
+     "region": "neck",
+     "label": {
+      "fa": "سر به عقب پرت می‌شود",
+      "en": "Head is thrown back"
+     }
+    }
+   ]
+  }
+ ]
+}

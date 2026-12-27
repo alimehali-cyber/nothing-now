@@ -1,0 +1,345 @@
+package app.yal.fit.domain
+
+import app.yal.fit.data.CardioPlan
+import app.yal.fit.data.Equip
+import app.yal.fit.data.ExerciseInfo
+import app.yal.fit.data.Experience
+import app.yal.fit.data.Goal
+import app.yal.fit.data.BodyType
+import app.yal.fit.data.Kind
+import app.yal.fit.data.Limitation
+import app.yal.fit.data.Metric
+import app.yal.fit.data.NutritionPlan
+import app.yal.fit.data.Outlook
+import app.yal.fit.data.Pattern
+import app.yal.fit.data.Sex
+import app.yal.fit.data.UserProfile
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Every number this app multiplies, divides or prints comes from here, and every
+ * constant is written down with the reason it was chosen. See docs/METHOD.md for
+ * the sources behind them.
+ */
+object Science {
+
+    // ---------------------------------------------------------------- energy
+
+    /** Mifflin-St Jeor (1990). The most accurate of the simple equations for most adults. */
+    fun bmr(profile: UserProfile): Int {
+        val base = 10 * profile.weightKg + 6.25f * profile.heightCm - 5 * profile.age
+        return (if (profile.sex == Sex.MALE) base + 5 else base - 161).roundToInt()
+    }
+
+    /**
+     * Daily energy use. The multipliers are deliberately conservative: they assume
+     * the training days you chose and a normal weekday, not a manual labour job.
+     */
+    fun activityFactor(profile: UserProfile): Float {
+        var factor = when (profile.daysPerWeek) {
+            0, 1, 2 -> 1.35f
+            3 -> 1.45f
+            4 -> 1.55f
+            5 -> 1.65f
+            else -> 1.75f
+        }
+        if (profile.age >= 60) factor -= 0.05f
+        if (profile.age >= 70) factor -= 0.05f
+        return factor
+    }
+
+    fun tdee(profile: UserProfile): Int = (bmr(profile) * activityFactor(profile)).roundToInt()
+
+    /**
+     * Protein in grams per kilogram of body weight. 1.6 g/kg is the point where the
+     * meta-analytic benefit flattens (Morton 2018); a deficit and age both push the
+     * target up a little because protein protects muscle when food is short.
+     */
+    fun proteinPerKg(profile: UserProfile): Float {
+        val base = when (profile.goal) {
+            Goal.FAT_LOSS -> 2.1f
+            Goal.MUSCLE -> 1.8f
+            Goal.STRENGTH -> 1.7f
+            Goal.ENDURANCE -> 1.6f
+            Goal.HEALTH -> 1.5f
+        }
+        return when {
+            profile.age >= 60 -> base + 0.2f
+            profile.age >= 45 -> base + 0.1f
+            else -> base
+        }
+    }
+
+    /** Body weight that is used for protein and fat when BMI is high. */
+    private fun referenceWeight(profile: UserProfile): Float {
+        val heightM = profile.heightCm / 100f
+        val bmi = profile.weightKg / (heightM * heightM)
+        if (bmi <= 30f) return profile.weightKg
+        val at27 = 27f * heightM * heightM
+        return at27 + 0.25f * (profile.weightKg - at27)
+    }
+
+    fun nutrition(profile: UserProfile): NutritionPlan {
+        val bmr = bmr(profile)
+        val tdee = tdee(profile)
+        val body = profile.bodyType
+        val deficit = when (profile.goal) {
+            Goal.FAT_LOSS -> {
+                // 20 % is about 0.5 % of body weight per week for most people, with a
+                // ceiling so that the first weeks stay comfortable.
+                var planned = (tdee * 0.2f).roundToInt().coerceAtMost(600)
+                if (body == BodyType.SOFTER) planned += 100
+                if (body == BodyType.LEAN) planned -= 100
+                planned
+            }
+            Goal.MUSCLE -> when (body) {
+                BodyType.LEAN -> -300
+                BodyType.SOFTER -> -150
+                else -> -200
+            }
+            Goal.STRENGTH -> -100
+            Goal.HEALTH, Goal.ENDURANCE -> 0
+        }
+        var calories = tdee - deficit
+        // Never drop below the resting rate plus a margin; crash diets cost muscle.
+        if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (bmr * 1.1f).roundToInt())
+        calories = (calories / 25f).roundToInt() * 25
+
+        val reference = referenceWeight(profile)
+        val protein = (reference * proteinPerKg(profile)).roundToInt()
+        val fat = max(40, (reference * 0.85f).roundToInt())
+        val carbs = max(50, ((calories - protein * 4 - fat * 9) / 4f).roundToInt())
+        return NutritionPlan(
+            bmr = bmr,
+            tdee = tdee,
+            calories = calories,
+            proteinG = protein,
+            fatG = fat,
+            carbsG = carbs,
+            deficit = calories - tdee,
+        )
+    }
+
+    // ---------------------------------------------------------------- volume
+
+    data class VolumeLandmarks(val minimum: Float, val targetLow: Float, val targetHigh: Float, val maximum: Float)
+
+    /**
+     * Weekly sets per muscle group. The ranges follow the dose-response work
+     * (Schoenfeld 2017) and the practical volume landmarks in current coaching
+     * literature; the upper end is where the returns per extra set become small,
+     * not a hard safety limit.
+     */
+    fun landmarks(experience: Experience): VolumeLandmarks = when (experience) {
+        Experience.BEGINNER -> VolumeLandmarks(4f, 8f, 12f, 16f)
+        Experience.INTERMEDIATE -> VolumeLandmarks(6f, 12f, 18f, 22f)
+        Experience.ADVANCED -> VolumeLandmarks(8f, 14f, 20f, 26f)
+    }
+
+    // ---------------------------------------------------------------- cardio
+
+    fun cardio(profile: UserProfile, cardioClips: List<ExerciseInfo>): CardioPlan {
+        val (sessions, minutes) = when (profile.goal) {
+            Goal.FAT_LOSS -> 3 to 35
+            Goal.HEALTH -> 3 to 30
+            Goal.ENDURANCE -> 4 to 40
+            Goal.MUSCLE -> 2 to 25
+            Goal.STRENGTH -> 1 to 20
+        }
+        var examples = cardioClips.map { it.id }
+        if (profile.age >= 55 || Limitation.KNEE in profile.limitations) {
+            // Low impact first for older knees and for recovery days.
+            examples = examples.sortedBy { id ->
+                when {
+                    id == "incline-treadmill-walk" || id == "elliptical" || id == "indoor-cycling-spin-bike" -> 0
+                    id == "high-knees-running" || id == "jump-rope" || id == "burpee" -> 2
+                    else -> 1
+                }
+            }
+        }
+        if (profile.goal == Goal.ENDURANCE) {
+            examples = examples.sortedBy { if (it == "running-intervals") 0 else 1 }
+        }
+        return CardioPlan(
+            sessionsPerWeek = sessions,
+            minutesPerSession = minutes,
+            examples = examples,
+            weeklyMinutes = sessions * minutes,
+        )
+    }
+
+    // ---------------------------------------------------------------- outlook
+
+    /**
+     * What a realistic 12 weeks looks like. These are population ranges, not a
+     * promise: the low end is what happens when life gets in the way, the high end
+     * needs good sleep, food and consistency.
+     */
+    fun outlook(profile: UserProfile): List<Outlook> {
+        val result = mutableListOf<Outlook>()
+        val young = profile.age < 40
+        val older = profile.age >= 55
+        when (profile.goal) {
+            Goal.FAT_LOSS -> {
+                val low = profile.weightKg * 0.025f
+                val high = profile.weightKg * 0.055f
+                result += Outlook(Metric.WEIGHT_DOWN, low, high)
+                result += Outlook(Metric.STRENGTH_UP, if (profile.experience == Experience.BEGINNER) 10f else 4f, if (profile.experience == Experience.BEGINNER) 20f else 10f, percent = true)
+            }
+            Goal.MUSCLE -> {
+                val monthly = when (profile.experience) {
+                    Experience.BEGINNER -> 1.0f
+                    Experience.INTERMEDIATE -> 0.5f
+                    Experience.ADVANCED -> 0.25f
+                }
+                var kg = monthly * 2.76f // 12 weeks
+                if (profile.sex == Sex.FEMALE) kg *= 0.65f
+                if (profile.age >= 55) kg *= 0.6f else if (profile.age >= 40) kg *= 0.8f
+                if (profile.bodyType == BodyType.SOFTER) kg *= 0.9f
+                result += Outlook(Metric.MUSCLE_UP, kg * 0.6f, kg * 1.3f)
+                result += Outlook(Metric.WEIGHT_UP, kg * 0.9f, kg * 2.0f)
+                result += Outlook(Metric.STRENGTH_UP, if (profile.experience == Experience.BEGINNER) 15f else 6f, if (profile.experience == Experience.BEGINNER) 30f else 12f, percent = true)
+            }
+            Goal.STRENGTH -> {
+                val (low, high) = when (profile.experience) {
+                    Experience.BEGINNER -> 18f to 32f
+                    Experience.INTERMEDIATE -> 9f to 16f
+                    Experience.ADVANCED -> 4f to 9f
+                }
+                result += Outlook(Metric.STRENGTH_UP, if (older) low * 0.7f else low, if (older) high * 0.7f else high, percent = true)
+                result += Outlook(Metric.MUSCLE_UP, 0.6f, 1.8f)
+            }
+            Goal.HEALTH -> {
+                result += Outlook(Metric.HEALTH_UP, 5f, 12f, percent = true)
+                result += Outlook(Metric.STRENGTH_UP, if (profile.experience == Experience.BEGINNER) 15f else 6f, if (profile.experience == Experience.BEGINNER) 30f else 12f, percent = true)
+            }
+            Goal.ENDURANCE -> {
+                result += Outlook(Metric.ENDURANCE_UP, 3f, 8f, percent = true)
+                result += Outlook(Metric.HEALTH_UP, 4f, 10f, percent = true)
+            }
+        }
+        if (!young && result.none { it.metric == Metric.HEALTH_UP }) {
+            result += Outlook(Metric.HEALTH_UP, 3f, 8f, percent = true)
+        }
+        return result
+    }
+
+    // ---------------------------------------------------------------- load
+
+    data class LoadSuggestion(
+        val kg: Float,
+        val perHand: Boolean = false,
+        val bodyweight: Boolean = false,
+        /** A second number in kilograms is shown when the estimate is wide. */
+        val kgLow: Float = kg,
+        val kgHigh: Float = kg,
+    )
+
+    /**
+     * A conservative first working weight, from ratio tables by training age.
+     * It is an estimate to calibrate from, in the first two weeks, not a test.
+     */
+    fun startingLoad(info: ExerciseInfo, profile: UserProfile, reps: Int, rir: Int): LoadSuggestion {
+        val bodyweightOnly = info.equipment.all { it == Equip.BODYWEIGHT || it == Equip.MAT || it == Equip.CHAIR || it == Equip.TOWEL || it == Equip.DOORFRAME || it == Equip.TABLE }
+        if (bodyweightOnly) return LoadSuggestion(0f, bodyweight = true)
+
+        val base = when (info.pattern) {
+            Pattern.SQUAT -> 0.85f
+            Pattern.HINGE -> 1.15f
+            Pattern.LUNGE -> 0.55f
+            Pattern.H_PUSH -> 0.6f
+            Pattern.V_PUSH -> 0.4f
+            Pattern.H_PULL -> 0.5f
+            Pattern.V_PULL -> 0.55f
+            else -> 0.16f
+        }
+        val byLevel = when (profile.experience) {
+            Experience.BEGINNER -> 1f
+            Experience.INTERMEDIATE -> 1.45f
+            Experience.ADVANCED -> 1.8f
+        }
+        val lower = info.pattern in setOf(Pattern.SQUAT, Pattern.HINGE, Pattern.LUNGE, Pattern.HAM_CURL, Pattern.QUAD_ISO, Pattern.CALVES, Pattern.HIP_ABDUCT)
+        var ratio = base * byLevel * (if (lower) 0.9f else 0.75f)
+        if (profile.sex == Sex.FEMALE) ratio *= if (lower) 0.85f else 0.7f
+        if (profile.age >= 55) ratio *= 0.8f else if (profile.age >= 45) ratio *= 0.9f
+        if (info.equipment.contains(Equip.MACHINE) || info.equipment.contains(Equip.CABLE)) ratio *= 0.8f
+
+        val oneRepMax = ratio * profile.weightKg
+        val effectiveReps = reps + rir
+        val estimate = oneRepMax / (1f + effectiveReps / 30f)
+
+        val perHand = info.equipment.contains(Equip.DUMBBELL)
+        val value = if (perHand) estimate / 2 else estimate
+        val step = when {
+            info.equipment.contains(Equip.BARBELL) || info.equipment.contains(Equip.EZ_BAR) -> 2.5f
+            perHand -> 2f
+            else -> 5f
+        }
+        fun round(kg: Float) = (max(step, (kg / step).roundToInt() * step))
+        val mid = round(value)
+        return LoadSuggestion(
+            kg = mid,
+            perHand = perHand,
+            bodyweight = false,
+            kgLow = round(value * 0.85f),
+            kgHigh = round(value * 1.15f),
+        )
+    }
+
+    // ---------------------------------------------------------------- checks
+
+    /** Body mass index, only used to phrase a caution, never to pick exercises. */
+    fun bmi(profile: UserProfile): Float {
+        val m = profile.heightCm / 100f
+        return profile.weightKg / (m * m)
+    }
+
+    /** True when the person should talk to a doctor before starting. */
+    /**
+     * When it is worth asking a doctor before starting. Three or more painful
+     * joints, an age where a check-up is sensible anyway, or a BMI well into the
+     * range where hard training is worth a five minute conversation.
+     */
+    fun needsClearance(profile: UserProfile): Boolean =
+        profile.age >= 65 || profile.limitations.size >= 3 || bmi(profile) >= 35f
+
+    /** Weeks in which the plan asks for less. */
+    fun deloadWeeks(experience: Experience): List<Int> = when (experience) {
+        Experience.BEGINNER -> listOf(6, 12)
+        Experience.INTERMEDIATE -> listOf(5, 10)
+        Experience.ADVANCED -> listOf(4, 8, 12)
+    }
+
+    fun isDeload(week: Int, experience: Experience): Boolean =
+        week in deloadWeeks(experience)
+
+    /** Sets shown for a week: a deload week keeps roughly half of them. */
+    fun setsForWeek(sets: Int, week: Int, experience: Experience): Int =
+        if (isDeload(week, experience)) max(1, (sets * 0.5f).roundToInt()) else sets
+
+    // ---------------------------------------------------------------- card sort
+
+    private val compoundPatterns = setOf(
+        Pattern.SQUAT, Pattern.HINGE, Pattern.LUNGE, Pattern.H_PUSH, Pattern.V_PUSH,
+        Pattern.H_PULL, Pattern.V_PULL, Pattern.CONDITIONING, Pattern.CARDIO,
+    )
+
+    fun isCompoundPattern(pattern: Pattern) = pattern in compoundPatterns
+
+    fun movementClass(info: ExerciseInfo): String = when (info.pattern) {
+        Pattern.SQUAT, Pattern.LUNGE -> "squat"
+        Pattern.HINGE, Pattern.HAM_CURL -> "hinge"
+        Pattern.H_PUSH -> "pushH"
+        Pattern.V_PUSH -> "pushV"
+        Pattern.H_PULL, Pattern.V_PULL -> "pull"
+        else -> "iso"
+    }
+
+    fun cardioKinds(clips: List<ExerciseInfo>): List<ExerciseInfo> =
+        clips.filter { it.kind == Kind.CARDIO }
+
+    /** Small helper used by the session screen for the rest timer. */
+    fun restSeconds(base: Int, age: Int): Int = base + if (age >= 50) 15 else if (age >= 40) 10 else 0
+}
