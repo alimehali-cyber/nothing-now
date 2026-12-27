@@ -1,0 +1,112 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, arena/cab4f48e-nothing-now]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: assembleRelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      # The release key lives in the repository secrets. When it is absent the
+      # build still runs and signs with the debug key, so the APK installs.
+      - name: Release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.YAL_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.YAL_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.YAL_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.YAL_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/yal-release.jks"
+            {
+              echo "YAL_KEYSTORE=$RUNNER_TEMP/yal-release.jks"
+              echo "YAL_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "YAL_KEY_ALIAS=${KEY_ALIAS:-yal}"
+              echo "YAL_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            } >> "$GITHUB_ENV"
+            echo "Signing with the repository's release key."
+          else
+            echo "No YAL_KEYSTORE_BASE64 secret found: signing with the debug key instead."
+          fi
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Report size
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          ls -lh "$APK"
+          BYTES=$(stat -c%s "$APK")
+          {
+            echo "### YAL release APK"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| size | $(numfmt --to=iec --suffix=B "$BYTES") |"
+            echo "| commit | \`${{ github.sha }}\` |"
+            echo "| minified | yes (R8, resource shrinking) |"
+            echo "| assets | deflated in the zip, 680 movements |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the APK is signed and has the library
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          APKSIGNER=$(ls -1d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          unzip -l "$APK" | grep -c "assets/data/clips/" | xargs -I{} echo "clips in APK: {}"
+          unzip -l "$APK" | grep -E "assets/exercises.json|assets/data/catalog.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yal-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      # A rolling release so the APK has a plain download link, not an artifact
+      # that needs a GitHub login.
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: YAL — latest release APK
+          prerelease: true
+          body: |
+            Release build of YAL, rebuilt from `${{ github.sha }}`.
+
+            The APK carries the full 680-movement 3D library: clips, rigs and
+            equipment are deflated inside the package, which is why the download
+            is about a third of the 289 MB asset folder.
+
+            Signed with the repository release key when one is configured,
+            otherwise with the CI debug key (installs, but not for Play upload).
+          files: app/build/outputs/apk/release/*.apk

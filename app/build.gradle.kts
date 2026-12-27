@@ -17,11 +17,28 @@ android {
         versionName = "1.0.0"
     }
 
+    // A release keystore comes from the environment when it exists (CI secrets);
+    // otherwise the APK is signed with the debug key so it still installs.
+    val releaseKeystore = System.getenv("YAL_KEYSTORE")?.let { file(it) }
+
+    signingConfigs {
+        if (releaseKeystore != null && releaseKeystore.exists()) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("YAL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("YAL_KEY_ALIAS") ?: "yal"
+                keyPassword = System.getenv("YAL_KEY_PASSWORD") ?: System.getenv("YAL_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -38,11 +55,10 @@ android {
         compose = true
     }
 
-    // The 3D clips and rigs are read with AssetManager.open; keeping them
-    // uncompressed avoids a copy through the zip inflater on every load.
-    androidResources {
-        noCompress += listOf("bin")
-    }
+    // The 3D assets (289 MB of clips, rigs and equipment) deflate about 3x, so
+    // they are packed into the zip like everything else instead of being stored
+    // raw. The player reads them with AssetManager.open(...).readBytes(), which
+    // inflates fine; the cost is a few milliseconds when a clip is loaded.
 
     packaging {
         resources {

@@ -25,9 +25,6 @@ android {
         compose = true
     }
 
-    androidResources {
-        noCompress += listOf("bin")
-    }
 }
 
 dependencies {

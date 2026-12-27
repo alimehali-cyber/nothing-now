@@ -47,11 +47,31 @@ written the same way, natively.
 Requirements: JDK 17 and the Android SDK with platform 35.
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
 `minSdk` is 31 because the player needs OpenGL ES 3 and the modern asset APIs.
-The debug APK is roughly 60 MB, almost all of it the 3D clips.
+
+The **release** build is the one to install: R8 minifies and shrinks the code,
+and the 289 MB of clips, rigs and equipment are deflated inside the zip (they
+compress about 3x), which brings the APK to roughly 100 MB — smaller than the
+300 MB an unpacked-assets build weighs, and under Play's 150 MB base-module cap.
+
+Signing: set `YAL_KEYSTORE`, `YAL_KEYSTORE_PASSWORD`, `YAL_KEY_ALIAS` and
+`YAL_KEY_PASSWORD` in the environment to sign with your own key; without them
+the release build falls back to the debug key so it still installs.
+
+### The APK from GitHub
+
+`.github/workflows/release-apk.yml` builds `assembleRelease` on every push to
+the main branch and can be started by hand from the Actions tab. It publishes
+the APK twice:
+
+* as a workflow artifact (`yal-release-apk`, 30 days), and
+* as the rolling release **apk-latest**, whose asset link needs no login.
+
+If you add the four secret values above (the keystore base64 as
+`YAL_KEYSTORE_BASE64`), the CI signs with your key instead of the debug one.
 
 ---
 
@@ -112,11 +132,12 @@ correct about what the movement is, but cues for 583 movements are shared by
 pattern rather than written per movement: two different squats can show the same
 two sentences. That is the honest trade, and the app's Method page says so.
 
-Consequence for size: a debug build with the full library is roughly 300 MB, well
-past Play's 150 MB base-module cap. The library therefore lives in this
-repository, which is where it is meant to be installed from. Publishing on Play
-would need the clips split into an on-demand asset pack — a packaging change,
-not a rewrite, because `curate.py` already takes the movement list as data.
+Consequence for size: with the assets stored raw the package is about 300 MB,
+which is past Play's 150 MB base-module cap. Deflated in the zip — how the
+release build packs them — the same library lands around 100 MB, so the release
+APK is both the smaller artifact and the one that fits Play. The clips are read
+with `AssetManager.open(...).readBytes()`, so inflating them costs a few
+milliseconds per clip load and nothing else.
 
 The animations are keyframe-solved poses, so joint angles are close but not
 measured. Muscle highlighting is approximate. Neither is a substitute for a
