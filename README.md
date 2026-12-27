@@ -90,26 +90,33 @@ The clips, rigs, equipment meshes and skins come from
 (MIT, © Mustafa Cihat Aykaş) and are vendored under `app/src/main/assets/data`.
 
 `tools/curate.py` is the only way those files should change. It copies the clip
-and equipment files for a curated list of movements, rewrites the bilingual
+and equipment files for the movements it is asked for, rewrites the bilingual
 library (`exercises.json`), rebuilds `catalog.json` for the player, and fails
 loudly if an id is missing, duplicated or untranslated:
 
 ```bash
-python3 tools/curate.py --source /path/to/talktofit-3d-exercises
+python3 tools/curate.py --source /path/to/talktofit-3d-exercises --all
 ```
 
-97 movements are kept instead of the upstream 680, which takes the asset folder
-from ~400 MB to ~55 MB. Every kept movement has its cues, muscles and mistakes
-written or checked by hand, in both languages.
+The whole upstream library ships: **680 movements**, 1,360 clips (one male and
+one female take each), every rig, equipment mesh and skin they need, about
+295 MB in `app/src/main/assets`.
 
-The remaining clips are the obvious next step and the obvious cost: all 680
-movements is roughly 400 MB of assets and about 9,000 lines of copy to write by
-hand. That does not fit in a base APK — Play caps it at 150 MB — and it would
-also mean shipping machines, cables and benches that the plan cannot program
-without curated cues. The workable path, when the copy exists, is an on-demand
-asset pack (Play Asset Delivery) for the long tail, with the curated 97 in the
-base install so the app is useful on the first launch and offline. `tools/curate.py`
-already takes a list, so that split is a data change, not a rewrite.
+Ninety-seven of those movements are hand-written: name, cues, tempo, mistakes
+and progression checked line by line in both languages. The other 583 come from
+`tools/derive.py`, which composes a Persian name from a gym glossary
+(`tools/glossary_fa.py` — no machine translation, unknown words fail the build),
+classifies the movement from its own name and muscle map, and attaches the cues
+written for that movement *pattern*. So the copy is real Persian and it is
+correct about what the movement is, but cues for 583 movements are shared by
+pattern rather than written per movement: two different squats can show the same
+two sentences. That is the honest trade, and the app's Method page says so.
+
+Consequence for size: a debug build with the full library is roughly 300 MB, well
+past Play's 150 MB base-module cap. The library therefore lives in this
+repository, which is where it is meant to be installed from. Publishing on Play
+would need the clips split into an on-demand asset pack — a packaging change,
+not a rewrite, because `curate.py` already takes the movement list as data.
 
 The animations are keyframe-solved poses, so joint angles are close but not
 measured. Muscle highlighting is approximate. Neither is a substitute for a

@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exercises_lower import LOWER
 from exercises_upper import UPPER
 from exercises_core import CORE, CARDIO, MOBILITY
+from derive import build as build_derived
 
 MUSCLE_FA = {
     "Quads": "چهارسر ران",
@@ -138,6 +139,63 @@ MISTAKE_FA = {
     "Upper back slouches": "بالای پشت قوز می‌کند",
     "Weight drifts forward": "وزن به جلو می‌رود",
     "Wrists bend back": "مچ‌ها به عقب خم می‌شوند",
+    "Arm stops short": "دست تا انتها نمی‌رسد",
+    "Arms do not lock out": "آرنج‌ها کامل باز نمی‌شوند",
+    "Arms go too far back": "دست‌ها بیش از حد به عقب می‌روند",
+    "Arms stop too early": "دست‌ها زود متوقف می‌شوند",
+    "Back rounds in the pull": "کمر در حین کشش گرد می‌شود",
+    "Back stays flat": "کمر صاف نمی‌ماند",
+    "Back stays straight": "کمر راست نمی‌ماند",
+    "Bending forward as well": "بدن به جلو هم خم می‌شود",
+    "Body tips forward to help": "بدن برای کمک به جلو خم می‌شود",
+    "Body tips to one side": "بدن به یک پهلو خم می‌شود",
+    "Catching with stiff legs": "گرفتن با پای صاف",
+    "Chest caves in": "سینه تو می‌رود",
+    "Elbow leaves the side": "آرنج از کنار تنه جدا می‌شود",
+    "Elbows go too high": "آرنج‌ها بیش از حد بالا می‌روند",
+    "Eyes leave the weight": "نگاه از وزنه جدا می‌شود",
+    "Feet move only half of the way": "پاها نصف راه را می‌روند",
+    "Feet stay too far out": "پاها بیش از حد باز می‌مانند",
+    "Forearms lift off the legs": "ساعدها از پا جدا می‌شوند",
+    "Handles stop too high": "دستگیره‌ها زیادی بالا می‌مانند",
+    "Hands stop too high": "دست‌ها زیادی بالا می‌مانند",
+    "Hanging on the straps": "آویزان شدن به تسمه‌ها",
+    "Head hangs back": "سر به عقب می‌افتد",
+    "Head lifts off the mat": "سر از تشک بلند می‌شود",
+    "Head lifts out of the water": "سر از آب بیرون می‌آید",
+    "Head moves only a little": "سر خیلی کم حرکت می‌کند",
+    "Head pokes forward": "سر به جلو می‌آید",
+    "Heel comes off the floor": "پاشنه از زمین بلند می‌شود",
+    "Heels sink only half of the way": "پاشنه‌ها نصف راه پایین می‌روند",
+    "Hip drops to the side": "لگن به یک پهلو می‌افتد",
+    "Hips bend": "لگن خم می‌شود",
+    "Hips roll back with the chest": "لگن با سینه به عقب می‌چرخد",
+    "Hips sit back to pull": "لگن برای کشیدن عقب می‌نشیند",
+    "Hips turn with the row": "لگن با حرکت قایقی می‌چرخد",
+    "Knee bends only a little": "زانو خیلی کم خم می‌شود",
+    "Knee caves in": "زانو به داخل می‌ریزد",
+    "Knees bend": "زانوها خم می‌شوند",
+    "Knees bend too much": "زانوها بیش از حد خم می‌شوند",
+    "Knees pull up": "زانوها بالا کشیده می‌شوند",
+    "Landing on stiff legs": "فرود با پای صاف",
+    "Leaning back to help": "برای کمک به عقب تکیه می‌دهد",
+    "Leaning over to push off": "برای شروع به جلو خم می‌شود",
+    "Leg does not reach down": "پا تا پایین نمی‌رسد",
+    "Leg slides only halfway": "پا فقط نصف راه سُـر می‌خورد",
+    "Leg stops halfway": "پا نصف راه متوقف می‌شود",
+    "Legs close only halfway": "پاها فقط نصف راه بسته می‌شوند",
+    "Legs drop": "پاها می‌افتند",
+    "Legs sink": "پاها فرو می‌روند",
+    "Legs stay too straight": "پاها بیش از حد صاف می‌مانند",
+    "Lower back arches too much": "کمر بیش از حد قوس برمی‌دارد",
+    "Movement is too small": "دامنه‌ی حرکت خیلی کم است",
+    "Pulling on the neck": "کشیدن گردن",
+    "Ribs lift and the back arches": "دنده‌ها بالا می‌آیند و کمر قوس برمی‌دارد",
+    "Shoulders lift": "شانه‌ها بالا می‌آیند",
+    "Shoulders lift to help": "شانه‌ها برای کمک بالا می‌آیند",
+    "Stopping too early": "زود متوقف شدن",
+    "Toes lift only half of the way": "پنجه‌ها نصف راه بالا می‌روند",
+    "Trunk twists": "تنه می‌چرخد",
 }
 
 ALL = LOWER + UPPER + CORE + CARDIO + MOBILITY
@@ -156,6 +214,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, help="checkout of talktofit-3d-exercises")
     parser.add_argument("--app", default=os.path.join(os.path.dirname(__file__), "..", "app"))
+    parser.add_argument("--all", action="store_true",
+                        help="include every clip in the upstream library, not only the hand-written 97")
     args = parser.parse_args()
 
     source = os.path.abspath(args.source)
@@ -165,12 +225,19 @@ def main():
     with open(os.path.join(source, "data", "catalog.json"), encoding="utf-8") as f:
         catalog = {e["id"]: e for e in json.load(f)}
 
-    ids = [e["id"] for e in ALL]
+    entries = list(ALL)
+    if args.all:
+        entries += build_derived(catalog, {e["id"] for e in ALL})
+
+    ids = [e["id"] for e in entries]
     if len(ids) != len(set(ids)):
         raise SystemExit("duplicate exercise ids in the content files")
     unknown = [i for i in ids if i not in catalog]
     if unknown:
         raise SystemExit("not in the upstream catalog: %s" % unknown)
+    if args.all and len(entries) != len(catalog):
+        raise SystemExit("upstream has %d clips but only %d entries were built"
+                         % (len(catalog), len(entries)))
 
     clips_out = os.path.join(data_out, "clips")
     rigs_out = os.path.join(data_out, "rigs")
@@ -182,7 +249,7 @@ def main():
     rigs, equipment = set(), set()
     player_catalog, exercises = [], []
 
-    for entry in ALL:
+    for entry in entries:
         item = catalog[entry["id"]]
         for label in {m["label"] for m in item["mistakes"]}:
             if label not in MISTAKE_FA:

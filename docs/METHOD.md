@@ -229,6 +229,14 @@ formula. Logged sets always outrank it.
   stability.
 * Each movement carries cues, the mistakes that matter for it, and what to
   progress to next.
+* The library is the full 680-movement upstream set. Ninety-seven movements were
+  written by hand; the remaining 583 get their Persian name from a glossary
+  (`tools/glossary_fa.py`) composed by `tools/derive.py`, and their cues from the
+  pattern they belong to. Names are never machine-translated — a word the
+  glossary does not know fails the build instead of being guessed.
+* Honest limit of that: cues are pattern-level for 583 of the 680 movements, so
+  two squats can show the same two sentences. The pattern, muscles, equipment,
+  safety flags and progression links are per movement.
 
 ---
 
