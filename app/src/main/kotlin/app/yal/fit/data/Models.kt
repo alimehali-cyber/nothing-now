@@ -232,12 +232,35 @@ data class Program(
 // ---------------------------------------------------------------------------
 
 @Serializable
+enum class SetType { WORKING, WARMUP, DROP, MYO_REP }
+
+@Serializable
 data class SetEntry(
     val exerciseId: String,
     val setIndex: Int,
     val reps: Int,
     val weightKg: Float,
     val rir: Int? = null,
+    val type: SetType = SetType.WORKING,
+)
+
+@Serializable
+data class ReadinessCheckIn(
+    val dateIso: String,
+    /** 1 (very fatigued) to 5 (fresh and ready). */
+    val score: Int = 3,
+    val note: String = "",
+)
+
+@Serializable
+data class MuscleFeedback(
+    val muscle: String,
+    /** 1 (not sore) to 3 (very sore). */
+    val soreness: Int = 2,
+    /** 1 (low pump) to 3 (strong pump). */
+    val pump: Int = 2,
+    /** 1 (painful/irritated) to 3 (comfortable). */
+    val jointComfort: Int = 3,
 )
 
 @Serializable
@@ -249,6 +272,8 @@ data class WorkoutLog(
     val seconds: Int,
     val sets: List<SetEntry>,
     val note: String = "",
+    val readiness: Int? = null,
+    val muscleFeedback: List<MuscleFeedback> = emptyList(),
 )
 
 @Serializable

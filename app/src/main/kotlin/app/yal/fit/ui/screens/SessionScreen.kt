@@ -605,16 +605,22 @@ private fun suggestWeight(
     if (start.bodyweight) return 0f
     val deload = Science.isDeload(week, profile.experience)
     val step = stepFor(info)
-    val lastSession = state.data.workouts.asReversed()
+    val lastLog = state.data.workouts.asReversed()
         .firstOrNull { log -> log.sets.any { it.exerciseId == info.id && it.weightKg > 0f } }
-        ?.sets?.filter { it.exerciseId == info.id } ?: emptyList()
-    val progressed = Science.nextWeight(lastSession, item.repLow, item.repHigh, item.rir, step, deload)
+    val lastSession = lastLog?.sets?.filter { it.exerciseId == info.id } ?: emptyList()
+    val daysSinceLast = lastLog?.let { log ->
+        runCatching {
+            val then = java.time.LocalDate.parse(log.dateIso)
+            java.time.temporal.ChronoUnit.DAYS.between(then, java.time.LocalDate.now()).toInt().coerceAtLeast(0)
+        }.getOrNull()
+    }
+    val progressed = Science.nextWeight(lastSession, item.repLow, item.repHigh, item.rir, step, deload, daysSinceLast)
     if (progressed != null) return progressed
     val calibrated = state.calibrationFor(info.id)
     if (calibrated != null && calibrated.weightKg > 0f) {
-        return if (deload) (calibrated.weightKg * 0.8f / step).roundToInt() * step else calibrated.weightKg
+        return if (deload) (calibrated.weightKg * 0.95f / step).roundToInt() * step else calibrated.weightKg
     }
-    return if (deload) (start.kg * 0.8f / step).roundToInt() * step else start.kg
+    return if (deload) (start.kg * 0.95f / step).roundToInt() * step else start.kg
 }
 
 @Composable

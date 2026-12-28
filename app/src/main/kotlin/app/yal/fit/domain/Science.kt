@@ -13,6 +13,7 @@ import app.yal.fit.data.NutritionPlan
 import app.yal.fit.data.Outlook
 import app.yal.fit.data.Pattern
 import app.yal.fit.data.SetEntry
+import app.yal.fit.data.SetType
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
@@ -335,6 +336,62 @@ object Science {
     fun setsForWeek(sets: Int, week: Int, experience: Experience): Int =
         if (isDeload(week, experience)) max(1, (sets * 0.5f).roundToInt()) else sets
 
+    /**
+     * Block-periodized weekly sets with optional autoregulation:
+     * - Deload week (`week % blockWeeks == 0`): ~50% volume.
+     * - Build weeks: ramps from base sets early in the block toward +1 set in
+     *   the final build week(s) before the deload (MEV -> MAV -> MRV rhythm).
+     * - Autoregulation: low readiness (<= 2) or high soreness trims 1 set.
+     */
+    fun setsForWeek(
+        baseSets: Int,
+        week: Int,
+        experience: Experience,
+        readinessScore: Int? = null,
+        muscleFeedbackAdjustment: Int = 0,
+    ): Int {
+        if (isDeload(week, experience)) return max(1, (baseSets * 0.5f).roundToInt())
+        val block = blockWeeks(experience)
+        val buildWeeks = (block - 1).coerceAtLeast(1)
+        val posInBlock = ((week - 1).coerceAtLeast(0) % block) + 1
+        // Add +1 set in the final build week (for blocks with >= 3 build weeks, final 1-2 weeks).
+        val ramp = if (buildWeeks >= 3 && posInBlock == buildWeeks) 1 else 0
+        val readinessAdj = if (readinessScore != null && readinessScore <= 2) -1 else 0
+        return (baseSets + ramp + readinessAdj + muscleFeedbackAdjustment).coerceIn(1, 6)
+    }
+
+    /**
+     * Target RIR adjusted for block position and daily readiness:
+     * deloads add +2 RIR (easy, crisp reps); low readiness adds +1 RIR buffer.
+     */
+    fun rirForWeek(
+        baseRir: Int,
+        week: Int,
+        experience: Experience,
+        readinessScore: Int? = null,
+    ): Int {
+        if (isDeload(week, experience)) return (baseRir + 2).coerceAtMost(4)
+        val readinessAdj = if (readinessScore != null && readinessScore <= 2) 1 else 0
+        return (baseRir + readinessAdj).coerceIn(0, 4)
+    }
+
+    /**
+     * Per-muscle weekly set adjustment from post-session feedback (RP style):
+     * - High soreness (3) or low joint comfort (1) -> -1 set.
+     * - Low soreness (1) with comfortable joints (3) -> +1 set.
+     * - Otherwise hold steady (0).
+     */
+    fun volumeAdjustment(feedback: List<app.yal.fit.data.MuscleFeedback>): Int {
+        if (feedback.isEmpty()) return 0
+        val avgSoreness = feedback.map { it.soreness }.average()
+        val minJoint = feedback.minOf { it.jointComfort }
+        return when {
+            minJoint <= 1 || avgSoreness >= 2.5 -> -1
+            avgSoreness <= 1.25 && minJoint >= 3 -> 1
+            else -> 0
+        }
+    }
+
     // ---------------------------------------------------------------- card sort
 
     private val compoundPatterns = setOf(
@@ -367,18 +424,109 @@ object Science {
         return weightKg * (1f + reps / 30f)
     }
 
-    /** Best estimated 1RM across logged sets (0 when there are none). */
+    /** Best estimated 1RM across logged working sets (0 when there are none). */
     fun bestE1RM(sets: List<SetEntry>): Float =
-        sets.filter { it.weightKg > 0f && it.reps > 0 }.maxOfOrNull { e1RM(it.weightKg, it.reps) } ?: 0f
+        sets.filter { it.type != SetType.WARMUP && it.weightKg > 0f && it.reps > 0 }
+            .maxOfOrNull { e1RM(it.weightKg, it.reps) } ?: 0f
+
+    enum class TargetReason { INCREASE_LOAD, PROGRESS_REPS, HOLD_TOO_HARD, STEP_DOWN, DELOAD, RE_ENTRY }
+
+    data class NextTarget(
+        val weightKg: Float,
+        val targetReps: List<Int>,
+        val reason: TargetReason,
+    )
 
     /**
-     * Double progression from the last session's sets for one exercise.
+     * Full double-progression target from the last session's sets for one
+     * exercise: suggests both the next working weight and per-set rep targets.
      *
-     * Stay at the same load until every set hits the top of the rep range, then
-     * add one plate step — but only when the reported RIR says the sets were
-     * not taken to failure (average RIR below target-1 blocks progression).
-     * If average reps fell below the bottom of the range, step down once.
-     * Deload weeks suggest 80% of the result. Returns null with no history.
+     * - Ignores warm-up sets (`SetType.WARMUP`).
+     * - Uses the modal working weight (ties broken by highest load) so mixed
+     *   top/back-off sessions do not distort the progression gate.
+     * - Holds progression and reduces load on re-entry after a 10+ day layoff
+     *   (10% for 10-20 days, 20% for 21+ days).
+     * - Deloads reduce volume (~50% via [setsForWeek]) while maintaining
+     *   intensity (~95% of working load) to preserve neural adaptations.
+     */
+    fun nextTarget(
+        lastSessionSets: List<SetEntry>,
+        repLow: Int,
+        repHigh: Int,
+        targetRir: Int,
+        stepKg: Float,
+        deload: Boolean,
+        daysSinceLastSession: Int? = null,
+    ): NextTarget? {
+        val usable = lastSessionSets.filter { it.type != SetType.WARMUP && it.weightKg > 0f && it.reps > 0 }
+        if (usable.isEmpty()) return null
+
+        val modalWeight = usable
+            .groupingBy { it.weightKg }
+            .eachCount()
+            .entries
+            .sortedWith(compareByDescending<Map.Entry<Float, Int>> { it.value }.thenByDescending { it.key })
+            .first()
+            .key
+        val working = usable.filter { it.weightKg == modalWeight }
+        val base = modalWeight
+        val avgReps = working.sumOf { it.reps } / working.size.toFloat()
+        val rirs = working.mapNotNull { it.rir }
+        val avgRir = if (rirs.isEmpty()) null else rirs.sum() / rirs.size.toFloat()
+        val allHitTop = working.all { it.reps >= repHigh }
+        val tooHard = avgRir != null && avgRir < (targetRir - 1).coerceAtLeast(0).toFloat()
+
+        fun roundToStep(kg: Float): Float = max(stepKg, (kg / stepKg).roundToInt() * stepKg)
+
+        // Re-entry after an extended layoff takes priority over progression.
+        if (daysSinceLastSession != null && daysSinceLastSession >= 10) {
+            val factor = if (daysSinceLastSession >= 21) 0.80f else 0.90f
+            return NextTarget(
+                weightKg = roundToStep(base * factor),
+                targetReps = List(working.size) { repLow },
+                reason = TargetReason.RE_ENTRY,
+            )
+        }
+
+        val (rawWeight, targetReps, reason) = when {
+            avgReps < repLow && base > stepKg -> Triple(
+                base - stepKg,
+                List(working.size) { repLow },
+                TargetReason.STEP_DOWN,
+            )
+            allHitTop && !tooHard -> Triple(
+                base + stepKg,
+                List(working.size) { repLow },
+                TargetReason.INCREASE_LOAD,
+            )
+            tooHard -> Triple(
+                base,
+                working.map { it.reps.coerceIn(repLow, repHigh) },
+                TargetReason.HOLD_TOO_HARD,
+            )
+            else -> {
+                val sortedReps = working.map { it.reps.coerceIn(repLow, repHigh) }.toMutableList()
+                val minIdx = sortedReps.indices.minByOrNull { sortedReps[it] } ?: 0
+                if (sortedReps[minIdx] < repHigh) sortedReps[minIdx] = sortedReps[minIdx] + 1
+                Triple(base, sortedReps, TargetReason.PROGRESS_REPS)
+            }
+        }
+
+        if (deload) {
+            // Maintain ~95% intensity while setsForWeek halves volume.
+            return NextTarget(
+                weightKg = roundToStep(base * 0.95f),
+                targetReps = List(working.size) { repLow },
+                reason = TargetReason.DELOAD,
+            )
+        }
+        return NextTarget(roundToStep(rawWeight), targetReps, reason)
+    }
+
+    /**
+     * Double progression weight suggestion from the last session's sets.
+     * Delegates to [nextTarget] so all progression, deload, and re-entry
+     * rules stay in one place.
      */
     fun nextWeight(
         lastSessionSets: List<SetEntry>,
@@ -387,23 +535,16 @@ object Science {
         targetRir: Int,
         stepKg: Float,
         deload: Boolean,
-    ): Float? {
-        val usable = lastSessionSets.filter { it.weightKg > 0f && it.reps > 0 }
-        if (usable.isEmpty()) return null
-        val base = usable.maxOf { it.weightKg }
-        val avgReps = usable.sumOf { it.reps } / usable.size.toFloat()
-        val rirs = usable.mapNotNull { it.rir }
-        val avgRir = if (rirs.isEmpty()) null else rirs.sum() / rirs.size.toFloat()
-        val allHitTop = usable.all { it.reps >= repHigh }
-        val tooHard = avgRir != null && avgRir < (targetRir - 1).coerceAtLeast(0).toFloat()
-        var next = when {
-            avgReps < repLow && base > stepKg -> base - stepKg
-            allHitTop && !tooHard -> base + stepKg
-            else -> base
-        }
-        if (deload) next *= 0.8f
-        return max(stepKg, (next / stepKg).roundToInt() * stepKg)
-    }
+        daysSinceLastSession: Int? = null,
+    ): Float? = nextTarget(
+        lastSessionSets = lastSessionSets,
+        repLow = repLow,
+        repHigh = repHigh,
+        targetRir = targetRir,
+        stepKg = stepKg,
+        deload = deload,
+        daysSinceLastSession = daysSinceLastSession,
+    )?.weightKg
 
     // ---------------------------------------------------------------- adaptive nutrition
 
@@ -511,16 +652,36 @@ object Science {
         }
     }
 
-    /** Static nutrition with the trend-based adjustment applied (carbs absorb it). */
-    fun adjustedNutrition(profile: UserProfile, weights: List<WeightEntry>): NutritionPlan {
+    /**
+     * Static nutrition refined by adaptive expenditure when enough food logs
+     * exist, otherwise by the trend-based adjustment step (carbs absorb changes).
+     */
+    fun adjustedNutrition(
+        profile: UserProfile,
+        weights: List<WeightEntry>,
+        dailyCalories: Map<String, Int> = emptyMap(),
+    ): NutritionPlan {
         val base = nutrition(profile)
-        val adj = suggestedCalorieAdjustment(profile, weights)
-        if (adj == 0) return base
-        var calories = base.calories + adj
-        if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (base.bmr * 1.1f).roundToInt())
-        calories = (calories / 25f).roundToInt() * 25
+        val measuredTdee = if (dailyCalories.isNotEmpty()) {
+            adaptiveTdee(weights, dailyCalories, base.tdee)
+        } else {
+            null
+        }
+        val calories = if (measuredTdee != null) {
+            val deltaFromPrior = base.calories - base.tdee
+            var updated = measuredTdee + deltaFromPrior
+            if (profile.goal == Goal.FAT_LOSS) updated = max(updated, (base.bmr * 1.1f).roundToInt())
+            (updated / 25f).roundToInt() * 25
+        } else {
+            val adj = suggestedCalorieAdjustment(profile, weights)
+            if (adj == 0) return base
+            var updated = base.calories + adj
+            if (profile.goal == Goal.FAT_LOSS) updated = max(updated, (base.bmr * 1.1f).roundToInt())
+            (updated / 25f).roundToInt() * 25
+        }
+        val effectiveTdee = measuredTdee ?: base.tdee
         val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
-        return base.copy(calories = calories, carbsG = carbs, deficit = calories - base.tdee)
+        return base.copy(tdee = effectiveTdee, calories = calories, carbsG = carbs, deficit = calories - effectiveTdee)
     }
 
     // ---------------------------------------------------------------- training load
@@ -552,11 +713,14 @@ object Science {
         val spanDays = ChronoUnit.DAYS.between(earliest, today) + 1
         if (spanDays < 14) return null
 
+        fun isHardSet(set: SetEntry): Boolean =
+            set.type != SetType.WARMUP && (set.rir == null || set.rir <= 4)
+
         fun setsBetween(from: LocalDate, to: LocalDate): Float =
             workouts.sumOf { log ->
                 val date = runCatching { LocalDate.parse(log.dateIso) }.getOrNull()
                     ?: return@sumOf 0
-                if (!date.isBefore(from) && !date.isAfter(to)) log.sets.size else 0
+                if (!date.isBefore(from) && !date.isAfter(to)) log.sets.count(::isHardSet) else 0
             }.toFloat()
 
         val acute = setsBetween(today.minusDays(6), today)
@@ -589,5 +753,71 @@ object Science {
         if (currentKg <= 0f || stepKg <= 0f) return currentKg
         val groundOut = (rir ?: 2) <= 0
         return if (groundOut && reps < repLow) max(stepKg, currentKg - stepKg) else currentKg
+    }
+
+    // ---------------------------------------------------------------- P2 helpers
+
+    data class WarmupSet(val weightKg: Float, val reps: Int, val type: SetType = SetType.WARMUP)
+
+    /**
+     * Progressive warm-up sets scaled from the planned working weight.
+     * Returns an empty list for bodyweight or very light loads where a ramp
+     * would not be useful.
+     */
+    fun warmupSets(
+        workingWeightKg: Float,
+        barKg: Float = 20f,
+        stepKg: Float = 2.5f,
+    ): List<WarmupSet> {
+        if (workingWeightKg <= 0f || workingWeightKg <= barKg * 1.2f) return emptyList()
+        fun round(kg: Float): Float = max(barKg, (kg / stepKg).roundToInt() * stepKg)
+        val ramp = listOf(
+            barKg to 10,
+            round(workingWeightKg * 0.50f) to 6,
+            round(workingWeightKg * 0.70f) to 4,
+            round(workingWeightKg * 0.85f) to 2,
+        )
+        return ramp
+            .filter { (w, _) -> w < workingWeightKg }
+            .distinctBy { it.first }
+            .map { (w, r) -> WarmupSet(w, r) }
+    }
+
+    data class PlateBreakdown(
+        val barKg: Float,
+        /** Plates needed per side as (plateKg, count). */
+        val perSide: List<Pair<Float, Int>>,
+        val achievedKg: Float,
+        val remainderKg: Float,
+    )
+
+    /**
+     * Greedy per-side barbell plate calculator for a target total weight.
+     */
+    fun plateBreakdown(
+        targetKg: Float,
+        barKg: Float = 20f,
+        availablePlates: List<Float> = listOf(25f, 20f, 15f, 10f, 5f, 2.5f, 1.25f),
+    ): PlateBreakdown {
+        if (targetKg <= barKg) {
+            return PlateBreakdown(barKg, emptyList(), barKg, 0f)
+        }
+        var remainingPerSide = (targetKg - barKg) / 2f
+        val used = mutableListOf<Pair<Float, Int>>()
+        for (plate in availablePlates.sortedDescending()) {
+            if (plate <= 0f || remainingPerSide + 1e-4f < plate) continue
+            val count = ((remainingPerSide + 1e-4f) / plate).toInt()
+            if (count > 0) {
+                used += plate to count
+                remainingPerSide -= count * plate
+            }
+        }
+        val achieved = barKg + 2f * used.sumOf { (p, c) -> (p * c).toDouble() }.toFloat()
+        return PlateBreakdown(
+            barKg = barKg,
+            perSide = used,
+            achievedKg = achieved,
+            remainderKg = max(0f, targetKg - achieved),
+        )
     }
 }

@@ -71,6 +71,33 @@ class Planner(private val library: Library) {
         )
     }
 
+    /**
+     * Ranked in-session swap alternatives matching the same movement pattern
+     * (or its fallbacks), respecting equipment access and joint limitations.
+     */
+    fun swapCandidates(
+        current: ExerciseInfo,
+        profile: UserProfile,
+        excludeIds: Set<String> = emptySet(),
+        limit: Int = 8,
+    ): List<ExerciseInfo> {
+        val allowed = pool(profile).filter { it.id != current.id && it.id !in excludeIds }
+        val samePattern = allowed.filter { it.pattern == current.pattern }
+        val candidates = if (samePattern.isNotEmpty()) {
+            samePattern
+        } else {
+            val fallbackPatterns = current.pattern.fallbacks.toSet()
+            allowed.filter { it.pattern in fallbackPatterns }
+        }
+        return candidates
+            .sortedByDescending { info ->
+                (if (info.compound == current.compound) 3f else 0f) +
+                    (if (info.primaryMuscle == current.primaryMuscle) 2f else 0f) +
+                    (if (info.equipment.any { it in current.equipment }) 1f else 0f)
+            }
+            .take(limit)
+    }
+
     // ------------------------------------------------------------ what is usable
 
     private fun pool(profile: UserProfile): List<ExerciseInfo> = library.all.filter { info ->
@@ -364,7 +391,7 @@ class Planner(private val library: Library) {
         for (slot in template.slots) {
             if (estimate > budget) break
             val pick = choose(slot, pool, profile, used, dayIds) ?: continue
-            val item = prescribe(profile, pick, slot.role)
+            val item = prescribe(profile, pick, slot.role, dayIndex = index)
             val cost = cost(item)
             if (slot.required || estimate + cost <= budget) {
                 items += item
@@ -423,7 +450,12 @@ class Planner(private val library: Library) {
         return item.sets * (item.restSec + 40) / 60f + 1.2f
     }
 
-    private fun prescribe(profile: UserProfile, info: ExerciseInfo, role: ItemRole): ProgramItem {
+    private fun prescribe(
+        profile: UserProfile,
+        info: ExerciseInfo,
+        role: ItemRole,
+        dayIndex: Int = 0,
+    ): ProgramItem {
         if (role == ItemRole.WARMUP || role == ItemRole.COOLDOWN) {
             return ProgramItem(info.id, role, 1, 30, 45, 0, 0)
         }
@@ -435,6 +467,7 @@ class Planner(private val library: Library) {
             return ProgramItem(info.id, role, 3, low, high, Science.restSeconds(60, profile.age), 1)
         }
         val beginner = profile.experience == Experience.BEGINNER
+        val dupVolumeDay = profile.goal == Goal.STRENGTH && !beginner && (dayIndex % 2 == 1)
         val data = when (profile.goal) {
             Goal.MUSCLE -> when (role) {
                 ItemRole.MAIN -> Triple(if (beginner) 3 else 4, 6 to 10, 150)
@@ -443,8 +476,10 @@ class Planner(private val library: Library) {
                 else -> Triple(3, 10 to 15, 60)
             }
             Goal.STRENGTH -> when (role) {
-                ItemRole.MAIN -> Triple(if (beginner) 4 else 5, 3 to 5, 180)
-                ItemRole.SECONDARY -> Triple(3, 5 to 8, 150)
+                // Daily undulating periodization (DUP) for trained lifters:
+                // alternate heavy neural days (3-5) with volume days (6-8).
+                ItemRole.MAIN -> if (dupVolumeDay) Triple(4, 6 to 8, 150) else Triple(if (beginner) 4 else 5, 3 to 5, 180)
+                ItemRole.SECONDARY -> if (dupVolumeDay) Triple(3, 8 to 10, 120) else Triple(3, 5 to 8, 150)
                 ItemRole.ACCESSORY -> Triple(3, 8 to 12, 90)
                 else -> Triple(3, 8 to 12, 60)
             }

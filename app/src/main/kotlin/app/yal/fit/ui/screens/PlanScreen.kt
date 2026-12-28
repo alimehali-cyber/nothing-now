@@ -69,8 +69,11 @@ fun PlanScreen(
     val profile = state.data.profile ?: return
     val week = Schedule.weekNumber(program)
     val deload = Schedule.isDeloadWeek(program, week)
-    // Trend-adjusted nutrition: two weeks of weight data refine the estimate.
-    val nutrition = Science.adjustedNutrition(profile, state.data.weights)
+    // Trend-adjusted nutrition: adaptive TDEE when food logs exist, else trend weight.
+    val dailyCalories = state.data.foods
+        .groupBy { it.dateIso }
+        .mapValues { (_, entries) -> entries.sumOf { it.kcal } }
+    val nutrition = Science.adjustedNutrition(profile, state.data.weights, dailyCalories)
     var expanded by remember { mutableStateOf<Int?>(null) }
 
     Column(

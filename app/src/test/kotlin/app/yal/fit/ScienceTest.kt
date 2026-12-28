@@ -59,10 +59,33 @@ class ScienceTest {
     @Test
     fun progressionStepsDownBelowRangeAndScalesInDeload() {
         assertEquals(57.5f, Science.nextWeight(sets(60f, 5, rir = 1), 8, 12, 2, 2.5f, false)!!, 0.01f)
-        // Deload: 80% of 60 = 48, rounded to the 2.5 plate grid.
-        assertEquals(47.5f, Science.nextWeight(sets(60f, 10, rir = 2), 8, 12, 2, 2.5f, true)!!, 0.01f)
+        // Deload maintains intensity (~95% of working load) while volume is halved.
+        assertEquals(57.5f, Science.nextWeight(sets(60f, 10, rir = 2), 8, 12, 2, 2.5f, true)!!, 0.01f)
         assertNull(Science.nextWeight(emptyList(), 8, 12, 2, 2.5f, false))
         assertNull(Science.nextWeight(sets(0f, 10), 8, 12, 2, 2.5f, false))
+    }
+
+    @Test
+    fun nextTargetSupportsReEntryModalWeightAndRepTargets() {
+        val reEntry14 = Science.nextTarget(sets(100f, 12, rir = 2), 8, 12, 2, 2.5f, false, daysSinceLastSession = 14)!!
+        assertEquals(90f, reEntry14.weightKg, 0.01f)
+        assertEquals(Science.TargetReason.RE_ENTRY, reEntry14.reason)
+        assertEquals(listOf(8, 8, 8), reEntry14.targetReps)
+
+        val reEntry30 = Science.nextTarget(sets(100f, 12, rir = 2), 8, 12, 2, 2.5f, false, daysSinceLastSession = 30)!!
+        assertEquals(80f, reEntry30.weightKg, 0.01f)
+
+        val mixed = listOf(
+            SetEntry("ex", 0, 10, 40f, rir = 5, type = app.yal.fit.data.SetType.WARMUP),
+            SetEntry("ex", 1, 6, 100f, rir = 1),
+            SetEntry("ex", 2, 10, 80f, rir = 2),
+            SetEntry("ex", 3, 10, 80f, rir = 2),
+            SetEntry("ex", 4, 10, 80f, rir = 2),
+        )
+        val target = Science.nextTarget(mixed, 8, 12, 2, 2.5f, false)!!
+        assertEquals(80f, target.weightKg, 0.01f)
+        assertEquals(Science.TargetReason.PROGRESS_REPS, target.reason)
+        assertEquals(listOf(11, 10, 10), target.targetReps)
     }
 
     @Test
@@ -71,6 +94,38 @@ class ScienceTest {
         assertEquals(1, Science.setsForWeek(1, 6, Experience.BEGINNER))
         assertEquals(4, Science.setsForWeek(4, 5, Experience.BEGINNER))
         assertEquals(2, Science.setsForWeek(4, 4, Experience.ADVANCED))
+    }
+
+    @Test
+    fun blockVolumeRampAndAutoregulationCheckIns() {
+        // Beginner block is 6 weeks: build week 5 ramps +1 set, week 6 deloads to half.
+        assertEquals(3, Science.setsForWeek(3, 1, Experience.BEGINNER, readinessScore = 4))
+        assertEquals(4, Science.setsForWeek(3, 5, Experience.BEGINNER, readinessScore = 4))
+        assertEquals(2, Science.setsForWeek(3, 6, Experience.BEGINNER, readinessScore = 4))
+        // Low readiness (<= 2) trims 1 set and adds +1 RIR buffer.
+        assertEquals(2, Science.setsForWeek(3, 1, Experience.BEGINNER, readinessScore = 2))
+        assertEquals(3, Science.rirForWeek(2, 1, Experience.BEGINNER, readinessScore = 2))
+        assertEquals(4, Science.rirForWeek(2, 6, Experience.BEGINNER, readinessScore = 4))
+
+        // Per-muscle feedback: high soreness or joint discomfort -> -1; fresh + comfortable -> +1.
+        assertEquals(-1, Science.volumeAdjustment(listOf(app.yal.fit.data.MuscleFeedback("Chest", soreness = 3, jointComfort = 3))))
+        assertEquals(-1, Science.volumeAdjustment(listOf(app.yal.fit.data.MuscleFeedback("Chest", soreness = 1, jointComfort = 1))))
+        assertEquals(1, Science.volumeAdjustment(listOf(app.yal.fit.data.MuscleFeedback("Chest", soreness = 1, jointComfort = 3))))
+        assertEquals(0, Science.volumeAdjustment(listOf(app.yal.fit.data.MuscleFeedback("Chest", soreness = 2, jointComfort = 3))))
+    }
+
+    @Test
+    fun warmupSetsAndPlateBreakdownWorkCleanly() {
+        val warmups = Science.warmupSets(100f, barKg = 20f, stepKg = 2.5f)
+        assertTrue(warmups.isNotEmpty())
+        assertTrue(warmups.all { it.weightKg < 100f && it.type == app.yal.fit.data.SetType.WARMUP })
+        assertEquals(20f, warmups.first().weightKg, 0.01f)
+        assertTrue(Science.warmupSets(20f, barKg = 20f).isEmpty())
+
+        val plates = Science.plateBreakdown(100f, barKg = 20f)
+        assertEquals(100f, plates.achievedKg, 0.01f)
+        assertEquals(0f, plates.remainderKg, 0.01f)
+        assertEquals(listOf(25f to 1, 15f to 1), plates.perSide)
     }
 
     @Test
