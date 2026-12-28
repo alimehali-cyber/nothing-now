@@ -33,10 +33,8 @@ class SquircleShape(
     private val smoothing: Float = DEFAULT_SMOOTHING,
 ) : CornerBasedShape(CornerSize(radius), CornerSize(radius), CornerSize(radius), CornerSize(radius)) {
 
-    // CornerBasedShape.createOutline is final and delegates here; the
-    // rounded-rect outline is where the superellipse path is built. The
-    // per-corner radii it passes in are ignored — this shape's corners all
-    // come from its own radius (converted with the layout density).
+    // CornerBasedShape.createOutline is final and delegates here. All four
+    // corners share this shape's radius, which arrives already in pixels.
     protected override fun createRoundedRectOutline(
         size: Size,
         topStartRadius: Float,
@@ -44,12 +42,11 @@ class SquircleShape(
         bottomEndRadius: Float,
         bottomStartRadius: Float,
         layoutDirection: LayoutDirection,
-        density: Density,
     ): Outline {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return Outline.Rectangle(size.toRect())
-        val r = minOf(with(density) { radius.toPx() }, w / 2f, h / 2f)
+        val r = minOf(topStartRadius, w / 2f, h / 2f)
         if (r <= 0f) return Outline.Rectangle(size.toRect())
         val exponent = 2f / smoothing.coerceAtLeast(2f)
         val path = Path()
