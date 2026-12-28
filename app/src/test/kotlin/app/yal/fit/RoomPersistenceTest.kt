@@ -175,12 +175,15 @@ class RoomPersistenceTest {
             .use { cursor ->
                 while (cursor.moveToNext()) names += cursor.getString(0)
             }
-        assertEquals(
-            setOf(
-                "meta", "profile", "program", "workout", "set_entry", "skipped_session",
-                "weight_entry", "food_entry", "calibration", "active_session", "room_master_table",
+        // Contains (not exact equality): Android's SQLiteOpenHelper also
+        // creates its internal android_metadata table.
+        assertTrue(
+            names.containsAll(
+                setOf(
+                    "meta", "profile", "program", "workout", "set_entry", "skipped_session",
+                    "weight_entry", "food_entry", "calibration", "active_session", "room_master_table",
+                ),
             ),
-            names,
         )
     }
 
