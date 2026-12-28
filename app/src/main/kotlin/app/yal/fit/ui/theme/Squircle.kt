@@ -31,13 +31,15 @@ import kotlin.math.sin
 class SquircleShape(
     private val radius: Dp,
     private val smoothing: Float = DEFAULT_SMOOTHING,
-) : CornerBasedShape(radius, radius, radius, radius) {
+) : CornerBasedShape(CornerSize(radius), CornerSize(radius), CornerSize(radius), CornerSize(radius)) {
 
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    // CornerBasedShape.createOutline is final and delegates here; the
+    // rounded-rect outline is where the superellipse path is built.
+    override fun createRoundedRectOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return Outline.Rectangle(size.toRect())
-        val r = minOf(radius.toPx(), w / 2f, h / 2f)
+        val r = minOf(with(density) { radius.toPx() }, w / 2f, h / 2f)
         if (r <= 0f) return Outline.Rectangle(size.toRect())
         val exponent = 2f / smoothing.coerceAtLeast(2f)
         val path = Path()
