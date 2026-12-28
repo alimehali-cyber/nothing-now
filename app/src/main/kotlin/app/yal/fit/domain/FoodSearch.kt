@@ -81,7 +81,11 @@ object FoodSearch {
         val status = (root["status"] as? JsonPrimitive)?.content?.toIntOrNull()
         if (status != 1) return null
         val product = root["product"] as? JsonObject ?: return null
-        return hitFromProduct(product)
+        val hit = hitFromProduct(product) ?: return null
+        // The barcode lives at the root of a product response; some payloads
+        // also carry it inside the product. Prefer the root when present.
+        val rootCode = (root["code"] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+        return if (rootCode == null) hit else hit.copy(barcode = rootCode)
     }
 
     private fun hitFromProduct(product: JsonObject): FoodHit? {
