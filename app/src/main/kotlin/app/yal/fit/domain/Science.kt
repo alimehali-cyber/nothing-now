@@ -117,10 +117,8 @@ object Science {
             Goal.STRENGTH -> -100
             Goal.HEALTH, Goal.ENDURANCE -> 0
         }
-        var calories = tdee - deficit
         // Never drop below the resting rate plus a margin; crash diets cost muscle.
-        if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (bmr * 1.1f).roundToInt())
-        calories = (calories / 25f).roundToInt() * 25
+        val calories = roundedCalories(tdee - deficit, profile.goal, bmr)
 
         val reference = referenceWeight(profile)
         val protein = (reference * proteinPerKg(profile)).roundToInt()
@@ -1214,6 +1212,20 @@ object Science {
     }
 
     /**
+     * Calorie targets are rounded to the nearest 25 kcal for display, but
+     * the fat-loss safety floor (1.1x BMR) must also hold *after* rounding:
+     * rounding alone can land up to 12 kcal under a floor that was applied
+     * only before it, and a floor that does not bind at the end is not one.
+     */
+    private fun roundedCalories(raw: Int, goal: Goal, bmr: Int): Int {
+        val floor = (bmr * 1.1f).roundToInt()
+        var calories = if (goal == Goal.FAT_LOSS) max(raw, floor) else raw
+        calories = (calories / 25f).roundToInt() * 25
+        if (goal == Goal.FAT_LOSS && calories < floor) calories += 25
+        return calories
+    }
+
+    /**
      * Static nutrition with data-driven refinement (carbs absorb it). With
      * consistent logging and a recent trend, the measured expenditure
      * ([adaptiveExpenditure]) replaces the prior and the planned
@@ -1231,9 +1243,7 @@ object Science {
         val base = nutrition(profile)
         val expenditure = adaptiveExpenditure(profile, weights, foodEntries, today)
         if (expenditure != null) {
-            var calories = expenditure + base.deficit
-            if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (base.bmr * 1.1f).roundToInt())
-            calories = (calories / 25f).roundToInt() * 25
+            val calories = roundedCalories(expenditure + base.deficit, profile.goal, base.bmr)
             val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
             return base.copy(
                 tdee = expenditure,
@@ -1244,9 +1254,7 @@ object Science {
         }
         val adj = suggestedCalorieAdjustment(profile, weights)
         if (adj == 0) return base
-        var calories = base.calories + adj
-        if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (base.bmr * 1.1f).roundToInt())
-        calories = (calories / 25f).roundToInt() * 25
+        val calories = roundedCalories(base.calories + adj, profile.goal, base.bmr)
         val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
         return base.copy(calories = calories, carbsG = carbs, deficit = calories - base.tdee)
     }

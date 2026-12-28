@@ -158,6 +158,7 @@ class AppState(context: Context) {
                     onSuccess = { LibraryState.Ready(it) },
                     onFailure = { LibraryState.Failed(it.message ?: "exercises.json") },
                 )
+                rebuildProgramIfMissing()
                 ready = true
                 // Alarms may have been lost while the process was dead.
                 rescheduleReminders()
@@ -206,6 +207,7 @@ class AppState(context: Context) {
                     onSuccess = { LibraryState.Ready(it) },
                     onFailure = { LibraryState.Failed(it.message ?: "exercises.json") },
                 )
+                rebuildProgramIfMissing()
                 ready = true
             }
         }
@@ -394,6 +396,18 @@ class AppState(context: Context) {
         val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
         val program = Planner(current).plan(profile.forPlanning(), start, history = data.workouts)
         update { it.copy(program = program, planVersion = it.planVersion + 1) }
+    }
+
+    /**
+     * Boot recovery: a profile with no program (corrupt payload quarantined
+     * by the repository, or an interrupted onboarding) gets a fresh plan
+     * built from the surviving history instead of a blank home screen.
+     * Never runs inside the corruption-recovery flow (profile is null there).
+     */
+    private fun rebuildProgramIfMissing() {
+        if (corruption == null && data.profile != null && data.program == null) {
+            regenerate()
+        }
     }
 
     fun logWorkout(log: WorkoutLog) {

@@ -298,6 +298,18 @@ class RoomPersistenceTest {
     }
 
     @Test
+    fun corruptProgramPayloadYieldsNullProgram() = runBlocking {
+        // A damaged program payload quarantines to "no program" (AppState
+        // rebuilds it on boot) instead of failing the whole snapshot.
+        repo.replaceAll(AppData(profile = sampleProfile(), program = sampleProgram()))
+        val dao = db.programDao()
+        dao.upsert(dao.get()!!.copy(payloadJson = "{not a program"))
+        val loaded = repo.observeSnapshot().first()
+        assertNull(loaded.program)
+        assertTrue(loaded.profile != null)
+    }
+
+    @Test
     fun programCrud() = runBlocking {
         val dao = db.programDao()
         assertNull(dao.get())

@@ -124,8 +124,11 @@ internal fun assembleAppData(
                 exerciseSubstitutes = decodeStringMapOrEmpty(flags[META_EXERCISE_SUBSTITUTES]),
             )
         },
+        // A corrupt program payload quarantines to "no program" instead of
+        // failing the whole snapshot: AppState rebuilds the plan from the
+        // surviving profile/history on boot (see rebuildProgramIfMissing).
         program = program?.let { entity ->
-            yalJson.decodeFromString(Program.serializer(), entity.payloadJson)
+            runCatching { yalJson.decodeFromString(Program.serializer(), entity.payloadJson) }.getOrNull()
         },
         workouts = workouts,
         skippedSessions = skippedSessions.map { SessionSkip(dateIso = it.dateIso, dayIndex = it.dayIndex) },

@@ -27,6 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 class ScienceTest {
 
@@ -512,6 +513,19 @@ class ScienceTest {
         val base = Science.nutrition(p)
         assertEquals(base.calories + 150, adjusted.calories)
         assertTrue(adjusted.calories >= (base.bmr * 1.1f).toInt() - 25)
+    }
+
+    @Test
+    fun fatLossFloorHoldsAfterRounding() {
+        // Stable/rising trend on a fat-loss goal pulls the target down onto
+        // the 1.1xBMR floor; the published (25-kcal-rounded) target must
+        // still sit at or above that floor, in both nutrition paths.
+        val p = profile(Goal.FAT_LOSS)
+        val floor = (Science.bmr(p) * 1.1f).roundToInt()
+        val base = Science.nutrition(p)
+        assertTrue("base ${base.calories} below floor $floor", base.calories >= floor)
+        val adjusted = Science.adjustedNutrition(p, weights(80f, 21, 0f))
+        assertTrue("adjusted ${adjusted.calories} below floor $floor", adjusted.calories >= floor)
     }
 
     private fun food(dateIso: String, kcal: Int, proteinG: Int, id: String = "$dateIso-$kcal-$proteinG") =
