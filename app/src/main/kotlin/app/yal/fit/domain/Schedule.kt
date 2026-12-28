@@ -222,11 +222,17 @@ object Schedule {
         }
     }
 
-    /** Consecutive weeks, counting back from this week, that contain at least one session. */
+    /**
+     * Consecutive weeks that contain at least one session, counting back
+     * from this week. A current week with no session yet does not break the
+     * streak (the week is still in progress): counting then starts from
+     * last week, so the streak only resets once a full week is missed.
+     */
     fun streak(workouts: List<WorkoutLog>, date: LocalDate = today()): Int {
         if (workouts.isEmpty()) return 0
         val weeks = workouts.mapNotNull { parse(it.dateIso) }.map { weekStart(it) }.toSet()
         var cursor = weekStart(date)
+        if (!weeks.contains(cursor)) cursor = cursor.minusWeeks(1)
         var count = 0
         while (weeks.contains(cursor) && count < 104) {
             count++

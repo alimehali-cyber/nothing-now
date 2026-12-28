@@ -94,6 +94,52 @@ class ScheduleTest {
         assertEquals(LocalDate.of(2026, 1, 6), next?.first) // Tuesday
     }
 
+    private fun workoutOn(iso: String) = app.yal.fit.data.WorkoutLog(
+        id = "w-$iso",
+        dateIso = iso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 60,
+        sets = emptyList(),
+    )
+
+    @Test
+    fun streakCountsConsecutiveWeeksWithSessions() {
+        // Weeks start Saturday: 2025-12-27, 2026-01-03, 2026-01-10.
+        // Reference date Thu 2026-01-15 sits in the week of 2026-01-10.
+        val workouts = listOf(workoutOn("2025-12-28"), workoutOn("2026-01-04"), workoutOn("2026-01-12"))
+        assertEquals(3, Schedule.streak(workouts, LocalDate.of(2026, 1, 15)))
+    }
+
+    @Test
+    fun streakSurvivesAnUntrainedCurrentWeek() {
+        // No session in the current week (of 2026-01-10) yet: the streak
+        // must not reset to zero before the week has had its chance.
+        val workouts = listOf(workoutOn("2025-12-28"), workoutOn("2026-01-04"))
+        assertEquals(2, Schedule.streak(workouts, LocalDate.of(2026, 1, 15)))
+    }
+
+    @Test
+    fun streakBreaksOnAMissedWeek() {
+        // Session in the week of 2026-01-03 only; the week before is empty,
+        // so even with grace for the current week the streak is 1.
+        val workouts = listOf(workoutOn("2026-01-04"))
+        assertEquals(1, Schedule.streak(workouts, LocalDate.of(2026, 1, 15)))
+        // Nothing in the previous week either: streak is gone.
+        assertEquals(0, Schedule.streak(workouts, LocalDate.of(2026, 1, 29)))
+    }
+
+    @Test
+    fun streakCountsMultipleSessionsInOneWeekOnce() {
+        val workouts = listOf(
+            workoutOn("2026-01-03"),
+            workoutOn("2026-01-06"),
+            workoutOn("2026-01-09"),
+        )
+        assertEquals(1, Schedule.streak(workouts, LocalDate.of(2026, 1, 8)))
+        assertEquals(0, Schedule.streak(emptyList(), LocalDate.of(2026, 1, 8)))
+    }
+
     @Test
     fun weekStartIsSaturday() {
         assertEquals(LocalDate.of(2026, 1, 3), Schedule.weekStart(LocalDate.of(2026, 1, 7)))
