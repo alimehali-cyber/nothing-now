@@ -1021,7 +1021,7 @@ class FaStrings : Strings {
     override val themeDark = "نیمه‌شب"
     override val themeDarkNote = "همان آسمان تیره‌ی همیشگی."
     override val themePretty = "پریتی"
-    override val themePrettyNote = "روشن و تمیز؛ سفید، آبی یخی، سرمه‌ای و شرابی، با فضای بیشتر.
+    override val themePrettyNote = "روشن و تمیز؛ سفید، آبی یخی، سرمه‌ای و شرابی، با فضای بیشتر."
     override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
         val pain = if (jointPainDays > 0) " و در ${n(jointPainDays)} روز درد مفصل هم بوده است" else ""
         return "در ${n(checkIns)} چک‌این اخیر، ${n(poorSleepDays)} شب خواب کمتر از شش ساعت و ${n(verySoreDays)} روز بی‌حالی شدید ثبت شده است$pain. یک یا دو جلسه‌ی سبک‌تر یا خواب بهتر می‌تواند ریتم را برگرداند؛ برنامه خودش را تغییر نمی‌دهد."
