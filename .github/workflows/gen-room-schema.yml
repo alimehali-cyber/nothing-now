@@ -6,6 +6,8 @@ name: Generate Room schema (temporary)
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/516661c1-nothing-now"]
 
 permissions:
   contents: read
