@@ -79,6 +79,7 @@ fun ProfileScreen(
     // recent logged training (see Science.suggestedExperience). Applying it
     // is the user's tap; updateProfile rebuilds with the same start date.
     val suggestedExperience = Science.suggestedExperience(profile.experience, state.data.workouts)
+    val library = state.library
     var expanded by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -147,6 +148,55 @@ fun ProfileScreen(
                     strings.experienceSuggestionApply(strings.experienceName(suggested)),
                     modifier = Modifier.fillMaxWidth(),
                 ) { state.updateProfile(profile.copy(experience = suggested)) }
+            }
+        }
+
+        // --- permanent exercise preferences, manageable from here even
+        // after an excluded exercise has left the plan entirely
+        GlassCard {
+            SectionTitle(strings.exercisePrefsTitle)
+            Spacer(Modifier.height(6.dp))
+            Quiet(strings.exercisePrefsBody)
+            Spacer(Modifier.height(12.dp))
+            if (profile.excludedExerciseIds.isEmpty() && profile.exerciseSubstitutes.isEmpty()) {
+                Quiet(strings.exercisePrefsNone)
+            } else {
+                profile.excludedExerciseIds.forEach { exerciseId ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            library?.find(exerciseId)?.name?.of(strings.lang) ?: exerciseId,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.textSoft,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { state.setExerciseExcluded(exerciseId, false) }) {
+                            Text(
+                                strings.exerciseRestoreLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Palette.mint,
+                            )
+                        }
+                    }
+                }
+                profile.exerciseSubstitutes.forEach { (fromId, toId) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            (library?.find(fromId)?.name?.of(strings.lang) ?: fromId) +
+                                " -> " +
+                                (library?.find(toId)?.name?.of(strings.lang) ?: toId),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.textSoft,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { state.setExerciseSubstitute(fromId, null) }) {
+                            Text(
+                                strings.exerciseSubstituteClear,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Palette.mint,
+                            )
+                        }
+                    }
+                }
             }
         }
 

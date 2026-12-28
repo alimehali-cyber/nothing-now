@@ -328,27 +328,28 @@ object Science {
     // ------------------------------------------------------- coaching feedback
 
     /** Kinds of deterministic coaching feedback (see [coachingNotes]). */
-    enum class CoachNoteKind { DELOAD, LOAD_SPIKE, LOAD_CAUTION, VOLUME_LOW, VOLUME_HIGH }
+    enum class CoachNoteKind { DELOAD, PLATEAU, LOAD_SPIKE, LOAD_CAUTION, VOLUME_LOW, VOLUME_HIGH }
 
     /**
      * One coaching note: a kind, the muscle it concerns when volume-related,
-     * and the fatigue signals behind a deload note. Pure data — wording
-     * lives in the i18n layer.
+     * the exercise it concerns when plateau-related, and the fatigue signals
+     * behind a deload note. Pure data — wording lives in the i18n layer.
      */
     data class CoachNote(
         val kind: CoachNoteKind,
         val muscle: String? = null,
         val signals: List<FatigueSignal> = emptyList(),
+        val exerciseId: String? = null,
     )
 
     /**
      * Deterministic coaching feedback from already-computed signals, in
      * priority order and capped at three notes: a recommended deload first
-     * (with its fatigue signals), then a training-load spike/caution, then
-     * the lowest-volume muscle below its minimum and the highest above its
-     * useful maximum. Empty when nothing needs saying — silence is better
-     * than filler. These are coaching signals from logged history, not
-     * medical advice.
+     * (with its fatigue signals), then a stalled exercise plateau, then a
+     * training-load spike/caution, then the lowest-volume muscle below its
+     * minimum and the highest above its useful maximum. Empty when nothing
+     * needs saying — silence is better than filler. These are coaching
+     * signals from logged history, not medical advice.
      */
     fun coachingNotes(
         workouts: List<WorkoutLog>,
@@ -357,12 +358,16 @@ object Science {
         week: Int,
         exerciseInfo: (String) -> ExerciseInfo?,
         today: LocalDate = LocalDate.now(),
+        repHighs: Map<String, Int> = emptyMap(),
     ): List<CoachNote> {
         val notes = mutableListOf<CoachNote>()
         val deload = assessDeload(workouts, skippedSessions, experience, week, today)
         if (deload.recommendDeload) {
             notes += CoachNote(CoachNoteKind.DELOAD, signals = deload.signals)
         }
+        stalledExerciseIds(workouts, repHighs, today = today)
+            .firstOrNull()
+            ?.let { notes += CoachNote(CoachNoteKind.PLATEAU, exerciseId = it) }
         when (trainingLoad(workouts, today)?.band) {
             LoadBand.SPIKE -> notes += CoachNote(CoachNoteKind.LOAD_SPIKE)
             LoadBand.CAUTION -> notes += CoachNote(CoachNoteKind.LOAD_CAUTION)
@@ -792,10 +797,29 @@ object Science {
         if (deload || sessions.size < 3 || stepKg <= 0f) return suggestion
 
         val window = sessions.takeLast(3).map { sets -> sets.filter { it.weightKg > 0f && it.reps > 0 } }
-        if (window.any { it.isEmpty() }) return suggestion
+        if (isStalledWindow(window, repHigh, targetRir)) {
+            val top = window.last().maxOf { it.weightKg }
+            return max(stepKg, ((top - stepKg) / stepKg).roundToInt() * stepKg)
+        }
+        return suggestion
+    }
+
+    /**
+     * Plateau detection shared by progression and coaching feedback: three
+     * sessions at the same top load, at least two of them stalled (not every
+     * set at the top of the rep range with RIR headroom), and no total-rep
+     * progress across the window. [window] sessions must already be filtered
+     * to usable sets (weight and reps logged).
+     */
+    private fun isStalledWindow(
+        window: List<List<SetEntry>>,
+        repHigh: Int,
+        targetRir: Int,
+    ): Boolean {
+        if (window.size < 3 || window.any { it.isEmpty() }) return false
         val topWeights = window.map { it.maxOf { set -> set.weightKg } }
         val top = topWeights.last()
-        if (topWeights.any { abs(it - top) > 0.01f }) return suggestion
+        if (topWeights.any { abs(it - top) > 0.01f }) return false
 
         fun stalled(sets: List<SetEntry>): Boolean {
             val rirs = sets.mapNotNull { it.rir }
@@ -806,10 +830,39 @@ object Science {
         }
         val totalReps = window.map { sets -> sets.sumOf { it.reps } }
         val noRepProgress = totalReps.last() <= totalReps.first()
-        if (window.count { stalled(it) } >= 2 && noRepProgress) {
-            return max(stepKg, ((top - stepKg) / stepKg).roundToInt() * stepKg)
+        return window.count { stalled(it) } >= 2 && noRepProgress
+    }
+
+    /**
+     * Exercises currently on a plateau (see [isStalledWindow]), for coaching
+     * feedback. [repHighs] maps exerciseId to the top of its programmed rep
+     * range; exercises without a range are skipped. Sorted by id so the
+     * result is deterministic.
+     */
+    fun stalledExerciseIds(
+        workouts: List<WorkoutLog>,
+        repHighs: Map<String, Int>,
+        targetRir: Int = 2,
+        today: LocalDate = LocalDate.now(),
+    ): List<String> {
+        val dated = workouts
+            .mapNotNull { log -> Schedule.parse(log.dateIso)?.let { it to log } }
+            .filter { (date, _) -> !date.isAfter(today) }
+            .sortedBy { it.first }
+        val byExercise = HashMap<String, MutableList<List<SetEntry>>>()
+        for ((_, log) in dated) {
+            val usable = log.sets.filter { it.weightKg > 0f && it.reps > 0 }
+            for ((exerciseId, sets) in usable.groupBy { it.exerciseId }) {
+                byExercise.getOrPut(exerciseId) { mutableListOf() } += sets
+            }
         }
-        return suggestion
+        return byExercise.entries
+            .filter { (exerciseId, sessions) ->
+                val repHigh = repHighs[exerciseId]
+                repHigh != null && isStalledWindow(sessions.takeLast(3), repHigh, targetRir)
+            }
+            .map { it.key }
+            .sorted()
     }
 
     // ---------------------------------------------------------------- adaptive nutrition

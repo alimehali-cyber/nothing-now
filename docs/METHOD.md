@@ -164,7 +164,15 @@ under 1 RIR drops a set and leaves an extra rep in reserve. Selection favours
 patterns that fit the goal and muscles still under-covered in the plan built
 so far, and it learns from behaviour: an exercise skipped in three or more
 sessions over the last 90 days is strongly deprioritised (but never banned
-outright, in case it is the only option for its pattern).
+outright, in case it is the only option for its pattern). On top of that,
+permanent preferences can be set from any exercise page: "never program
+again" removes the exercise from the planner's pool, and "always substitute"
+programs a chosen replacement whenever the original would have been picked
+(only when the replacement fits the slot's pattern, kit and limitations).
+Both are reversible from the profile screen and never touch logged history.
+The Today screen also surfaces a plateau note when an exercise has stalled
+at the same load for three sessions with no rep progress — the same window
+the progression rule uses to step the suggestion down.
 
 Experience also updates from the log rather than staying at the onboarding
 answer forever: after 26 distinct logged training weeks a beginner is

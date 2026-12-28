@@ -94,6 +94,19 @@ data class UserProfile(
     val createdAt: Long = 0L,
     /** Health questionnaire answers; null for profiles created before screening existed. */
     val screening: Screening? = null,
+    /**
+     * Permanent exercise preferences (personalisation): exercises the person
+     * asked never to program again. The planner excludes them from its pool;
+     * learned skips (see Planner) are a separate, softer signal.
+     */
+    val excludedExerciseIds: List<String> = emptyList(),
+    /**
+     * Permanent substitutes: exerciseId -> exerciseId the planner should
+     * program instead whenever it would pick the key. Only applied when the
+     * substitute fits the slot (same pattern/fallback candidates) and the
+     * person's kit and limitations.
+     */
+    val exerciseSubstitutes: Map<String, String> = emptyMap(),
 )
 
 // ---------------------------------------------------------------------------

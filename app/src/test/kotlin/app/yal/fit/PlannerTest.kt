@@ -180,6 +180,41 @@ class PlannerTest {
     }
 
     @Test
+    fun excludedExerciseIsNeverProgrammed() {
+        val planner = Planner(library())
+        val profile = profile(1).copy(excludedExerciseIds = listOf("ex-SQUAT-0"))
+        val program = planner.plan(
+            profile, "2026-01-16", today = LocalDate.of(2026, 1, 15),
+        )
+        assertTrue(program.days.flatMap { it.items }.none { it.exerciseId == "ex-SQUAT-0" })
+        assertTrue(program.days[0].items.any { it.role == ItemRole.MAIN })
+    }
+
+    @Test
+    fun permanentSubstituteReplacesTheProgrammedPick() {
+        val planner = Planner(library())
+        val profile = profile(1).copy(
+            exerciseSubstitutes = mapOf("ex-SQUAT-0" to "ex-SQUAT-2"),
+        )
+        val main = planner.plan(profile, "2026-01-16", today = LocalDate.of(2026, 1, 15))
+            .days[0].items.first { it.role == ItemRole.MAIN }
+        assertEquals("ex-SQUAT-2", main.exerciseId)
+    }
+
+    @Test
+    fun substituteFallsBackWhenSubstituteItselfIsExcluded() {
+        val planner = Planner(library())
+        val profile = profile(1).copy(
+            excludedExerciseIds = listOf("ex-SQUAT-2"),
+            exerciseSubstitutes = mapOf("ex-SQUAT-0" to "ex-SQUAT-2"),
+        )
+        val main = planner.plan(profile, "2026-01-16", today = LocalDate.of(2026, 1, 15))
+            .days[0].items.first { it.role == ItemRole.MAIN }
+        // The substitute cannot be programmed, so the original pick stands.
+        assertEquals("ex-SQUAT-0", main.exerciseId)
+    }
+
+    @Test
     fun groundOutHistoryMakesPrescriptionMoreConservative() {
         val planner = Planner(library())
         val today = LocalDate.of(2026, 1, 15)

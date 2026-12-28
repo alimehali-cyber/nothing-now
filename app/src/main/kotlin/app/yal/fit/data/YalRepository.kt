@@ -3,6 +3,9 @@ package app.yal.fit.data
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 
 private const val META_LANG = "lang"
 private const val META_BODY_MODEL = "bodyModel"
@@ -10,6 +13,23 @@ private const val META_ONBOARDED = "onboarded"
 private const val META_HEALTH_CONNECT_ENABLED = "healthConnectEnabled"
 private const val META_PLAN_VERSION = "planVersion"
 private const val META_SCHEMA_VERSION = "schemaVersion"
+
+// Permanent exercise preferences live in meta (JSON text) rather than new
+// profile columns, so adding them needs no Room schema migration; missing
+// or undecodable values fall back to empty (no preferences).
+private const val META_EXCLUDED_EXERCISES = "excludedExerciseIds"
+private const val META_EXERCISE_SUBSTITUTES = "exerciseSubstitutes"
+
+private fun decodeStringListOrEmpty(value: String?): List<String> =
+    value?.let { runCatching { yalJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }
+        ?: emptyList()
+
+private fun decodeStringMapOrEmpty(value: String?): Map<String, String> =
+    value?.let {
+        runCatching {
+            yalJson.decodeFromString(MapSerializer(String.serializer(), String.serializer()), it)
+        }.getOrNull()
+    } ?: emptyMap()
 
 /** Joins workout rows with their set rows, preserving date order and set [SetEntryEntity.ordinal] order. */
 internal fun assembleWorkouts(
@@ -78,6 +98,8 @@ internal fun assembleAppData(
                 limitations = entity.limitations,
                 createdAt = entity.createdAt,
                 screening = entity.screening,
+                excludedExerciseIds = decodeStringListOrEmpty(flags[META_EXCLUDED_EXERCISES]),
+                exerciseSubstitutes = decodeStringMapOrEmpty(flags[META_EXERCISE_SUBSTITUTES]),
             )
         },
         program = program?.let { entity ->
@@ -233,6 +255,17 @@ class YalRepository(private val db: YalDatabase) {
                 limitations = profile.limitations,
                 createdAt = profile.createdAt,
                 screening = profile.screening,
+            ),
+        )
+        putMeta(
+            META_EXCLUDED_EXERCISES,
+            yalJson.encodeToString(ListSerializer(String.serializer()), profile.excludedExerciseIds),
+        )
+        putMeta(
+            META_EXERCISE_SUBSTITUTES,
+            yalJson.encodeToString(
+                MapSerializer(String.serializer(), String.serializer()),
+                profile.exerciseSubstitutes,
             ),
         )
     }

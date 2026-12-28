@@ -97,9 +97,10 @@ fun TodayScreen(
     // Deterministic coaching feedback (deload signals, training load,
     // per-muscle volume bands) — see Science.coachingNotes. Empty is fine:
     // no note is better than filler.
+    val repHighs = program.days.flatMap { it.items }.associateBy({ it.exerciseId }, { it.repHigh })
     val coachNotes = Science.coachingNotes(
         state.data.workouts, skips, profile.experience, week,
-        { id -> library.find(id) }, today,
+        { id -> library.find(id) }, today, repHighs = repHighs,
     )
 
     Column(
@@ -155,6 +156,9 @@ fun TodayScreen(
                             }
                             strings.coachDeloadBody(signals) to Palette.amber
                         }
+                        Science.CoachNoteKind.PLATEAU -> strings.coachPlateauBody(
+                            note.exerciseId?.let { library.find(it)?.name?.of(strings.lang) } ?: "",
+                        ) to Palette.lilac
                         Science.CoachNoteKind.LOAD_SPIKE -> strings.loadSpike to Palette.coral
                         Science.CoachNoteKind.LOAD_CAUTION -> strings.loadCaution to Palette.amber
                         Science.CoachNoteKind.VOLUME_LOW -> strings.coachVolumeLowBody(muscleName) to Palette.azure

@@ -233,6 +233,24 @@ class RoomPersistenceTest {
     }
 
     @Test
+    fun exercisePreferencesSurviveSaveAndSnapshot() = runBlocking {
+        val profile = sampleProfile().copy(
+            excludedExerciseIds = listOf("back-squat"),
+            exerciseSubstitutes = mapOf("back-squat" to "goblet-squat"),
+        )
+        repo.saveProfile(profile)
+        val saved = repo.observeSnapshot().first().profile
+        assertEquals(listOf("back-squat"), saved?.excludedExerciseIds)
+        assertEquals(mapOf("back-squat" to "goblet-squat"), saved?.exerciseSubstitutes)
+
+        // And through a full snapshot replace (the app's normal write path).
+        repo.replaceAll(AppData(profile = profile))
+        val replaced = repo.observeSnapshot().first().profile
+        assertEquals(listOf("back-squat"), replaced?.excludedExerciseIds)
+        assertEquals(mapOf("back-squat" to "goblet-squat"), replaced?.exerciseSubstitutes)
+    }
+
+    @Test
     fun programCrud() = runBlocking {
         val dao = db.programDao()
         assertNull(dao.get())

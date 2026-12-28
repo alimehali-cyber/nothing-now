@@ -356,6 +356,31 @@ class AppState(context: Context) {
         )
     }
 
+    /** "Never program this again" (or undo it). Rebuilds the plan without it. */
+    fun setExerciseExcluded(exerciseId: String, excluded: Boolean) {
+        val profile = data.profile ?: return
+        val current = profile.excludedExerciseIds
+        val next = if (excluded) {
+            if (exerciseId in current) current else current + exerciseId
+        } else {
+            current - exerciseId
+        }
+        if (next == current) return
+        updateProfile(profile.copy(excludedExerciseIds = next))
+    }
+
+    /** "Always program this instead" (or clear it with null). Rebuilds the plan. */
+    fun setExerciseSubstitute(exerciseId: String, substituteId: String?) {
+        val profile = data.profile ?: return
+        val current = profile.exerciseSubstitutes
+        val next = when {
+            substituteId == null || substituteId == exerciseId -> current - exerciseId
+            else -> current + (exerciseId to substituteId)
+        }
+        if (next == current) return
+        updateProfile(profile.copy(exerciseSubstitutes = next))
+    }
+
     fun regenerate() {
         val profile = data.profile ?: return
         val current = library ?: return

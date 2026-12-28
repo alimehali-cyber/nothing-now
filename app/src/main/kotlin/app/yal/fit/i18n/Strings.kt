@@ -353,6 +353,15 @@ interface Strings {
     val coachSignalStruggling: String
     val coachSignalPartial: String
     val coachSignalSkips: String
+    fun coachPlateauBody(exercise: String): String
+    val exercisePrefsTitle: String
+    val exercisePrefsBody: String
+    val exerciseExcludeLabel: String
+    val exerciseRestoreLabel: String
+    val exerciseSubstituteLabel: String
+    fun exerciseSubstituteCurrent(name: String): String
+    val exerciseSubstituteClear: String
+    val exercisePrefsNone: String
     val foodTitle: String
     val foodNameLabel: String
     val foodKcalLabel: String
@@ -904,6 +913,16 @@ class FaStrings : Strings {
     override val coachSignalStruggling = "ست‌های برده‌شده تا ناتوانی"
     override val coachSignalPartial = "نیمه‌تمام ماندن جلسه‌ها"
     override val coachSignalSkips = "غیبت‌های مکرر"
+    override fun coachPlateauBody(exercise: String) =
+        "«$exercise» سه جلسه روی یک وزنه مانده و تعداد تکرارها بهتر نشده است؛ پیشنهاد جلسه‌ی بعد یک پله سبک‌تر است تا شتاب برگردد."
+    override val exercisePrefsTitle = "تنظیمات این حرکت"
+    override val exercisePrefsBody = "می‌توانید بگویید این حرکت دیگر در برنامه نیاید، یا حرکت دیگری همیشه جایش را بگیرد. سابقه‌ی تمرین پاک نمی‌شود."
+    override val exerciseExcludeLabel = "دیگر در برنامه نیاورد"
+    override val exerciseRestoreLabel = "دوباره در برنامه بیاورد"
+    override val exerciseSubstituteLabel = "همیشه به جای آن:"
+    override fun exerciseSubstituteCurrent(name: String) = "جایگزین همیشگی: $name"
+    override val exerciseSubstituteClear = "حذف جایگزین همیشگی"
+    override val exercisePrefsNone = "هنوز ترجیح دائمی‌ای ثبت نشده است. در صفحه‌ی هر حرکت می‌توانید آن را تنظیم کنید."
     override val foodTitle = "غذا"
     override val foodNameLabel = "نام غذا"
     override val foodKcalLabel = "کالری"

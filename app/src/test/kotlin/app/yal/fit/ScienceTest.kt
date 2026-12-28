@@ -146,6 +146,56 @@ class ScienceTest {
     }
 
     @Test
+    fun stalledExerciseDetectionMatchesProgressionPlateau() {
+        val today = LocalDate.of(2026, 1, 19)
+        val stalledLogs = listOf(
+            fatigueLog("2026-01-05", "ex", 60f, rir = 0),
+            fatigueLog("2026-01-12", "ex", 60f, rir = 0),
+            fatigueLog("2026-01-19", "ex", 60f, rir = 0),
+        )
+        assertEquals(
+            listOf("ex"),
+            Science.stalledExerciseIds(stalledLogs, mapOf("ex" to 12), today = today),
+        )
+
+        // Same load, but reps climb 8 -> 9 -> 10: progress, not a plateau.
+        fun log(id: String, dateIso: String, reps: Int) = WorkoutLog(
+            id = id,
+            dateIso = dateIso,
+            dayIndex = 0,
+            week = 1,
+            seconds = 1800,
+            sets = sets(60f, reps, rir = 2),
+        )
+        val progressingLogs = listOf(
+            log("p1", "2026-01-05", 8),
+            log("p2", "2026-01-12", 9),
+            log("p3", "2026-01-19", 10),
+        )
+        assertTrue(
+            Science.stalledExerciseIds(progressingLogs, mapOf("ex" to 12), today = today).isEmpty(),
+        )
+        // Without a programmed rep range the exercise is never judged.
+        assertTrue(Science.stalledExerciseIds(stalledLogs, emptyMap(), today = today).isEmpty())
+    }
+
+    @Test
+    fun coachingNotesIncludePlateauWithExerciseId() {
+        val today = LocalDate.of(2026, 1, 19)
+        val stalledLogs = listOf(
+            fatigueLog("2026-01-05", "ex", 60f, rir = 0),
+            fatigueLog("2026-01-12", "ex", 60f, rir = 0),
+            fatigueLog("2026-01-19", "ex", 60f, rir = 0),
+        )
+        val notes = Science.coachingNotes(
+            stalledLogs, emptyList(), Experience.BEGINNER, 1,
+            { null }, today, repHighs = mapOf("ex" to 12),
+        )
+        assertEquals(listOf(Science.CoachNoteKind.PLATEAU), notes.map { it.kind })
+        assertEquals("ex", notes.first().exerciseId)
+    }
+
+    @Test
     fun deloadHalvesSetsButKeepsAtLeastOne() {
         assertEquals(2, Science.setsForWeek(4, 6, Experience.BEGINNER))
         assertEquals(1, Science.setsForWeek(1, 6, Experience.BEGINNER))

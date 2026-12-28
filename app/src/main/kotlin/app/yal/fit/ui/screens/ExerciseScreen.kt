@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.AppState
 import app.yal.fit.data.Sex
+import app.yal.fit.domain.Science
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.Label
@@ -312,6 +313,58 @@ fun ExerciseScreen(
                         Label(strings.nextStepTitle)
                         val next = info.next?.let { library.find(it)?.name?.of(strings.lang) }
                         Text(next ?: strings.noNextStep, style = MaterialTheme.typography.bodySmall, color = Palette.textSoft)
+                    }
+                }
+            }
+
+            // --- permanent preferences: never program / always substitute.
+            // Stored on the profile and applied by the planner on rebuild;
+            // logged history itself is never touched.
+            val profile = state.data.profile
+            if (profile != null) {
+                val excluded = info.id in profile.excludedExerciseIds
+                val substituteId = profile.exerciseSubstitutes[info.id]
+                val candidates = remember(info.id, profile) {
+                    Science.swapCandidates(
+                        info, library.all, profile,
+                        alreadyInSession = emptySet(),
+                        historyIds = state.data.workouts.flatMap { it.sets }.map { it.exerciseId }.toSet(),
+                    )
+                }
+                GlassCard {
+                    SectionTitle(strings.exercisePrefsTitle)
+                    Spacer(Modifier.height(6.dp))
+                    Quiet(strings.exercisePrefsBody)
+                    Spacer(Modifier.height(12.dp))
+                    SecondaryButton(
+                        if (excluded) strings.exerciseRestoreLabel else strings.exerciseExcludeLabel,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { state.setExerciseExcluded(info.id, !excluded) }
+                    if (substituteId != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            strings.exerciseSubstituteCurrent(
+                                library.find(substituteId)?.name?.of(strings.lang) ?: substituteId,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.text,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        SecondaryButton(
+                            strings.exerciseSubstituteClear,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { state.setExerciseSubstitute(info.id, null) }
+                    } else if (candidates.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Label(strings.exerciseSubstituteLabel)
+                        Spacer(Modifier.height(8.dp))
+                        candidates.forEach { candidate ->
+                            SecondaryButton(
+                                candidate.name.of(strings.lang),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { state.setExerciseSubstitute(info.id, candidate.id) }
+                            Spacer(Modifier.height(6.dp))
+                        }
                     }
                 }
             }

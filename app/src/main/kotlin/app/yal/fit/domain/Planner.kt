@@ -150,6 +150,7 @@ class Planner(private val library: Library) {
 
     private fun pool(profile: UserProfile): List<ExerciseInfo> = library.all.filter { info ->
         info.kind != Kind.MOBILITY &&
+            info.id !in profile.excludedExerciseIds &&
             profile.equipment.has(info.equipment) &&
             info.fits(profile.limitations) &&
             !(profile.experience == Experience.BEGINNER && info.level == app.yal.fit.data.Level.ADVANCED)
@@ -436,6 +437,18 @@ class Planner(private val library: Library) {
         val options = candidates(slot.pattern, pool, slot.role).filter { it.id !in banned }
         if (options.isEmpty()) return null
         val best = options.maxByOrNull { score(it, slot, profile, used, plannedVolume, skips) } ?: return null
+        // Permanent substitute: if the person set one for the winning pick
+        // and it is itself a valid candidate for this slot (right patterns,
+        // kit, limitations — the pool already enforces those), program it
+        // instead and charge the usage count to the substitute.
+        val substituteId = profile.exerciseSubstitutes[best.id]
+        val substitute = substituteId
+            ?.takeIf { it != best.id }
+            ?.let { id -> options.firstOrNull { it.id == id } }
+        if (substitute != null) {
+            used[substitute.id] = (used[substitute.id] ?: 0) + 1
+            return substitute
+        }
         used[best.id] = (used[best.id] ?: 0) + 1
         return best
     }
