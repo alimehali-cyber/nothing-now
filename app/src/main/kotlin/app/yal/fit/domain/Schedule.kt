@@ -2,13 +2,27 @@ package app.yal.fit.domain
 
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.Program
+import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WorkoutLog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+/**
+ * The weekdays a profile actually trains on: the person's own choice when
+ * they made one, otherwise the spaced default for their day count (which is
+ * also how profiles saved before weekday choice existed keep working).
+ */
+fun UserProfile.effectiveTrainingDays(): List<Int> {
+    val chosen = trainingDays.filter { it in 0..6 }.distinct().sorted()
+    return chosen.ifEmpty { Schedule.offsets(daysPerWeek) }
+}
+
 /** Dates and weeks. The Persian week starts on Saturday, so offset 0 is Saturday. */
 object Schedule {
+
+    /** Default session start, 17:00, when a day has no chosen time. */
+    const val DEFAULT_TIME_MINUTES = 17 * 60
 
     fun today(): LocalDate = LocalDate.now()
 
@@ -30,15 +44,19 @@ object Schedule {
         4 -> listOf(0, 1, 3, 4)
         5 -> listOf(0, 1, 2, 4, 5)
         6 -> listOf(0, 1, 2, 3, 4, 5)
+        7 -> (0..6).toList()
         else -> listOf(0, 2, 4)
     }
 
-    /** 1-based week of the plan, cycling after the last week. */
+    /**
+     * 1-based week of the plan. The plan is open-ended: weeks keep counting
+     * past twelve (13, 30, 80...) instead of cycling back to week one.
+     */
     fun weekNumber(program: Program, date: LocalDate = today()): Int {
         val start = parse(program.startDateIso) ?: return 1
         val days = ChronoUnit.DAYS.between(start, date)
         if (days < 0) return 1
-        return (days / 7).toInt() % program.weeks + 1
+        return (days / 7).toInt() + 1
     }
 
     fun weekIndexOf(program: Program, isoDate: String): Int {
@@ -46,13 +64,33 @@ object Schedule {
         return weekNumber(program, date)
     }
 
-    fun isDeloadWeek(program: Program, week: Int): Boolean = week in program.deloadWeeks
+    /**
+     * Deload weeks repeat every block (see Science.isDeload), so an
+     * open-ended plan keeps easing off forever, not just in the first twelve.
+     */
+    fun isDeloadWeek(program: Program, week: Int): Boolean = Science.isDeload(week, program.experience)
 
-    /** The session planned for that date, if the date is a training day. */
+    /** The weekday offsets this program is scheduled on (its own choice, or the legacy default). */
+    fun trainingOffsets(program: Program): List<Int> {
+        val chosen = program.trainingDays.filter { it in 0..6 }.distinct().sorted()
+        return chosen.ifEmpty { offsets(program.days.size) }
+    }
+
+    /** The session planned for that date, if the date is one of the chosen training days. */
     fun sessionFor(program: Program, date: LocalDate = today()): DayPlan? {
         val offset = weekdayOffset(date)
-        val index = offsets(program.days.size).indexOf(offset)
+        val index = trainingOffsets(program).indexOf(offset)
         return if (index >= 0) program.days.getOrNull(index) else null
+    }
+
+    /** Planned start time (minutes from midnight) for a weekday offset. */
+    fun timeMinutesFor(program: Program, offset: Int): Int =
+        program.sessionTimes[offset] ?: DEFAULT_TIME_MINUTES
+
+    /** Planned start time for the day at [dayIndex] in the program. */
+    fun timeMinutesForDay(program: Program, dayIndex: Int): Int {
+        val offset = trainingOffsets(program).getOrNull(dayIndex) ?: return DEFAULT_TIME_MINUTES
+        return timeMinutesFor(program, offset)
     }
 
     /** The next training day, today included. */
@@ -113,11 +151,11 @@ object Schedule {
 
     fun weekdayName(date: LocalDate): DayOfWeek = date.dayOfWeek
 
-    /** Weeks since the start, 0-based, for the 12 week progress chart. */
+    /** Weeks since the start, 0-based, for the progress chart. Unbounded. */
     fun weekSlot(program: Program, date: LocalDate = today()): Int {
         val start = parse(program.startDateIso) ?: return 0
         val days = ChronoUnit.DAYS.between(start, date)
         if (days < 0) return 0
-        return (days / 7).toInt().coerceAtMost(program.weeks - 1)
+        return (days / 7).toInt()
     }
 }

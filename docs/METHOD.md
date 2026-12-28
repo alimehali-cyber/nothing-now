@@ -310,6 +310,43 @@ rules. This is the autoregulated-progression idea (adjust from performance
 on the day, as in APRE-style models) reduced to one conservative rule the
 person can always override with the weight stepper.
 
+## 11. Your week, your hours, an open-ended plan
+
+**Chosen weekdays.** The plan trains on the weekdays the person picks
+(Saturday-first offsets 0-6), not on a fixed pattern. The split follows the
+count of chosen days — 1 day full body, 2-3 days full body rotations, 4 days
+upper/lower, 5 days upper/lower plus push/pull/legs, 6 days push/pull/legs
+twice, 7 days push/pull/legs twice plus one full-body day — and sessions are
+assigned to the chosen days in week order, so focus always rotates between
+consecutive sessions. Profiles saved before this choice existed keep their
+old spaced pattern derived from the day count, unchanged.
+
+**Chosen start times.** Each training day carries its own planned start
+time (default 17:00). The evidence here is mostly about behaviour, not
+physiology: performance tends to peak in the late afternoon, but the hour
+a person can keep every week beats the theoretically perfect hour they
+cannot. A fixed time is also the strongest scheduling cue for habit
+formation, which is why the editor sets one per day rather than asking
+for a different time every week. Times are display-and-planning data;
+the app sends no alarms.
+
+**No last week.** The program is open-ended (`weeks = 0`). Week numbers
+count upward without cycling (week 13, 40, 100), and deloads are periodic:
+the final week of every block is lighter — blocks of 6 weeks for beginners,
+5 for intermediates, 4 for advanced lifters. This is plain block
+periodization: build, ease off, build again, indefinitely. Progression
+between blocks comes from the logged sessions (double progression and
+calibration, section 9), not from a fixed twelve-week script, so nothing
+needs to be "finished" or regenerated for the plan to continue. The
+outlook card in section 4 is deliberately framed as *the first twelve
+weeks*; after that the same block rhythm carries on.
+
+**Recovery guardrails.** Two soft rules are shown in the editor, never
+enforced: seven chosen days means no full rest day, and back-to-back
+full-body days (with 2-3 training days) squeeze recovery. The person can
+ignore both; the splits already alternate focus so consecutive days never
+hammer the same muscles twice in the common configurations.
+
 ## Sources
 
 1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly

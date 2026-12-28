@@ -8,6 +8,7 @@ import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Science
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,5 +164,18 @@ class ScienceTest {
         assertEquals(60f, Science.autoregulatedNextWeight(60f, 5, 8, null, 2.5f), 0.01f)
         assertEquals(2.5f, Science.autoregulatedNextWeight(2.5f, 0, 8, 0, 2.5f), 0.01f)
         assertEquals(0f, Science.autoregulatedNextWeight(0f, 5, 8, 0, 2.5f), 0.01f)
+    }
+    @Test
+    fun deloadRepeatsAtEveryBlockBoundaryForever() {
+        // Beginner blocks are 6 weeks, intermediate 5, advanced 4 — and they
+        // keep repeating past week twelve because the plan never ends.
+        assertTrue(Science.isDeload(6, Experience.BEGINNER))
+        assertTrue(Science.isDeload(12, Experience.BEGINNER))
+        assertTrue(Science.isDeload(18, Experience.BEGINNER))
+        assertFalse(Science.isDeload(7, Experience.BEGINNER))
+        assertFalse(Science.isDeload(0, Experience.BEGINNER))
+        assertTrue(Science.isDeload(15, Experience.INTERMEDIATE))
+        assertTrue(Science.isDeload(16, Experience.ADVANCED))
+        assertFalse(Science.isDeload(14, Experience.ADVANCED))
     }
 }

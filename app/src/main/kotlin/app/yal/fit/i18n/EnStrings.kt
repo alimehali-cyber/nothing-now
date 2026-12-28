@@ -91,7 +91,7 @@ class EnStrings : Strings {
 
     override val stepOfTemplate: (Int, Int) -> String = { step, total -> "Step $step of $total" }
     override val introTitle = "A plan that fits you"
-    override val introBody = "A few short questions, then twelve weeks that match your age, your training history, the time you really have and what you want. Every number has a reason you can read."
+    override val introBody = "A few short questions, then an open-ended plan built around the days and times you really have, continuing week after week. Every number has a reason you can read."
     override val introPointOne = "Exercises are in 3D: turn the body, slow it down, compare it with common mistakes."
     override val introPointTwo = "No wild promises; you see the realistic range for your goal."
     override val introPointThree = "Everything stays on this phone. Your plan and history are never uploaded."
@@ -135,7 +135,7 @@ class EnStrings : Strings {
         Experience.ADVANCED -> "The early years are behind me and I train on a plan"
     }
     override val goalTitle = "Goal"
-    override val goalBody = "What should these twelve weeks be for?"
+    override val goalBody = "What should this block of training be for?"
     override fun goalName(value: Goal) = when (value) {
         Goal.FAT_LOSS -> "Lose fat"
         Goal.MUSCLE -> "Build muscle"
@@ -154,6 +154,16 @@ class EnStrings : Strings {
     override val timeBody = "The plan is built on the time you really have, not the time you wish you had."
     override val daysLabel = "Days per week"
     override val minutesLabel = "Minutes per session"
+    override val scheduleTitle = "Training days and times"
+    override val scheduleBody = "Pick the weekdays you can really train, and a start time for each. A fixed time makes the habit much easier to keep."
+    override val startTimeLabel = "Start time"
+    override val noRestDayNote = "All seven days are selected, so there is no full rest day. The plan alternates focus every day, but recovery gets thinner."
+    override val consecutiveNote = "Back-to-back full-body days make recovery hard. If you can, leave at least one day between sessions."
+    override fun daysPreset(days: Int) = "$days days a week"
+    override fun clock(minutesFromMidnight: Int): String {
+        val safe = minutesFromMidnight.coerceIn(0, 24 * 60 - 1)
+        return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
+    }
     override val equipmentLabel = "Where do you train?"
     override val equipmentBody = "Exercises whose equipment you do not have never enter the plan."
     override fun equipmentName(value: EquipmentAccess) = when (value) {
@@ -183,15 +193,16 @@ class EnStrings : Strings {
     override val safetyTitle = "Before you start"
     override val safetyBody = "This app does not replace a doctor. If you have a heart condition, uncontrolled blood pressure, are pregnant, or have a new joint pain, talk to a clinician first. If an exercise gives you a sharp pain, stop and swap it."
     override val safetyAccept = "Understood"
-    override val daysWarning = "With your history, three or four days a week gives better results. If you still want this, the plan is built for it."
 
     override val planTitle = "My plan"
     override fun splitName(value: Split) = when (value) {
+        Split.FULL_BODY_1 -> "Full body, one day"
         Split.FULL_BODY_2 -> "Full body, two days"
         Split.FULL_BODY_3 -> "Full body, three days"
         Split.UPPER_LOWER -> "Upper and lower"
         Split.UPPER_LOWER_PPL -> "Upper/lower and push/pull/legs"
         Split.PPL_X2 -> "Push, pull, legs twice a week"
+        Split.PPL_X2_FULL -> "Push, pull, legs twice plus full body"
         Split.FULL_BODY_UPPER_LOWER -> "Full body and upper/lower"
     }
     override fun focusName(value: Focus) = when (value) {
@@ -202,7 +213,8 @@ class EnStrings : Strings {
         Focus.PULL -> "Pull"
         Focus.LEGS -> "Legs"
     }
-    override fun weekOf(week: Int, total: Int) = "Week $week of $total"
+    override fun weekOf(week: Int, total: Int) =
+        if (total > 0 && week <= total) "Week $week of $total" else "Week $week"
     override val deloadBadge = "Light week"
     override val deloadBody = "This week takes half the sets and about 80% of the usual weight. Recovery is part of the plan."
     override val startWorkout = "Start workout"
@@ -228,7 +240,7 @@ class EnStrings : Strings {
     override fun cardioLine(sessions: Int, minutes: Int, weekly: Int) =
         "$sessions × $minutes min = $weekly min per week"
     override val cardioBody = "Keep the effort where you can talk but not sing. A brisk walk counts."
-    override val outlookTitle = "What twelve weeks realistically looks like"
+    override val outlookTitle = "What the first twelve weeks realistically look like"
     override val outlookBody = "These ranges come from population data. The low end is compatible with a busy life; the high end needs sleep, protein and consistency."
     override fun metricName(value: Metric) = when (value) {
         Metric.WEIGHT_DOWN -> "Weight lost"

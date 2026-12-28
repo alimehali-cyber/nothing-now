@@ -14,10 +14,18 @@ import java.time.LocalDate
 
 class ScheduleTest {
 
-    private fun program(days: Int, startIso: String = "2026-01-05") = Program(
+    private fun program(
+        days: Int,
+        startIso: String = "2026-01-05",
+        weeks: Int = 0,
+        trainDays: List<Int> = emptyList(),
+        times: Map<Int, Int> = emptyMap(),
+    ) = Program(
         createdAt = 0L,
         startDateIso = startIso,
-        weeks = 12,
+        weeks = weeks,
+        trainingDays = trainDays,
+        sessionTimes = times,
         split = app.yal.fit.data.Split.FULL_BODY_3,
         days = (0 until days).map { i ->
             app.yal.fit.data.DayPlan(i, "D$i", app.yal.fit.data.Focus.FULL_BODY, emptyList(), 45)
@@ -52,13 +60,29 @@ class ScheduleTest {
     }
 
     @Test
-    fun weekNumberCyclesEveryTwelveWeeks() {
+    fun weekNumberKeepsCountingPastTwelveForever() {
         val p = program(3)
         val start = LocalDate.of(2026, 1, 5)
         assertEquals(1, Schedule.weekNumber(p, start))
         assertEquals(2, Schedule.weekNumber(p, start.plusDays(7)))
-        assertEquals(1, Schedule.weekNumber(p, start.plusDays(84)))
+        assertEquals(12, Schedule.weekNumber(p, start.plusDays(77)))
+        assertEquals(13, Schedule.weekNumber(p, start.plusDays(84)))
+        assertEquals(53, Schedule.weekNumber(p, start.plusDays(364)))
         assertEquals(1, Schedule.weekNumber(p, start.minusDays(3)))
+        assertEquals(12, Schedule.weekSlot(p, start.plusDays(84)))
+    }
+
+    @Test
+    fun chosenWeekdaysAndTimesDriveTheSchedule() {
+        // Sunday (offset 1) and Thursday (offset 4), 08:00 on Sunday only.
+        val p = program(2, trainDays = listOf(1, 4), times = mapOf(1 to 480))
+        val sunday = LocalDate.of(2026, 1, 4)
+        val thursday = LocalDate.of(2026, 1, 8)
+        assertEquals(0, Schedule.sessionFor(p, sunday)?.index)
+        assertEquals(1, Schedule.sessionFor(p, thursday)?.index)
+        assertNull(Schedule.sessionFor(p, LocalDate.of(2026, 1, 3))) // Saturday: rest
+        assertEquals(480, Schedule.timeMinutesForDay(p, 0))
+        assertEquals(Schedule.DEFAULT_TIME_MINUTES, Schedule.timeMinutesForDay(p, 1))
     }
 
     @Test

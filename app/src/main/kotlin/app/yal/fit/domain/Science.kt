@@ -43,7 +43,7 @@ object Science {
      * the training days you chose and a normal weekday, not a manual labour job.
      */
     fun activityFactor(profile: UserProfile): Float {
-        var factor = when (profile.daysPerWeek) {
+        var factor = when (profile.effectiveTrainingDays().size) {
             0, 1, 2 -> 1.35f
             3 -> 1.45f
             4 -> 1.55f
@@ -310,15 +310,26 @@ object Science {
     fun needsClearance(profile: UserProfile): Boolean =
         profile.age >= 65 || profile.limitations.size >= 3 || bmi(profile) >= 35f
 
-    /** Weeks in which the plan asks for less. */
-    fun deloadWeeks(experience: Experience): List<Int> = when (experience) {
-        Experience.BEGINNER -> listOf(6, 12)
-        Experience.INTERMEDIATE -> listOf(5, 10)
-        Experience.ADVANCED -> listOf(4, 8, 12)
+    /** Length of one training block: build weeks, then one lighter week. */
+    fun blockWeeks(experience: Experience): Int = when (experience) {
+        Experience.BEGINNER -> 6
+        Experience.INTERMEDIATE -> 5
+        Experience.ADVANCED -> 4
     }
 
+    /** Deload weeks within the first twelve, kept for stored programs. */
+    fun deloadWeeks(experience: Experience): List<Int> {
+        val block = blockWeeks(experience)
+        return (1..12).filter { it % block == 0 }
+    }
+
+    /**
+     * The plan is open-ended, so deloads are periodic: the last week of every
+     * block is lighter, forever (week 18 for a beginner, week 16 for an
+     * advanced lifter, and so on). Matches deloadWeeks inside the first 12.
+     */
     fun isDeload(week: Int, experience: Experience): Boolean =
-        week in deloadWeeks(experience)
+        week >= 1 && week % blockWeeks(experience) == 0
 
     /** Sets shown for a week: a deload week keeps roughly half of them. */
     fun setsForWeek(sets: Int, week: Int, experience: Experience): Int =

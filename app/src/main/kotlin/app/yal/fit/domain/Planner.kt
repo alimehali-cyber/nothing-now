@@ -22,13 +22,15 @@ import app.yal.fit.data.has
 import kotlin.math.roundToInt
 
 /**
- * Builds a twelve week plan from what the person told us.
+ * Builds a rolling, open-ended plan from what the person told us.
  *
- * The rules are boring on purpose: pick a split that fits the days that are
- * really available, cover the movement patterns in a stable order, put the
- * hardest work first, and keep the weekly sets per muscle inside a known range.
- * Nothing here guesses how strong someone is; the first two weeks are there to
- * calibrate the starting weights.
+ * The rules are boring on purpose: pick a split that fits the weekdays the
+ * person actually chose, cover the movement patterns in a stable order, put
+ * the hardest work first, and keep the weekly sets per muscle inside a known
+ * range. There is no last week: blocks of building repeat with a deload at
+ * the end of each (see Science.blockWeeks), and progression comes from the
+ * logged sessions, so week 40 works exactly like week 4. Nothing here guesses
+ * how strong someone is; the first two weeks are there to calibrate weights.
  */
 class Planner(private val library: Library) {
 
@@ -48,11 +50,16 @@ class Planner(private val library: Library) {
         val topped = topUp(profile, pool, days, used)
         val volume = volume(profile, topped)
         val cardioClips = library.all.filter { it.kind == Kind.CARDIO && profile.equipment.has(it.equipment) && it.fits(profile.limitations) }
+        val chosenDays = profile.effectiveTrainingDays()
         return Program(
             createdAt = System.currentTimeMillis(),
             startDateIso = startIso,
-            weeks = 12,
-            split = splitFor(profile.daysPerWeek),
+            weeks = 0, // open-ended: no final week, blocks repeat indefinitely
+            split = splitFor(chosenDays.size),
+            trainingDays = chosenDays,
+            sessionTimes = chosenDays.associateWith { offset ->
+                profile.trainingTimeByDay[offset]?.coerceIn(0, 23 * 60 + 30) ?: Schedule.DEFAULT_TIME_MINUTES
+            },
             days = topped,
             volume = volume,
             nutrition = Science.nutrition(profile),
@@ -78,19 +85,37 @@ class Planner(private val library: Library) {
     }
 
     private fun splitFor(days: Int): Split = when (days) {
+        1 -> Split.FULL_BODY_1
         2 -> Split.FULL_BODY_2
         3 -> Split.FULL_BODY_3
         4 -> Split.UPPER_LOWER
         5 -> Split.UPPER_LOWER_PPL
         6 -> Split.PPL_X2
-        // Defensive: onboarding only offers 2-6, but never label a 1-day plan PPL.
-        else -> Split.FULL_BODY_2
+        7 -> Split.PPL_X2_FULL
+        // Defensive: an empty choice falls back to the spaced 3-day default.
+        else -> Split.FULL_BODY_3
     }
 
     // ------------------------------------------------------------ templates
 
     private fun templates(profile: UserProfile): List<DayTemplate> {
-        val days = profile.daysPerWeek.coerceIn(2, 6)
+        val days = profile.effectiveTrainingDays().size.coerceIn(1, 7)
+        // One weekly session has to cover everything in a single visit.
+        val fullSingle = DayTemplate(
+            "A", Focus.FULL_BODY, listOf(
+                Slot(Pattern.SQUAT, ItemRole.MAIN),
+                Slot(Pattern.H_PUSH, ItemRole.MAIN),
+                Slot(Pattern.V_PULL, ItemRole.MAIN),
+                Slot(Pattern.HINGE, ItemRole.SECONDARY),
+                Slot(Pattern.LUNGE, ItemRole.SECONDARY),
+                Slot(Pattern.H_PULL, ItemRole.ACCESSORY),
+                Slot(Pattern.LAT_RAISE, ItemRole.ACCESSORY, required = false),
+                Slot(Pattern.BICEPS, ItemRole.ACCESSORY, required = false),
+                Slot(Pattern.TRICEPS, ItemRole.ACCESSORY, required = false),
+                Slot(Pattern.CALVES, ItemRole.ACCESSORY, required = false),
+                Slot(Pattern.CORE_ANTI_EXT, ItemRole.CORE, required = false),
+            ),
+        )
         val fullA = DayTemplate(
             "A", Focus.FULL_BODY, listOf(
                 Slot(Pattern.SQUAT, ItemRole.MAIN),
@@ -209,13 +234,22 @@ class Planner(private val library: Library) {
             ),
         )
         return when (days) {
+            1 -> listOf(fullSingle)
             2 -> listOf(fullA, fullB)
             3 -> listOf(fullA, fullB, fullC)
             4 -> listOf(upperA, lowerA, upperB, lowerB)
             5 -> listOf(upperA, lowerA, pushA, pullA, lowerB.copy(key = "C", focus = Focus.LEGS))
+            6 -> listOf(
+                pushA, pullA, lowerA.copy(key = "A").copy(focus = Focus.LEGS),
+                pushB, pullB, lowerB.copy(key = "B").copy(focus = Focus.LEGS),
+            )
+            // Seven days: push/pull/legs twice plus one full-body day. The UI
+            // warns that this leaves no rest day; the split still alternates
+            // focus so no muscle is hit hard two days running.
             else -> listOf(
                 pushA, pullA, lowerA.copy(key = "A").copy(focus = Focus.LEGS),
                 pushB, pullB, lowerB.copy(key = "B").copy(focus = Focus.LEGS),
+                fullC.copy(key = "C"),
             )
         }
     }

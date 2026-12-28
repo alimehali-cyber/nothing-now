@@ -49,12 +49,18 @@ class PlannerTest {
         return Library(LibraryFile(exercises = exercises))
     }
 
-    private fun profile(days: Int) = UserProfile(
+    private fun profile(
+        days: Int,
+        trainDays: List<Int> = emptyList(),
+        times: Map<Int, Int> = emptyMap(),
+    ) = UserProfile(
         name = "Test",
         age = 30,
         weightKg = 75f,
         heightCm = 175,
         daysPerWeek = days,
+        trainingDays = trainDays,
+        trainingTimeByDay = times,
         minutesPerSession = 60,
         equipment = EquipmentAccess.BODYWEIGHT,
     )
@@ -62,7 +68,7 @@ class PlannerTest {
     @Test
     fun planHasOneDayPerTrainingDay() {
         val planner = Planner(library())
-        for (d in 2..6) {
+        for (d in 1..7) {
             val program = planner.plan(profile(d), "2026-01-05")
             assertEquals("days=$d", d, program.days.size)
             assertTrue(program.days.all { it.items.isNotEmpty() })
@@ -70,12 +76,26 @@ class PlannerTest {
     }
 
     @Test
-    fun oneDayIsHandledDefensivelyNotAsPpl() {
+    fun oneDayPlanIsASingleFullBodySession() {
         val program = Planner(library()).plan(profile(1), "2026-01-05")
-        // Onboarding now only offers 2-6; if a 1-day profile ever arrives, the
-        // planner must not label it a push/pull/legs split.
-        assertEquals(Split.FULL_BODY_2, program.split)
-        assertEquals(2, program.days.size)
+        assertEquals(Split.FULL_BODY_1, program.split)
+        assertEquals(1, program.days.size)
+        assertTrue(program.days[0].items.isNotEmpty())
+    }
+
+    @Test
+    fun chosenWeekdaysDriveSplitDaysAndTimes() {
+        // daysPerWeek says 3, but the person chose Sat/Sun/Thu/Fri at 07:00 on Saturday.
+        val program = Planner(library()).plan(
+            profile(3, trainDays = listOf(0, 1, 4, 5), times = mapOf(0 to 420)),
+            "2026-01-05",
+        )
+        assertEquals(Split.UPPER_LOWER, program.split)
+        assertEquals(4, program.days.size)
+        assertEquals(listOf(0, 1, 4, 5), program.trainingDays)
+        assertEquals(420, program.sessionTimes[0])
+        assertEquals(17 * 60, program.sessionTimes[1]) // unset days get the default
+        assertEquals(0, program.weeks) // open-ended
     }
 
     @Test
@@ -86,5 +106,6 @@ class PlannerTest {
         assertEquals(Split.UPPER_LOWER, planner.plan(profile(4), "2026-01-05").split)
         assertEquals(Split.UPPER_LOWER_PPL, planner.plan(profile(5), "2026-01-05").split)
         assertEquals(Split.PPL_X2, planner.plan(profile(6), "2026-01-05").split)
+        assertEquals(Split.PPL_X2_FULL, planner.plan(profile(7), "2026-01-05").split)
     }
 }

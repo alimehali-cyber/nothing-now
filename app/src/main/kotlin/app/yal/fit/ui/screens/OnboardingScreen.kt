@@ -61,6 +61,9 @@ import app.yal.fit.ui.components.NoteBox
 import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.RoundIconButton
+import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.effectiveTrainingDays
+import app.yal.fit.ui.components.ScheduleEditor
 import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.theme.Palette
 
@@ -95,7 +98,8 @@ fun OnboardingScreen(
     var body by remember { mutableStateOf(initial?.bodyType ?: BodyType.UNSURE) }
     var experience by remember { mutableStateOf(initial?.experience ?: Experience.BEGINNER) }
     var goal by remember { mutableStateOf(initial?.goal ?: Goal.MUSCLE) }
-    var days by remember { mutableIntStateOf(initial?.daysPerWeek ?: 3) }
+    var trainDays by remember { mutableStateOf(initial?.effectiveTrainingDays() ?: listOf(0, 2, 4)) }
+    var trainTimes by remember { mutableStateOf(initial?.trainingTimeByDay ?: emptyMap<Int, Int>()) }
     var minutes by remember { mutableIntStateOf((initial?.minutesPerSession ?: 45).coerceIn(30, 90)) }
     var equipment by remember { mutableStateOf(initial?.equipment ?: EquipmentAccess.GYM) }
     var limitations by remember { mutableStateOf(initial?.limitations ?: emptyList()) }
@@ -110,7 +114,9 @@ fun OnboardingScreen(
         bodyType = body,
         experience = experience,
         goal = goal,
-        daysPerWeek = days,
+        daysPerWeek = trainDays.size,
+        trainingDays = trainDays,
+        trainingTimeByDay = trainTimes,
         minutesPerSession = minutes,
         equipment = equipment,
         limitations = limitations,
@@ -286,9 +292,11 @@ fun OnboardingScreen(
 
                 STEP_TIME -> {
                     StepHeader(strings.timeTitle, strings.timeBody)
-                    NumberRow(strings.daysLabel, days, 2, 6, 1, strings.n(days)) { days = it }
-                    if (days >= 6) {
-                        NoteBox(strings.daysWarning, accent = Palette.amber)
+                    Text(strings.scheduleTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                    Quiet(strings.scheduleBody)
+                    ScheduleEditor(strings, trainDays, trainTimes) { chosen, times ->
+                        trainDays = chosen
+                        trainTimes = times
                     }
                     NumberRow(strings.minutesLabel, minutes, 30, 90, 5, strings.minutes(minutes)) { minutes = it }
                     Spacer(Modifier.height(4.dp))
@@ -324,7 +332,13 @@ fun OnboardingScreen(
                         ReviewRow(strings.bodyTitle, strings.bodyTypeName(body))
                         ReviewRow(strings.trainingTitle, strings.experienceName(experience))
                         ReviewRow(strings.goalTitle, strings.goalName(goal))
-                        ReviewRow(strings.daysLabel, strings.n(days))
+                        ReviewRow(
+                            strings.scheduleTitle,
+                            trainDays.sorted().joinToString(" · ") { offset ->
+                                strings.weekdayShort(offset) + " " +
+                                    strings.clock(trainTimes[offset] ?: Schedule.DEFAULT_TIME_MINUTES)
+                            },
+                        )
                         ReviewRow(strings.minutesLabel, strings.minutes(minutes))
                         ReviewRow(strings.equipmentLabel, strings.equipmentName(equipment))
                         ReviewRow(

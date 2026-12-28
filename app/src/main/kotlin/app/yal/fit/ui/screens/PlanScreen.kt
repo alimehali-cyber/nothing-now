@@ -119,7 +119,9 @@ fun PlanScreen(
                         Text(strings.focusName(day.focus), style = MaterialTheme.typography.titleMedium, color = Palette.text)
                         val count = day.items.count { it.role != ItemRole.WARMUP && it.role != ItemRole.COOLDOWN }
                         Text(
-                            strings.sessionLine(count, day.minutes),
+                            strings.weekdayShort(Schedule.trainingOffsets(program).getOrElse(day.index) { 0 }) +
+                                " · " + strings.clock(Schedule.timeMinutesForDay(program, day.index)) +
+                                " · " + strings.sessionLine(count, day.minutes),
                             style = MaterialTheme.typography.bodySmall,
                             color = Palette.textSoft,
                         )

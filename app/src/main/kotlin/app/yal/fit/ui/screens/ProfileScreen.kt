@@ -54,6 +54,8 @@ import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.NoteBox
 import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.Quiet
+import app.yal.fit.domain.effectiveTrainingDays
+import app.yal.fit.ui.components.ScheduleEditor
 import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
@@ -127,6 +129,17 @@ fun ProfileScreen(
             }
             Spacer(Modifier.height(16.dp))
             PrimaryButton(strings.editProfile, modifier = Modifier.fillMaxWidth(), onClick = onEdit)
+        }
+
+        // --- the weekly schedule: chosen weekdays and start times
+        GlassCard {
+            SectionTitle(strings.scheduleTitle)
+            Spacer(Modifier.height(6.dp))
+            Quiet(strings.scheduleBody)
+            Spacer(Modifier.height(14.dp))
+            ScheduleEditor(strings, profile.effectiveTrainingDays(), profile.trainingTimeByDay) { chosen, times ->
+                state.updateSchedule(chosen, times)
+            }
         }
 
         // --- language and body

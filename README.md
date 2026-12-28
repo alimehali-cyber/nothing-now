@@ -35,7 +35,7 @@ numbers instead. Rest timers, a session summary and a history follow from that.
 from an equation is not a measurement. The full energy model is documented for the
 curious, not printed as an instruction.
 
-**Keeps promises small.** The outlook card gives population ranges for twelve
+**Keeps promises small.** The outlook card gives population ranges for the first twelve weeks of the plan
 weeks, not a guarantee, and the app says so in the same breath.
 
 **Speaks Persian first.** All copy was written in Persian, not translated into
@@ -90,7 +90,7 @@ app/                      the app itself, package app.yal.fit
   data/Models.kt          everything that is serialised: profile, program, logs
   data/Library.kt         loads exercises.json from assets
   domain/Science.kt       every constant and formula the plan uses
-  domain/Planner.kt       profile in, twelve week program out
+  domain/Planner.kt       profile in, rolling open-ended program out
   domain/Schedule.kt      dates, weeks, streaks; the week starts on Saturday
   i18n/Strings.kt         the Persian copy, plus the shared interface
   i18n/EnStrings.kt       the English copy

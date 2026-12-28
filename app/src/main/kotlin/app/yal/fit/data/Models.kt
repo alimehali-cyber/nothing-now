@@ -57,7 +57,16 @@ data class UserProfile(
     val bodyType: BodyType = BodyType.UNSURE,
     val experience: Experience = Experience.BEGINNER,
     val goal: Goal = Goal.MUSCLE,
+    /** Mirror of trainingDays.size, kept for older backups and quick stats. */
     val daysPerWeek: Int = 3,
+    /**
+     * Weekday offsets the person chose (0 = Saturday ... 6 = Friday, the same
+     * numbering as Schedule.weekdayOffset). Empty means "not chosen yet":
+     * fall back to Schedule.offsets(daysPerWeek) so old backups keep working.
+     */
+    val trainingDays: List<Int> = emptyList(),
+    /** Start time per weekday offset, minutes from midnight. Missing = default. */
+    val trainingTimeByDay: Map<Int, Int> = emptyMap(),
     val minutesPerSession: Int = 45,
     val equipment: EquipmentAccess = EquipmentAccess.GYM,
     val limitations: List<Limitation> = emptyList(),
@@ -130,7 +139,7 @@ data class LibraryFile(
 // ---------------------------------------------------------------------------
 
 @Serializable
-enum class Split { FULL_BODY_2, FULL_BODY_3, UPPER_LOWER, UPPER_LOWER_PPL, PPL_X2, FULL_BODY_UPPER_LOWER }
+enum class Split { FULL_BODY_1, FULL_BODY_2, FULL_BODY_3, UPPER_LOWER, UPPER_LOWER_PPL, PPL_X2, PPL_X2_FULL, FULL_BODY_UPPER_LOWER }
 
 @Serializable
 enum class Focus { FULL_BODY, UPPER, LOWER, PUSH, PULL, LEGS }
@@ -201,7 +210,12 @@ data class CardioPlan(
 data class Program(
     val createdAt: Long,
     val startDateIso: String,
-    val weeks: Int,
+    /** 0 = open-ended: the plan rolls on indefinitely in repeating blocks. */
+    val weeks: Int = 0,
+    /** Weekday offsets (0 = Saturday) this program is scheduled on. Empty = legacy derivation from days.size. */
+    val trainingDays: List<Int> = emptyList(),
+    /** Planned start time per weekday offset, minutes from midnight. */
+    val sessionTimes: Map<Int, Int> = emptyMap(),
     val split: Split,
     val days: List<DayPlan>,
     val volume: List<VolumeRow>,

@@ -16,6 +16,7 @@ import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Planner
 import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.i18n.EnStrings
 import app.yal.fit.i18n.FaStrings
 import app.yal.fit.i18n.Strings
@@ -150,10 +151,11 @@ class AppState(context: Context) {
 
     fun finishOnboarding(profile: UserProfile) {
         val current = library ?: return
-        val program = Planner(current).plan(profile.copy(createdAt = System.currentTimeMillis()), Schedule.iso(Schedule.today()))
+        val normalized = profile.normalizedSchedule().copy(createdAt = System.currentTimeMillis())
+        val program = Planner(current).plan(normalized, Schedule.iso(Schedule.today()))
         update {
             it.copy(
-                profile = profile.copy(createdAt = System.currentTimeMillis()),
+                profile = normalized,
                 program = program,
                 bodyModel = profile.sex,
                 onboarded = true,
@@ -162,16 +164,33 @@ class AppState(context: Context) {
     }
 
     /**
-     * Edits keep the original start date: changing the number of days should not
-     * silently put the person back on week one of a twelve week block.
+     * Edits keep the original start date: changing the training days should not
+     * silently put the person back on week one. The plan is open-ended, so the
+     * current week number survives a rebuild untouched.
      */
     fun updateProfile(profile: UserProfile, rebuild: Boolean = true) {
         val current = library
+        val normalized = profile.normalizedSchedule()
         val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
         val program = if (rebuild && current != null) {
-            Planner(current).plan(profile, start)
+            Planner(current).plan(normalized, start)
         } else data.program
-        update { it.copy(profile = profile, program = program, bodyModel = profile.sex) }
+        update { it.copy(profile = normalized, program = program, bodyModel = normalized.sex) }
+    }
+
+    /**
+     * Quick schedule edit from the profile: chosen weekdays and start times.
+     * Rebuilds the plan on the new days (the split follows the day count)
+     * while keeping the original start date and all logged history.
+     */
+    fun updateSchedule(trainingDays: List<Int>, trainingTimeByDay: Map<Int, Int>) {
+        val profile = data.profile ?: return
+        updateProfile(
+            profile.copy(
+                trainingDays = trainingDays.filter { it in 0..6 }.distinct().sorted().ifEmpty { profile.effectiveTrainingDays() },
+                trainingTimeByDay = trainingTimeByDay,
+            ),
+        )
     }
 
     fun regenerate() {
@@ -253,4 +272,18 @@ class AppState(context: Context) {
     fun launchMain(block: suspend () -> Unit) {
         scope.launch { block() }
     }
+}
+
+/**
+ * One canonical schedule on the profile: the chosen weekdays written out in
+ * full and daysPerWeek mirrored from them, so every reader (planner, energy
+ * maths, stats) sees the same week no matter which field it looks at.
+ */
+fun UserProfile.normalizedSchedule(): UserProfile {
+    val days = effectiveTrainingDays()
+    return copy(
+        trainingDays = days,
+        daysPerWeek = days.size,
+        trainingTimeByDay = trainingTimeByDay.filterKeys { it in days },
+    )
 }

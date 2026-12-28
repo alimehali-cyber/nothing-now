@@ -115,6 +115,13 @@ interface Strings {
     val timeBody: String
     val daysLabel: String
     val minutesLabel: String
+    val scheduleTitle: String
+    val scheduleBody: String
+    val startTimeLabel: String
+    val noRestDayNote: String
+    val consecutiveNote: String
+    fun daysPreset(days: Int): String
+    fun clock(minutesFromMidnight: Int): String
     val equipmentLabel: String
     val equipmentBody: String
     fun equipmentName(value: EquipmentAccess): String
@@ -129,7 +136,6 @@ interface Strings {
     val safetyTitle: String
     val safetyBody: String
     val safetyAccept: String
-    val daysWarning: String
 
     // --- plan
     val planTitle: String
@@ -430,7 +436,7 @@ class FaStrings : Strings {
 
     override val stepOfTemplate: (Int, Int) -> String = { step, total -> "قدم ${n(step)} از ${n(total)}" }
     override val introTitle = "برنامه‌ای که به تو می‌خورد"
-    override val introBody = "چند سؤال کوتاه، بعد یک برنامه‌ی دوازده‌هفته‌ای که با سن، سابقه، وقت و هدف تو جور است. هر عددی که می‌بینی یک دلیل دارد و می‌توانی همان‌جا بخوانی‌اش."
+    override val introBody = "چند سؤال کوتاه، بعد یک برنامه‌ی باز که با روزها و ساعت‌های واقعی تو ساخته می‌شود و هفته‌به‌هفته ادامه دارد. هر عددی که می‌بینی یک دلیل دارد و می‌توانی همان‌جا بخوانی‌اش."
     override val introPointOne = "حرکت‌ها سه‌بعدی‌اند: می‌توانی بچرخانی، کند کنی و اشتباه‌های رایج را ببینی."
     override val introPointTwo = "هیچ وعده‌ی عجیبی نمی‌دهیم؛ بازه‌ی واقعی پیشرفت را نشان می‌دهیم."
     override val introPointThree = "همه‌چیز روی گوشی می‌ماند. برنامه و سابقه‌ات جایی فرستاده نمی‌شود."
@@ -474,7 +480,7 @@ class FaStrings : Strings {
         Experience.ADVANCED -> "سال‌های اول پیشرفت را پشت سر گذاشته‌ام و برنامه‌ی منظم داشته‌ام"
     }
     override val goalTitle = "هدف"
-    override val goalBody = "هدف اصلی این دوازده هفته چیست؟"
+    override val goalBody = "هدف اصلی این دوره چیست؟"
     override fun goalName(value: Goal) = when (value) {
         Goal.FAT_LOSS -> "کاهش چربی"
         Goal.MUSCLE -> "افزایش عضله"
@@ -493,6 +499,17 @@ class FaStrings : Strings {
     override val timeBody = "برنامه به وقت واقعی تو ساخته می‌شود، نه به وقت آرمانی."
     override val daysLabel = "چند روز در هفته؟"
     override val minutesLabel = "هر جلسه چقدر وقت داری؟"
+    override val scheduleTitle = "روز و ساعت تمرین"
+    override val scheduleBody = "روزهایی را انتخاب کن که واقعاً می‌توانی تمرین کنی، و برای هر کدام ساعت شروع را بگذار. ساعت ثابت، ساختن عادت را آسان‌تر می‌کند."
+    override val startTimeLabel = "ساعت شروع"
+    override val noRestDayNote = "هر هفت روز انتخاب شده است؛ یعنی هیچ روز استراحت کاملی نداری. برنامه طوری چیده می‌شود که هر روز تمرکز تازه‌ای باشد، ولی ریکاوری کمتر می‌شود."
+    override val consecutiveNote = "دو روز پیاپی با بدن کامل، ریکاوری را سخت می‌کند. اگر می‌توانی، بین جلسه‌ها دست‌کم یک روز فاصله بگذار."
+    override fun daysPreset(days: Int) = "${n(days)} روز در هفته"
+    override fun clock(minutesFromMidnight: Int): String {
+        val safe = minutesFromMidnight.coerceIn(0, 24 * 60 - 1)
+        val minute = (safe % 60).toString().padStart(2, '0')
+        return localize("${safe / 60}:$minute")
+    }
     override val equipmentLabel = "کجا تمرین می‌کنی؟"
     override val equipmentBody = "حرکت‌هایی که وسیله‌شان را نداری اصلاً وارد برنامه نمی‌شوند."
     override fun equipmentName(value: EquipmentAccess) = when (value) {
@@ -522,15 +539,16 @@ class FaStrings : Strings {
     override val safetyTitle = "قبل از شروع"
     override val safetyBody = "این برنامه جای پزشک را نمی‌گیرد. اگر بیماری قلبی، فشار خون کنترل‌نشده، بارداری یا درد مفصلی تازه داری، اول با پزشک حرف بزن. اگر در حرکتی درد تیز حس کردی، همان‌جا بایست و آن حرکت را عوض کن."
     override val safetyAccept = "می‌فهمم"
-    override val daysWarning = "با این سابقه، سه یا چهار روز در هفته نتیجه‌ی بهتری می‌دهد. اگر باز هم همین را می‌خواهی، برنامه را با همین تعداد می‌سازیم."
 
     override val planTitle = "برنامه‌ی من"
     override fun splitName(value: Split) = when (value) {
+        Split.FULL_BODY_1 -> "بدن کامل، یک روز"
         Split.FULL_BODY_2 -> "بدن کامل، دو روز"
         Split.FULL_BODY_3 -> "بدن کامل، سه روز"
         Split.UPPER_LOWER -> "بالاتنه و پایین‌تنه"
         Split.UPPER_LOWER_PPL -> "بالا/پایین و فشاری/کششی/پا"
         Split.PPL_X2 -> "فشاری، کششی، پا — دو بار در هفته"
+        Split.PPL_X2_FULL -> "فشاری، کششی، پا ×۲ به‌علاوه‌ی بدن کامل"
         Split.FULL_BODY_UPPER_LOWER -> "بدن کامل و بالاتنه/پایین‌تنه"
     }
     override fun focusName(value: Focus) = when (value) {
@@ -541,7 +559,8 @@ class FaStrings : Strings {
         Focus.PULL -> "کششی"
         Focus.LEGS -> "پا"
     }
-    override fun weekOf(week: Int, total: Int) = "هفته‌ی ${n(week)} از ${n(total)}"
+    override fun weekOf(week: Int, total: Int) =
+        if (total > 0 && week <= total) "هفته‌ی ${n(week)} از ${n(total)}" else "هفته‌ی ${n(week)}"
     override val deloadBadge = "هفته‌ی سبک"
     override val deloadBody = "این هفته نصف ست‌ها را بزن و وزنه‌ها را حدود ۸۰٪ هفته‌های عادی نگه دار. ریکاوری بخشی از برنامه است."
     override val startWorkout = "شروع تمرین"
@@ -567,7 +586,7 @@ class FaStrings : Strings {
     override fun cardioLine(sessions: Int, minutes: Int, weekly: Int) =
         "${n(sessions)} جلسه × ${n(minutes)} دقیقه = ${n(weekly)} دقیقه در هفته"
     override val cardioBody = "شدت را طوری نگه دار که بتوانی حرف بزنی ولی نه آواز بخوانی. پیاده‌روی تند هم حساب است."
-    override val outlookTitle = "در دوازده هفته چه انتظاری واقعی است"
+    override val outlookTitle = "در دوازده هفته‌ی اول چه انتظاری واقعی است"
     override val outlookBody = "بازه‌ها از داده‌های جمعیتی می‌آید. پایین بازه با زندگی شلوغ هم ممکن است؛ بالای بازه به خواب، پروتئین و پیوستگی نیاز دارد."
     override fun metricName(value: Metric) = when (value) {
         Metric.WEIGHT_DOWN -> "کاهش وزن"

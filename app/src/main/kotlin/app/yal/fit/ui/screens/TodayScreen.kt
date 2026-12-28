@@ -106,6 +106,7 @@ fun TodayScreen(
                 day = session,
                 done = doneToday,
                 deload = deload,
+                timeMinutes = Schedule.timeMinutesForDay(program, session.index),
                 onStart = { onStart(session.index) },
                 onOpenExercise = onOpenExercise,
             )
@@ -219,6 +220,7 @@ private fun SessionHero(
     day: DayPlan,
     done: Boolean,
     deload: Boolean,
+    timeMinutes: Int,
     onStart: () -> Unit,
     onOpenExercise: (String) -> Unit,
 ) {
@@ -259,7 +261,7 @@ private fun SessionHero(
                     color = Palette.text,
                 )
                 Text(
-                    strings.sessionLine(count, day.minutes),
+                    strings.sessionLine(count, day.minutes) + " · " + strings.clock(timeMinutes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Palette.textSoft,
                 )
@@ -337,7 +339,12 @@ private fun NextSessionCard(state: AppState, today: LocalDate, onStart: (Int) ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label(strings.upcoming)
             Spacer(Modifier.weight(1f))
-            Tag(strings.weekdayShort(Schedule.weekdayOffset(next.first)) + " · " + strings.date(Schedule.iso(next.first)), Palette.azure)
+            Tag(
+                strings.weekdayShort(Schedule.weekdayOffset(next.first)) + " · " +
+                    strings.date(Schedule.iso(next.first)) + " · " +
+                    strings.clock(Schedule.timeMinutesForDay(program, next.second.index)),
+                Palette.azure,
+            )
         }
         Spacer(Modifier.height(10.dp))
         Text(strings.focusName(next.second.focus), style = MaterialTheme.typography.headlineSmall, color = Palette.text)
