@@ -149,13 +149,26 @@ coaching practice. The upper figure is where extra sets stop buying much, not a
 safety limit.
 
 **Progression.** Double progression: stay in the rep range, add a rep when you can
-keep the target RIR, add load when the top of the range is reached on all sets.
-The session screen pre-fills last session's weight and adds one increment when the
-last set hit the top of the range. It is deliberately unexciting: linear progress
-stops working after a few months and the app does not pretend otherwise.
+keep the target RIR, add load when the top of the range is reached on all sets
+(with at least two sets, or all but one of a long prescription, actually logged).
+The session screen looks at the last three sessions for the exercise: three
+sessions stuck at the same load, with no rep progress and sets ground out,
+step the suggestion down one increment instead of holding a stalled load
+forever. It is deliberately unexciting: linear progress stops working after a
+few months and the app does not pretend otherwise.
 
-**Deloads.** Week 6 and 12 for beginners, 5 and 10 for intermediate, 4, 8 and 12
-for advanced. Half the sets, same movements, no testing.
+Prescriptions also react to the exercise and to recent history: advanced
+trainees on a muscle goal get one extra main-lift set, unilateral work rests
+longer for switching sides, and an exercise whose last logged session averaged
+under 1 RIR drops a set and leaves an extra rep in reserve. Selection favours
+patterns that fit the goal and muscles still under-covered in the plan built
+so far.
+
+**Deloads.** Blocks run 6 weeks for beginners, 5 for intermediate and 4 for
+advanced, repeating indefinitely. A deload (half the sets, same movements, no
+testing) is due at the block boundary unless logged history is clean enough
+to extend the block; declining performance, ground-out sets, partial sessions
+or frequent skips can also bring a deload on early.
 
 ---
 
