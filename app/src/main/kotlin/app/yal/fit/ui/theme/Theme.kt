@@ -28,10 +28,14 @@ import app.yal.fit.i18n.Strings
 object Palette {
     val night = Color(0xFF060A12)
     val deep = Color(0xFF0A101C)
-    val glassTop = Color(0x1FFFFFFF)
-    val glassBottom = Color(0x0AFFFFFF)
-    val glassStrong = Color(0x2BFFFFFF)
-    val strokeTop = Color(0x45FFFFFF)
+    val glassTop = Color(0x26FFFFFF)
+    val glassBottom = Color(0x0DFFFFFF)
+    val glassStrong = Color(0x30FFFFFF)
+    val strokeTop = Color(0x5CFFFFFF)
+    /** Catch-light along the top edge of a glass surface (visionOS-style specular). */
+    val specularTop = Color(0x8CFFFFFF)
+    /** The bright capsule behind the selected tab / primary surface. */
+    val selectedPill = Color(0xF5F9FF)
     val strokeBottom = Color(0x0DFFFFFF)
     val text = Color(0xFFF3F7FC)
     val textSoft = Color(0xB8C9D6E8)
@@ -54,13 +58,13 @@ val Vazirmatn = FontFamily(
 
 /** Line heights are generous because Persian needs the room under the baseline. */
 private val AppTypography = Typography(
-    displayLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 50.sp, letterSpacing = 0.sp),
-    displayMedium = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 44.sp),
-    displaySmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 42.sp),
-    headlineLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 40.sp),
-    headlineMedium = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 23.sp, lineHeight = 34.sp),
-    headlineSmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 29.sp),
+    displayLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, lineHeight = 56.sp, letterSpacing = 0.sp),
+    displayMedium = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 47.sp),
+    displaySmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 44.sp),
+    headlineLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Bold, fontSize = 31.sp, lineHeight = 44.sp),
+    headlineMedium = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 25.sp, lineHeight = 37.sp),
+    headlineSmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 32.sp),
+    titleLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 30.sp),
     titleMedium = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Medium, fontSize = 17.sp, lineHeight = 27.sp),
     titleSmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 22.sp),
     bodyLarge = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 28.sp),
@@ -74,9 +78,9 @@ private val AppTypography = Typography(
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(22.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(34.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(30.dp),
+    extraLarge = RoundedCornerShape(36.dp),
 )
 
 private val AppColors = darkColorScheme(

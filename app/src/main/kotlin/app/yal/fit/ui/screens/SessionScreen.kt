@@ -160,11 +160,14 @@ fun SessionScreen(
             nextItem()
             return
         }
-        entries += SetEntry(exercise.id, setIndex, reps, weight, rir = when (rirChoice) {
+        val loggedRir = when (rirChoice) {
             0 -> 4
             1 -> 2
             else -> 0
-        })
+        }
+        entries += SetEntry(exercise.id, setIndex, reps, weight, rir = loggedRir)
+        // Autoregulation: ground out below the rep floor? Step down now.
+        weight = Science.autoregulatedNextWeight(weight, reps, current.repLow, loggedRir, stepFor(exercise))
         if (setIndex < effectiveSets) {
             setIndex += 1
             restLeft = current.restSec

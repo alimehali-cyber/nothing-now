@@ -5,6 +5,7 @@ import app.yal.fit.data.Goal
 import app.yal.fit.data.SetEntry
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
+import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Science
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -113,5 +114,54 @@ class ScienceTest {
         val base = Science.nutrition(p)
         assertEquals(base.calories + 150, adjusted.calories)
         assertTrue(adjusted.calories >= (base.bmr * 1.1f).toInt() - 25)
+    }
+
+    private fun workoutLog(dateIso: String, sets: Int) = WorkoutLog(
+        id = "$dateIso-$sets",
+        dateIso = dateIso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 1800,
+        sets = (0 until sets).map { SetEntry("ex", it, 10, 50f) },
+    )
+
+    @Test
+    fun trainingLoadNeedsTwoWeeksOfHistory() {
+        val today = LocalDate.of(2026, 1, 26)
+        assertNull(Science.trainingLoad(emptyList(), today))
+        val recent = listOf(workoutLog("2026-01-20", 20), workoutLog("2026-01-26", 20))
+        assertNull(Science.trainingLoad(recent, today))
+    }
+
+    @Test
+    fun trainingLoadSteadyIsSweetSpotAndSpikeIsFlagged() {
+        val today = LocalDate.of(2026, 1, 26)
+        val steady = listOf(
+            workoutLog("2026-01-05", 20),
+            workoutLog("2026-01-12", 20),
+            workoutLog("2026-01-19", 20),
+            workoutLog("2026-01-26", 20),
+        )
+        val load = Science.trainingLoad(steady, today)!!
+        assertEquals(20f, load.acuteSets, 0.01f)
+        assertEquals(20f, load.chronicSets, 0.01f)
+        assertEquals(1f, load.ratio, 0.01f)
+        assertEquals(Science.LoadBand.SWEET_SPOT, load.band)
+
+        val spiked = steady.dropLast(1) + workoutLog("2026-01-26", 40)
+        val spike = Science.trainingLoad(spiked, today)!!
+        assertEquals(40f, spike.acuteSets, 0.01f)
+        assertEquals(25f, spike.chronicSets, 0.01f)
+        assertEquals(Science.LoadBand.SPIKE, spike.band)
+    }
+
+    @Test
+    fun autoregulationStepsDownOnlyWhenGroundOutBelowRange() {
+        assertEquals(57.5f, Science.autoregulatedNextWeight(60f, 5, 8, 0, 2.5f), 0.01f)
+        assertEquals(60f, Science.autoregulatedNextWeight(60f, 12, 8, 0, 2.5f), 0.01f)
+        assertEquals(60f, Science.autoregulatedNextWeight(60f, 5, 8, 2, 2.5f), 0.01f)
+        assertEquals(60f, Science.autoregulatedNextWeight(60f, 5, 8, null, 2.5f), 0.01f)
+        assertEquals(2.5f, Science.autoregulatedNextWeight(2.5f, 0, 8, 0, 2.5f), 0.01f)
+        assertEquals(0f, Science.autoregulatedNextWeight(0f, 5, 8, 0, 2.5f), 0.01f)
     }
 }

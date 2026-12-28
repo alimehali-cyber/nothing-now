@@ -35,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -59,28 +61,36 @@ fun AuroraBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
     Box(
         modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF0B1526), Color(0xFF060A12)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF0C182B), Color(0xFF060A12)))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
+            // A breath of environment light from above, like light in a room.
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(Palette.mint.copy(alpha = 0.20f), Color.Transparent),
+                    colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
+                    center = Offset(w * 0.5f, -h * 0.18f),
+                    radius = w * 1.15f,
+                ),
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Palette.mint.copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(w * 0.12f, h * 0.06f),
                     radius = w * 0.85f,
                 ),
             )
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(Palette.azure.copy(alpha = 0.22f), Color.Transparent),
+                    colors = listOf(Palette.azure.copy(alpha = 0.18f), Color.Transparent),
                     center = Offset(w * 0.95f, h * 0.20f),
                     radius = w * 1.05f,
                 ),
             )
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(Palette.lilac.copy(alpha = 0.16f), Color.Transparent),
+                    colors = listOf(Palette.lilac.copy(alpha = 0.13f), Color.Transparent),
                     center = Offset(w * 0.30f, h * 0.80f),
                     radius = w * 1.0f,
                 ),
@@ -103,7 +113,7 @@ fun AuroraBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
 
 /** The look every panel shares: a soft edge of light on a dark tinted glass. */
 fun Modifier.glass(
-    corner: Dp = 28.dp,
+    corner: Dp = 30.dp,
     tint: Color = Color.Transparent,
     strong: Boolean = false,
 ): Modifier = this
@@ -123,6 +133,19 @@ fun Modifier.glass(
         ),
     )
     .background(tint)
+    .drawBehind {
+        // Specular catch-light: bright along the top edge, fading downward,
+        // the way light sits on a sheet of glass.
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Palette.specularTop, Color.Transparent),
+                startY = 0f,
+                endY = corner.toPx() * 2.4f,
+            ),
+            cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
+            style = Stroke(width = 1.2.dp.toPx()),
+        )
+    }
     .border(
         BorderStroke(
             1.dp,
@@ -134,9 +157,9 @@ fun Modifier.glass(
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    corner: Dp = 28.dp,
+    corner: Dp = 30.dp,
     tint: Color = Color.Transparent,
-    padding: PaddingValues = PaddingValues(20.dp),
+    padding: PaddingValues = PaddingValues(22.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -231,20 +254,20 @@ fun PrimaryButton(
     val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, label = "buttonAlpha")
     Row(
         modifier
-            .shadow(18.dp, shape, ambientColor = accent.copy(alpha = 0.5f), spotColor = accent.copy(alpha = 0.8f))
+            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
             .clip(shape)
-            .background(Brush.horizontalGradient(listOf(accent, Palette.azure)))
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9EFF8))))
             .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 22.dp, vertical = 14.dp)
+            .padding(horizontal = 26.dp, vertical = 15.dp)
             .graphicsAlpha(alpha),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Palette.onAccent, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = Palette.night, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.onAccent, fontSize = 16.sp)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.night, fontSize = 16.sp)
     }
 }
 
@@ -260,10 +283,10 @@ fun SecondaryButton(
     Row(
         modifier
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+            .background(Color.White.copy(alpha = 0.09f))
+            .border(1.dp, Color.White.copy(alpha = 0.20f), shape)
             .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 20.dp, vertical = 13.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -383,9 +406,9 @@ fun StatTile(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White.copy(alpha = 0.07f))
+            .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(22.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

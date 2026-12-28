@@ -16,6 +16,7 @@ import app.yal.fit.data.SetEntry
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
+import app.yal.fit.data.WorkoutLog
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.max
@@ -509,5 +510,73 @@ object Science {
         calories = (calories / 25f).roundToInt() * 25
         val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
         return base.copy(calories = calories, carbsG = carbs, deficit = calories - base.tdee)
+    }
+
+    // ---------------------------------------------------------------- training load
+
+    enum class LoadBand { LOW, SWEET_SPOT, CAUTION, SPIKE }
+
+    data class TrainingLoad(
+        val acuteSets: Float,
+        val chronicSets: Float,
+        val ratio: Float,
+        val band: LoadBand,
+    )
+
+    /**
+     * Acute:chronic workload ratio from logged working sets (Gabbett 2016):
+     * acute = sets in the last 7 days, chronic = mean weekly sets across the
+     * last 28 days. Bands follow the sports-science literature: below 0.8 is
+     * detraining territory, 0.8-1.3 the usual sweet spot, 1.3-1.5 caution,
+     * above 1.5 a spike. This is a group-level pattern applied to set volume
+     * as a load proxy — a trend to eyeball, never an injury prediction —
+     * and it stays silent until at least two weeks of history exist.
+     */
+    fun trainingLoad(workouts: List<WorkoutLog>, today: LocalDate = LocalDate.now()): TrainingLoad? {
+        if (workouts.isEmpty()) return null
+        val dates = workouts.mapNotNull {
+            runCatching { LocalDate.parse(it.dateIso) }.getOrNull()
+        }
+        val earliest = dates.minOrNull() ?: return null
+        val spanDays = ChronoUnit.DAYS.between(earliest, today) + 1
+        if (spanDays < 14) return null
+
+        fun setsBetween(from: LocalDate, to: LocalDate): Float =
+            workouts.sumOf { log ->
+                val date = runCatching { LocalDate.parse(log.dateIso) }.getOrNull()
+                    ?: return@sumOf 0
+                if (!date.isBefore(from) && !date.isAfter(to)) log.sets.size else 0
+            }.toFloat()
+
+        val acute = setsBetween(today.minusDays(6), today)
+        val weeksCovered = min(4, ((spanDays + 6) / 7).toInt()).coerceAtLeast(1)
+        val chronic = setsBetween(today.minusDays(27), today) / weeksCovered
+        if (chronic <= 0f) return null
+        val ratio = acute / chronic
+        val band = when {
+            ratio < 0.8f -> LoadBand.LOW
+            ratio <= 1.3f -> LoadBand.SWEET_SPOT
+            ratio <= 1.5f -> LoadBand.CAUTION
+            else -> LoadBand.SPIKE
+        }
+        return TrainingLoad(acute, chronic, ratio, band)
+    }
+
+    /**
+     * In-session autoregulation: a set taken to failure (RIR 0) that also
+     * missed the bottom of its rep range means the load is too heavy today,
+     * so the next set starts one plate step lighter instead of grinding.
+     * The person can always override it with the weight stepper.
+     */
+    fun autoregulatedNextWeight(
+        currentKg: Float,
+        reps: Int,
+        repLow: Int,
+        rir: Int?,
+        stepKg: Float,
+    ): Float {
+        if (currentKg <= 0f || stepKg <= 0f) return currentKg
+        val groundOut = (rir ?: 2) <= 0
+        return if (groundOut && reps < repLow) max(stepKg, currentKg - stepKg) else currentKg
     }
 }

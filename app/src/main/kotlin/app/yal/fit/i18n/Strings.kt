@@ -267,6 +267,15 @@ interface Strings {
     val changeSinceStart: String
     val trendWeightLabel: String
     val adaptiveNote: String
+    val loadTitle: String
+    val loadNote: String
+    val loadAcuteLabel: String
+    val loadChronicLabel: String
+    val loadRatioLabel: String
+    val loadLow: String
+    val loadSweet: String
+    val loadCaution: String
+    val loadSpike: String
     val foodTitle: String
     val foodNameLabel: String
     val foodKcalLabel: String
@@ -705,6 +714,15 @@ class FaStrings : Strings {
     override val changeSinceStart = "تغییر از شروع"
     override val trendWeightLabel = "وزن روند (میانگین)"
     override val adaptiveNote = "روند وزن، نوسان روزانه را صاف می‌کند. اگر دو هفته در جهت هدف پیش نرفتی، کالری کمی تنظیم می‌شود."
+    override val loadTitle = "بار تمرین"
+    override val loadNote = "ست‌های هفت روز اخیر در برابر میانگین چهار هفته‌ی قبل. جهش ناگهانی به بافت‌ها فرصت سازگاری نمی‌دهد. این یک روند کلی جمعیتی است، نه پیش‌بینی آسیب."
+    override val loadAcuteLabel = "هفته‌ی اخیر (ست)"
+    override val loadChronicLabel = "میانگین ۴ هفته (ست)"
+    override val loadRatioLabel = "نسبت بار"
+    override val loadLow = "پایین‌تر از بار معمول؛ اگر هدفت پیشرفت است، چند ست اضافه کن."
+    override val loadSweet = "در محدوده‌ی مطلوب؛ بار با ثبات در حال پیشرفت است."
+    override val loadCaution = "بالاتر از محدوده‌ی ایده‌آل؛ کمی آرام‌تر پیش برو."
+    override val loadSpike = "جهش بار نسبت به هفته‌های قبل؛ این هفته را سبک‌تر نگه دار."
     override val foodTitle = "غذا"
     override val foodNameLabel = "نام غذا"
     override val foodKcalLabel = "کالری"

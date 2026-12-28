@@ -101,6 +101,7 @@ fun ProgressScreen(state: AppState) {
     val todayKcal = todayFood.sumOf { it.kcal }
     val todayProtein = todayFood.sumOf { it.proteinG }
     val library = state.library
+    val trainingLoad = Science.trainingLoad(workouts, today)
     val e1rms = workouts.flatMap { it.sets }
         .groupBy { it.exerciseId }
         .mapValues { (_, sets) -> Science.bestE1RM(sets) }
@@ -280,6 +281,29 @@ fun ProgressScreen(state: AppState) {
                 )
             } else {
                 Quiet(strings.weeklyVolumeEmpty)
+            }
+        }
+
+        // --- training load (acute:chronic workload ratio)
+        trainingLoad?.let { load ->
+            GlassCard {
+                SectionTitle(strings.loadTitle)
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.loadNote)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StatTile(strings.loadAcuteLabel, strings.n(load.acuteSets.roundToInt()), Modifier.weight(1f), Palette.azure)
+                    StatTile(strings.loadChronicLabel, strings.n(load.chronicSets.roundToInt()), Modifier.weight(1f), Palette.lilac)
+                    StatTile(strings.loadRatioLabel, strings.n(load.ratio, 1), Modifier.weight(1f), Palette.mint)
+                }
+                Spacer(Modifier.height(10.dp))
+                val (bandText, bandColor) = when (load.band) {
+                    Science.LoadBand.LOW -> strings.loadLow to Palette.azure
+                    Science.LoadBand.SWEET_SPOT -> strings.loadSweet to Palette.mint
+                    Science.LoadBand.CAUTION -> strings.loadCaution to Palette.amber
+                    Science.LoadBand.SPIKE -> strings.loadSpike to Palette.coral
+                }
+                Text(bandText, style = MaterialTheme.typography.labelMedium, color = bandColor)
             }
         }
 

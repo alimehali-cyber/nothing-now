@@ -285,8 +285,30 @@ plus trend change via energy balance (≈7700 kcal per kg), blended with the
 Mifflin-St Jeor prior until 21 logged days accumulate.
 
 **Food logging.** Manual entries (name, kcal, protein) are stored as
-snapshots per day. They feed the daily calorie totals above. No network
-lookup yet — see roadmap notes in the project report.
+snapshots per day. They feed the daily calorie totals above. The optional
+barcode scan and text search look foods up in Open Food Facts; scanning is
+decoded on-device and only the resulting number is sent.
+
+## 10. Training load and in-session autoregulation
+
+**Acute:chronic workload ratio (ACWR).** The Progress tab compares the last
+7 days of logged working sets (acute) with the mean weekly sets over the last
+28 days (chronic). Ratios of 0.8-1.3 are the commonly cited "sweet spot"
+(Gabbett 2016); above ~1.5, the same literature associates sudden spikes with
+higher injury risk in team-sport cohorts. Two honest limits: the evidence is
+group-level and contested (Impellizzeri et al. 2020 argue the ratio itself
+adds statistical noise, and later running studies do not replicate a simple
+danger threshold), and this app's "load" is set count, not the session-RPE
+or GPS loads most studies used. So the card is presented as a load-balance
+trend to eyeball, never as an injury prediction. It needs at least two weeks
+of logged history before it says anything.
+
+**In-session step-down.** If a set is logged at RIR 0 (to failure) and below
+the bottom of its rep range, the suggested load for the next set drops one
+plate step immediately, instead of waiting for next session's progression
+rules. This is the autoregulated-progression idea (adjust from performance
+on the day, as in APRE-style models) reduced to one conservative rule the
+person can always override with the weight stepper.
 
 ## Sources
 
@@ -322,3 +344,7 @@ lookup yet — see roadmap notes in the project report.
     Training.* RP Strength Publishing; 2020.
 12. Ratamess NA, Alvar BA, Evetoch TK, et al. Progression models in resistance
     training for healthy adults. *Med Sci Sports Exerc.* 2009;41(3):687-708.
+13. Gabbett TJ. The training-injury prevention paradox: should athletes be
+    training smarter and harder? *Br J Sports Med.* 2016;50(5):273-280.
+14. Impellizzeri FM, et al. Acute:chronic workload ratio: conceptual issues
+    and fundamental pitfalls. *Int J Sports Physiol Perform.* 2020.

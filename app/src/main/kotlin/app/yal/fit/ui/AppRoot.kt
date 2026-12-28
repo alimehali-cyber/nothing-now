@@ -2,6 +2,7 @@ package app.yal.fit.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -170,31 +173,36 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
     ) {
         Row(
             Modifier
-                .clip(RoundedCornerShape(30.dp))
-                .background(Color(0xCC0B1220))
-                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(30.dp))
+                .shadow(22.dp, RoundedCornerShape(34.dp), ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.3f))
+                .clip(RoundedCornerShape(34.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xB80E1626), Color(0x990A101C))))
+                .border(1.dp, Brush.verticalGradient(listOf(Palette.strokeTop, Palette.strokeBottom)), RoundedCornerShape(34.dp))
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             labels.forEachIndexed { index, label ->
                 val selected = index == tab
+                val capsule by animateColorAsState(
+                    if (selected) Palette.selectedPill else Color.Transparent,
+                    label = "dockCapsule",
+                )
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(if (selected) Palette.mint.copy(alpha = 0.15f) else Color.Transparent)
+                        .clip(RoundedCornerShape(percent = 50))
+                        .background(capsule)
                         .clickable(role = Role.Button) { onTab(index) }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     Icon(
                         icons[index],
                         contentDescription = label,
-                        tint = if (selected) Palette.mint else Palette.textQuiet,
+                        tint = if (selected) Palette.night else Palette.textQuiet,
                         modifier = Modifier.size(21.dp),
                     )
                     if (selected) {
-                        Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.mint, fontSize = 13.sp)
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.night, fontSize = 13.sp)
                     }
                 }
             }
