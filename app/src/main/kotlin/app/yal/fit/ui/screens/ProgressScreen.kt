@@ -99,10 +99,12 @@ fun ProgressScreen(state: AppState) {
     val trendByDate = trend.associate { it.first to it.second }
     val trendAtEntries = weights.map { trendByDate[it.dateIso] ?: it.kg }
     val adjustment = Science.suggestedCalorieAdjustment(profile, weights)
+    val adaptiveExpenditure = Science.adaptiveExpenditure(profile, weights, state.data.foodEntries, today)
     val todayIso = Schedule.iso(today)
     val todayFood = state.data.foodEntries.filter { it.dateIso == todayIso }
     val todayKcal = todayFood.sumOf { it.kcal }
     val todayProtein = todayFood.sumOf { it.proteinG }
+    val nutritionSummary = Science.nutritionSummary(profile, state.data.foodEntries, weights, today)
     val library = state.library
     val trainingLoad = Science.trainingLoad(workouts, today)
     val e1rms = workouts.flatMap { it.sets }
@@ -192,7 +194,7 @@ fun ProgressScreen(state: AppState) {
                         }
                     }
                 }
-                if (adjustment != 0) {
+                if (adjustment != 0 || adaptiveExpenditure != null) {
                     Spacer(Modifier.height(6.dp))
                     Quiet(strings.adaptiveNote)
                 }
@@ -247,6 +249,25 @@ fun ProgressScreen(state: AppState) {
                 Spacer(Modifier.height(8.dp))
             }
             FoodLogger(state = state)
+        }
+
+        // --- logged nutrition vs targets (last 14 days, logged days only)
+        nutritionSummary?.let { summary ->
+            GlassCard {
+                SectionTitle(strings.nutritionSummaryTitle)
+                Spacer(Modifier.height(6.dp))
+                Quiet(
+                    strings.nutritionSummaryBody(
+                        summary.daysLogged,
+                        summary.averageCalories,
+                        summary.averageProteinG,
+                        summary.proteinTargetHitDays,
+                        summary.calorieTargetHitDays,
+                        summary.calorieTarget,
+                        summary.proteinTargetG,
+                    ),
+                )
+            }
         }
 
         // --- e1RM (best estimated 1RM)

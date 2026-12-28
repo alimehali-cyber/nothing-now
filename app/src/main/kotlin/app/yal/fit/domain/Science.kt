@@ -4,6 +4,7 @@ import app.yal.fit.data.CardioPlan
 import app.yal.fit.data.Equip
 import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Experience
+import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.Goal
 import app.yal.fit.data.BodyType
 import app.yal.fit.data.Kind
@@ -971,9 +972,69 @@ object Science {
         }
     }
 
-    /** Static nutrition with the trend-based adjustment applied (carbs absorb it). */
-    fun adjustedNutrition(profile: UserProfile, weights: List<WeightEntry>): NutritionPlan {
+    /**
+     * Measured expenditure from logged intake + trend weight ([adaptiveTdee]),
+     * used only when the data can support it: the trend must end within the
+     * last week (stale weigh-ins cannot describe current expenditure) and at
+     * least 10 of the last 14 trend days must have logged intake (sparse or
+     * partial logging biases the energy-balance maths). The result is bounded
+     * to ±10% of the Mifflin prior — a refinement, never a replacement
+     * estimate. Null when the data is not consistent enough.
+     */
+    fun adaptiveExpenditure(
+        profile: UserProfile,
+        weights: List<WeightEntry>,
+        foodEntries: List<FoodEntry>,
+        today: LocalDate = LocalDate.now(),
+    ): Int? {
+        if (foodEntries.isEmpty()) return null
+        val trend = trendWeights(weights)
+        if (trend.size < 8) return null
+        val lastDate = Schedule.parse(trend.last().first) ?: return null
+        if (lastDate.isBefore(today.minusDays(7)) || lastDate.isAfter(today)) return null
+        val dailyCalories = foodEntries
+            .filter { it.kcal >= 0 }
+            .mapNotNull { entry -> Schedule.parse(entry.dateIso)?.let { Schedule.iso(it) to entry.kcal } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, values) -> values.sum() }
+        val loggedDays = trend.takeLast(14).count { dailyCalories.containsKey(it.first) }
+        if (loggedDays < 10) return null
+        val prior = tdee(profile)
+        val estimate = adaptiveTdee(weights, dailyCalories, prior) ?: return null
+        val low = (prior * 0.9f).roundToInt()
+        val high = (prior * 1.1f).roundToInt()
+        return (estimate.coerceIn(low, high) / 25f).roundToInt() * 25
+    }
+
+    /**
+     * Static nutrition with data-driven refinement (carbs absorb it). With
+     * consistent logging and a recent trend, the measured expenditure
+     * ([adaptiveExpenditure]) replaces the prior and the planned
+     * deficit/surplus is applied to it — the step adjustment is deliberately
+     * not stacked on top, because the trend is already inside the
+     * measurement. Without enough logged data the older behaviour stands:
+     * the prior plus the small ±100–150 kcal trend step.
+     */
+    fun adjustedNutrition(
+        profile: UserProfile,
+        weights: List<WeightEntry>,
+        foodEntries: List<FoodEntry> = emptyList(),
+        today: LocalDate = LocalDate.now(),
+    ): NutritionPlan {
         val base = nutrition(profile)
+        val expenditure = adaptiveExpenditure(profile, weights, foodEntries, today)
+        if (expenditure != null) {
+            var calories = expenditure + base.deficit
+            if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (base.bmr * 1.1f).roundToInt())
+            calories = (calories / 25f).roundToInt() * 25
+            val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
+            return base.copy(
+                tdee = expenditure,
+                calories = calories,
+                carbsG = carbs,
+                deficit = calories - expenditure,
+            )
+        }
         val adj = suggestedCalorieAdjustment(profile, weights)
         if (adj == 0) return base
         var calories = base.calories + adj
@@ -981,6 +1042,74 @@ object Science {
         calories = (calories / 25f).roundToInt() * 25
         val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
         return base.copy(calories = calories, carbsG = carbs, deficit = calories - base.tdee)
+    }
+
+    /** Logged-nutrition adherence over a rolling window (see [nutritionSummary]). */
+    data class NutritionSummary(
+        val daysLogged: Int,
+        /** Mean kcal per logged day (unlogged days never dilute the average). */
+        val averageCalories: Int,
+        /** Mean protein grams per logged day. */
+        val averageProteinG: Int,
+        /** Logged days whose protein reached the daily target. */
+        val proteinTargetHitDays: Int,
+        /** Logged days within ±10% of the calorie target. */
+        val calorieTargetHitDays: Int,
+        val calorieTarget: Int,
+        val proteinTargetG: Int,
+    )
+
+    /**
+     * Practical nutrition adherence (Phase 4): what was actually logged over
+     * the last [windowDays] days, compared with the same refined targets the
+     * Plan screen shows ([adjustedNutrition] with the same food entries, so
+     * the two screens never disagree). Averages are per *logged* day — a day
+     * with no entries is unknown, not zero — and the summary stays null until
+     * at least one day in the window has a valid entry. Entries with negative
+     * values (only possible via a hand-edited backup) are ignored. Guidance
+     * only: food-log values are estimates, and this is not dietary advice.
+     */
+    fun nutritionSummary(
+        profile: UserProfile,
+        foodEntries: List<FoodEntry>,
+        weights: List<WeightEntry>,
+        today: LocalDate = LocalDate.now(),
+        windowDays: Int = 14,
+    ): NutritionSummary? {
+        if (windowDays <= 0) return null
+        val windowStart = today.minusDays(windowDays - 1L)
+        val byDay = foodEntries
+            .filter { it.kcal >= 0 && it.proteinG >= 0 }
+            .mapNotNull { entry -> Schedule.parse(entry.dateIso)?.let { it to entry } }
+            .filter { (date, _) -> !date.isBefore(windowStart) && !date.isAfter(today) }
+            .groupBy { it.first }
+        if (byDay.isEmpty()) return null
+        val target = adjustedNutrition(profile, weights, foodEntries, today)
+        val dailyCalories = byDay.values.map { day -> day.sumOf { it.second.kcal } }
+        val dailyProtein = byDay.values.map { day -> day.sumOf { it.second.proteinG } }
+        val calorieLow = target.calories * 0.9f
+        val calorieHigh = target.calories * 1.1f
+        return NutritionSummary(
+            daysLogged = byDay.size,
+            averageCalories = (dailyCalories.sum().toFloat() / dailyCalories.size).roundToInt(),
+            averageProteinG = (dailyProtein.sum().toFloat() / dailyProtein.size).roundToInt(),
+            proteinTargetHitDays = dailyProtein.count { it >= target.proteinG },
+            calorieTargetHitDays = dailyCalories.count { it >= calorieLow && it <= calorieHigh },
+            calorieTarget = target.calories,
+            proteinTargetG = target.proteinG,
+        )
+    }
+
+    /**
+     * Practical per-meal protein guidance: the daily target spread evenly
+     * over [meals] meals, rounded to the nearest 5 g. Deliberately coarse —
+     * a single "about X g per meal" number, not a meal plan. Returns 0 for
+     * non-positive inputs.
+     */
+    fun proteinPerMealG(proteinTargetG: Int, meals: Int = 3): Int {
+        if (proteinTargetG <= 0 || meals <= 0) return 0
+        val perMeal = proteinTargetG.toFloat() / meals
+        return max(5, (perMeal / 5f).roundToInt() * 5)
     }
 
     // ---------------------------------------------------------------- training load

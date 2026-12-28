@@ -373,6 +373,18 @@ interface Strings {
     val e1rmNote: String
     val removeLabel: String
     val foodTodayTitle: String
+    val nutritionSummaryTitle: String
+    fun nutritionSummaryBody(
+        daysLogged: Int,
+        averageCalories: Int,
+        averageProteinG: Int,
+        proteinHitDays: Int,
+        calorieHitDays: Int,
+        calorieTarget: Int,
+        proteinTargetG: Int,
+    ): String
+    fun proteinPerMealBody(grams: Int): String
+    fun nutritionAdjustedBody(shiftKcal: Int): String
     val foodAddLabel: String
     val foodNameHint: String
     val kcalLabel: String
@@ -934,6 +946,20 @@ class FaStrings : Strings {
     override val e1rmNote = "برآورد یک‌تکرار بیشینه از روی ست‌هایی که زدی؛ رکورد واقعی نیست."
     override val removeLabel = "حذف"
     override val foodTodayTitle = "غذای امروز"
+    override val nutritionSummaryTitle = "خوراک در دو هفته‌ی گذشته"
+    override fun nutritionSummaryBody(
+        daysLogged: Int,
+        averageCalories: Int,
+        averageProteinG: Int,
+        proteinHitDays: Int,
+        calorieHitDays: Int,
+        calorieTarget: Int,
+        proteinTargetG: Int,
+    ) = "${n(daysLogged)} روز از دو هفته‌ی گذشته ثبت شده است. میانگین هر روز ثبت‌شده: ${n(averageCalories)} ${kcalLabel} و ${n(averageProteinG)} گرم پروتئین (هدف: ${n(calorieTarget)} کالری و ${n(proteinTargetG)} گرم پروتئین). پروتئین هدف در ${n(proteinHitDays)} روز و کالری نزدیک هدف در ${n(calorieHitDays)} روز رسیده است. روزهای بدون ثبت در میانگین نیستند."
+    override fun proteinPerMealBody(grams: Int) =
+        "آن را در حدود سه وعده تقسیم کنید: هر وعده تقریباً ${n(grams)} گرم پروتئین."
+    override fun nutritionAdjustedBody(shiftKcal: Int) =
+        "بر اساس روند وزن و خوراک ثبت‌شده تنظیم شده است: ${if (shiftKcal > 0) "+" else "−"}${n(abs(shiftKcal))} کالری در روز نسبت به برآورد اول."
     override val foodAddLabel = "افزودن غذا"
     override val foodNameHint = "نام غذا…"
     override val kcalLabel = "کالری"

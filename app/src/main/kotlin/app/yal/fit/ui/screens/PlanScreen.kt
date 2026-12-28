@@ -70,8 +70,10 @@ fun PlanScreen(
     val week = Schedule.effectiveWeekNumber(program, state.data.workouts)
     val nextIdx = Schedule.nextDayIndex(program, state.data.workouts, state.data.skippedSessions)
     val deload = Schedule.isDeloadWeek(program, week, state.data.workouts, state.data.skippedSessions)
-    // Trend-adjusted nutrition: two weeks of weight data refine the estimate.
-    val nutrition = Science.adjustedNutrition(profile, state.data.weights)
+    // Refined nutrition: consistent food logging + a recent weight trend can
+    // replace the estimate's expenditure; otherwise the small trend step applies.
+    val baseNutrition = Science.nutrition(profile)
+    val nutrition = Science.adjustedNutrition(profile, state.data.weights, state.data.foodEntries)
     var expanded by remember { mutableStateOf<Int?>(null) }
 
     Column(
@@ -240,6 +242,13 @@ fun PlanScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = Palette.mint,
                 )
+            }
+            Spacer(Modifier.height(8.dp))
+            Quiet(strings.proteinPerMealBody(Science.proteinPerMealG(nutrition.proteinG)))
+            val shift = nutrition.calories - baseNutrition.calories
+            if (shift != 0) {
+                Spacer(Modifier.height(8.dp))
+                Quiet(strings.nutritionAdjustedBody(shift))
             }
             Spacer(Modifier.height(12.dp))
             Quiet(strings.nutritionDirectionBody)

@@ -5,6 +5,7 @@ import app.yal.fit.data.BiList
 import app.yal.fit.data.Equip
 import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Experience
+import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.Goal
 import app.yal.fit.data.Kind
 import app.yal.fit.data.Level
@@ -507,6 +508,139 @@ class ScienceTest {
         val base = Science.nutrition(p)
         assertEquals(base.calories + 150, adjusted.calories)
         assertTrue(adjusted.calories >= (base.bmr * 1.1f).toInt() - 25)
+    }
+
+    private fun food(dateIso: String, kcal: Int, proteinG: Int, id: String = "$dateIso-$kcal-$proteinG") =
+        FoodEntry(id = id, dateIso = dateIso, name = "food", kcal = kcal, proteinG = proteinG)
+
+    /** One food entry per day for [days] days starting at [from]. */
+    private fun dailyFood(from: LocalDate, days: Int, kcal: Int, proteinG: Int): List<FoodEntry> =
+        (0 until days).map { i -> food(from.plusDays(i.toLong()).toString(), kcal, proteinG, "day-$i") }
+
+    @Test
+    fun proteinPerMealRoundsCoarselyToNearestFive() {
+        assertEquals(50, Science.proteinPerMealG(150, meals = 3))
+        assertEquals(50, Science.proteinPerMealG(144, meals = 3)) // 48 g rounds to 50
+        assertEquals(35, Science.proteinPerMealG(100, meals = 3)) // 33 g rounds to 35
+        assertEquals(45, Science.proteinPerMealG(180, meals = 4))
+        assertEquals(0, Science.proteinPerMealG(0, meals = 3))
+        assertEquals(0, Science.proteinPerMealG(150, meals = 0))
+    }
+
+    @Test
+    fun nutritionSummaryAveragesLoggedDaysOnly() {
+        val p = profile(Goal.MUSCLE)
+        val today = LocalDate.of(2026, 1, 28)
+        val target = Science.nutrition(p) // no weights: adjusted target is the base estimate
+        val entries = listOf(
+            food("2026-01-27", 500, 60, "a"),
+            food("2026-01-27", 500, 50, "b"),
+            food("2026-01-21", 800, 200, "c"),
+            food("2026-01-20", 1000, 30, "d"),
+            food("2026-01-26", -500, 999, "invalid"), // negative kcal: ignored entirely
+            food("2026-01-10", 9999, 999, "old"), // outside the 14-day window
+            food("2026-01-29", 9999, 999, "future"), // after today
+        )
+        val summary = Science.nutritionSummary(p, entries, emptyList(), today)!!
+        assertEquals(3, summary.daysLogged)
+        assertEquals(933, summary.averageCalories) // (1000 + 800 + 1000) / 3 logged days, rounded
+        assertEquals(113, summary.averageProteinG) // (110 + 200 + 30) / 3
+        assertEquals(target.calories, summary.calorieTarget)
+        assertEquals(target.proteinG, summary.proteinTargetG)
+        assertEquals(listOf(110, 200, 30).count { it >= target.proteinG }, summary.proteinTargetHitDays)
+        val low = target.calories * 0.9f
+        val high = target.calories * 1.1f
+        assertEquals(listOf(1000, 800, 1000).count { it >= low && it <= high }, summary.calorieTargetHitDays)
+    }
+
+    @Test
+    fun nutritionSummaryIsNullWithoutLoggedDaysInWindow() {
+        val p = profile(Goal.MUSCLE)
+        val today = LocalDate.of(2026, 1, 28)
+        assertNull(Science.nutritionSummary(p, emptyList(), emptyList(), today))
+        assertNull(
+            Science.nutritionSummary(
+                p,
+                listOf(food("2025-12-01", 2000, 150)),
+                emptyList(),
+                today,
+            ),
+        )
+        assertNull(Science.nutritionSummary(p, listOf(food("2026-01-27", 2000, 150)), emptyList(), today, windowDays = 0))
+    }
+
+    @Test
+    fun adaptiveExpenditureRequiresConsistentRecentLogging() {
+        val p = profile(Goal.MUSCLE)
+        val prior = Science.nutrition(p).tdee
+        val w = weights(80f, 21, 0f) // 2026-01-05 .. 2026-01-25, flat
+        val today = LocalDate.of(2026, 1, 25)
+        val start = LocalDate.of(2026, 1, 5)
+
+        // Consistent logging at 400 kcal below the prior: measured expenditure
+        // follows, but stays within ±10% of the prior.
+        val consistent = dailyFood(start, 21, prior - 400, 150)
+        val expenditure = Science.adaptiveExpenditure(p, w, consistent, today)!!
+        assertTrue("expenditure $expenditure should be below prior $prior", expenditure < prior)
+        assertTrue(
+            "expenditure $expenditure should stay within 10% of prior $prior",
+            expenditure >= (prior * 0.9f).toInt() - 25,
+        )
+
+        // Sparse logging (5 of the last 14 trend days): the prior stands.
+        val sparse = dailyFood(LocalDate.of(2026, 1, 21), 5, prior - 400, 150)
+        assertNull(Science.adaptiveExpenditure(p, w, sparse, today))
+
+        // Consistent logging, but the weigh-ins ended a month ago: stale.
+        assertNull(Science.adaptiveExpenditure(p, w, consistent, LocalDate.of(2026, 2, 24)))
+
+        // No weights at all: nothing to measure against.
+        assertNull(Science.adaptiveExpenditure(p, emptyList(), consistent, today))
+    }
+
+    @Test
+    fun adjustedNutritionUsesMeasuredExpenditureWithoutStackingStep() {
+        val p = profile(Goal.FAT_LOSS)
+        val base = Science.nutrition(p)
+        val w = weights(80f, 21, 0f) // flat trend: the step path would suggest -150
+        val today = LocalDate.of(2026, 1, 25)
+        val entries = dailyFood(LocalDate.of(2026, 1, 5), 21, base.tdee, 150)
+
+        val adjusted = Science.adjustedNutrition(p, w, entries, today)
+        assertEquals(Science.adaptiveExpenditure(p, w, entries, today), adjusted.tdee)
+        // Planned deficit applied to measured expenditure, within rounding —
+        // and NOT the step adjustment stacked on top of it.
+        val expected = adjusted.tdee + base.deficit
+        assertTrue(
+            "calories ${adjusted.calories} should be near tdee+deficit $expected",
+            kotlin.math.abs(adjusted.calories - expected) <= 25,
+        )
+        assertTrue(
+            "calories ${adjusted.calories} must not include the extra -150 step",
+            kotlin.math.abs(adjusted.calories - (expected - 150)) > 25,
+        )
+
+        // Without food entries the previous behaviour is unchanged: step only.
+        val stepOnly = Science.adjustedNutrition(p, w)
+        assertTrue(
+            "step-only calories ${stepOnly.calories} should be below measured ${adjusted.calories}",
+            stepOnly.calories < adjusted.calories,
+        )
+    }
+
+    @Test
+    fun nutritionSummaryTargetMatchesAdjustedNutrition() {
+        val p = profile(Goal.FAT_LOSS)
+        val base = Science.nutrition(p)
+        val w = weights(80f, 21, 0f)
+        val today = LocalDate.of(2026, 1, 25)
+        val entries = dailyFood(LocalDate.of(2026, 1, 5), 21, base.tdee, 150)
+        val summary = Science.nutritionSummary(p, entries, w, today)!!
+        assertEquals(14, summary.daysLogged)
+        assertEquals(
+            Science.adjustedNutrition(p, w, entries, today).calories,
+            summary.calorieTarget,
+        )
     }
 
     private fun workoutLog(dateIso: String, sets: Int) = WorkoutLog(

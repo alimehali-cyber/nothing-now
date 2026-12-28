@@ -313,15 +313,30 @@ exercise is shown in Progress.
 app interpolates missing days and smooths the series with an exponentially
 weighted moving average (α = 0.10). Two decisions use the trend, never a
 single morning: the Plan screen's calorie direction adjusts by ±100–150 kcal
-only after at least 15 days of trend (and never below 1.1 × BMR on fat loss),
-and `Science.adaptiveTdee` can estimate real expenditure from logged intake
-plus trend change via energy balance (≈7700 kcal per kg), blended with the
-Mifflin-St Jeor prior until 21 logged days accumulate.
+only after at least 15 days of trend (and never below 1.1 × BMR on fat loss).
+With consistent food logging, `Science.adaptiveTdee` instead estimates real
+expenditure from logged intake plus trend change via energy balance
+(≈7700 kcal per kg), blended with the Mifflin-St Jeor prior. It is used only
+when the data supports it — at least 10 of the last 14 trend days logged and
+a weigh-in within the last week (stale or sparse data keeps the prior) —
+its influence is bounded to ±10% of the prior, and the ±100–150 kcal step is
+not stacked on top, because the trend is already inside the measurement.
 
 **Food logging.** Manual entries (name, kcal, protein) are stored as
 snapshots per day. They feed the daily calorie totals above. The optional
 barcode scan and text search look foods up in Open Food Facts; scanning is
 decoded on-device and only the resulting number is sent.
+
+**Practical guidance, not meal plans.** The Plan screen spreads the daily
+protein target over about three meals (rounded to the nearest 5 g — a coarse
+anchor, not a prescription) and states the total calorie shift when the
+target has been refined, in plain kcal/day versus the starting estimate.
+Progress summarises the last 14 days of logged food against the same
+refined targets: averages per *logged* day (unlogged days are unknown, never
+zero), days reaching the protein target, and days within ±10% of the calorie
+target. No micronutrient, hydration or supplement guidance is offered: those
+needs vary too much for honest generic numbers, and the app is not a
+dietitian.
 
 ## 10. Training load and in-session autoregulation
 

@@ -508,6 +508,20 @@ class EnStrings : Strings {
     override val e1rmNote = "Estimated one-rep max from your logged sets; not a tested max."
     override val removeLabel = "Remove"
     override val foodTodayTitle = "Food today"
+    override val nutritionSummaryTitle = "Nutrition — last 14 days"
+    override fun nutritionSummaryBody(
+        daysLogged: Int,
+        averageCalories: Int,
+        averageProteinG: Int,
+        proteinHitDays: Int,
+        calorieHitDays: Int,
+        calorieTarget: Int,
+        proteinTargetG: Int,
+    ) = "Logged $daysLogged of the last 14 days. Per logged day: $averageCalories kcal and $averageProteinG g protein (targets: $calorieTarget kcal, $proteinTargetG g). Protein target reached on $proteinHitDays days, calories near target on $calorieHitDays days. Unlogged days are not averaged as zero."
+    override fun proteinPerMealBody(grams: Int) =
+        "Spread it over about three meals: roughly $grams g protein per meal."
+    override fun nutritionAdjustedBody(shiftKcal: Int) =
+        "Adjusted from your weight trend and logged food: ${if (shiftKcal > 0) "+" else "−"}${kotlin.math.abs(shiftKcal)} kcal/day versus the starting estimate."
     override val foodAddLabel = "Add food"
     override val foodNameHint = "Food name…"
     override val kcalLabel = "kcal"
