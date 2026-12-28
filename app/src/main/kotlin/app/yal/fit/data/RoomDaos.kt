@@ -75,6 +75,9 @@ abstract class WorkoutDao {
     @Query("SELECT * FROM set_entry ORDER BY workoutId ASC, ordinal ASC")
     abstract fun observeAllSets(): Flow<List<SetEntryEntity>>
 
+    @Query("SELECT * FROM set_entry ORDER BY workoutId ASC, ordinal ASC")
+    abstract suspend fun getAllSets(): List<SetEntryEntity>
+
     @Query("SELECT * FROM set_entry WHERE workoutId = :workoutId ORDER BY ordinal ASC")
     abstract suspend fun setsForWorkout(workoutId: String): List<SetEntryEntity>
 
@@ -93,6 +96,10 @@ abstract class WorkoutDao {
 
     @Query("DELETE FROM workout WHERE id = :id")
     abstract suspend fun deleteById(id: String)
+
+    /** Clearing workouts cascades to their set rows (see the `set_entry` FK). */
+    @Query("DELETE FROM workout")
+    abstract suspend fun clearAll()
 }
 
 @Dao
@@ -108,6 +115,9 @@ interface SkippedSessionDao {
 
     @Query("DELETE FROM skipped_session WHERE dateIso = :dateIso")
     suspend fun deleteByDate(dateIso: String)
+
+    @Query("DELETE FROM skipped_session")
+    suspend fun clearAll()
 }
 
 @Dao
@@ -123,6 +133,9 @@ interface WeightDao {
 
     @Query("DELETE FROM weight_entry WHERE dateIso = :dateIso")
     suspend fun deleteByDate(dateIso: String)
+
+    @Query("DELETE FROM weight_entry")
+    suspend fun clearAll()
 }
 
 @Dao
@@ -141,6 +154,9 @@ interface FoodDao {
 
     @Query("DELETE FROM food_entry WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM food_entry")
+    suspend fun clearAll()
 }
 
 @Dao
@@ -159,6 +175,9 @@ interface CalibrationDao {
 
     @Query("DELETE FROM calibration WHERE exerciseId = :exerciseId")
     suspend fun deleteByExercise(exerciseId: String)
+
+    @Query("DELETE FROM calibration")
+    suspend fun clearAll()
 }
 
 @Dao

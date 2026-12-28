@@ -346,6 +346,50 @@ class YalRepository(private val db: YalDatabase) {
     suspend fun clearActiveSession() {
         activeSessionDao.clear()
     }
+
+    // Whole-snapshot replacement (migration / backup-import seam) ------------
+
+    /**
+     * Replaces every table with [data] in ONE transaction: all rows or none.
+     * Clearing workouts cascades to their set rows. Preferences are written
+     * from the snapshot fields; any other meta keys (e.g. migration markers
+     * managed by the migrator) must be (re)set by the caller inside the same
+     * surrounding transaction — see `JsonToRoomMigrator`.
+     */
+    suspend fun replaceAll(data: AppData) {
+        db.withTransaction {
+            metaDao.clearAll()
+            putMeta(META_LANG, data.lang.name)
+            putMeta(META_BODY_MODEL, data.bodyModel.name)
+            putMeta(META_ONBOARDED, data.onboarded.toString())
+            putMeta(META_HEALTH_CONNECT_ENABLED, data.healthConnectEnabled.toString())
+            putMeta(META_PLAN_VERSION, data.planVersion.toString())
+            putMeta(META_SCHEMA_VERSION, data.schemaVersion.toString())
+
+            profileDao.clear()
+            data.profile?.let { saveProfile(it) }
+            programDao.clear()
+            data.program?.let { saveProgram(it) }
+
+            workoutDao.clearAll()
+            data.workouts.forEach { logWorkout(it) }
+
+            skippedSessionDao.clearAll()
+            data.skippedSessions.forEach { recordSkippedSession(it) }
+
+            weightDao.clearAll()
+            data.weights.forEach { recordWeight(it) }
+
+            foodDao.clearAll()
+            data.foodEntries.forEach { addFoodEntry(it) }
+
+            calibrationDao.clearAll()
+            data.calibrations.forEach { saveCalibration(it) }
+
+            activeSessionDao.clear()
+            data.activeSession?.let { saveActiveSession(it) }
+        }
+    }
 }
 
 private fun WorkoutLog.toEntity(): WorkoutEntity = WorkoutEntity(
