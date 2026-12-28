@@ -10,7 +10,7 @@ on:
     branches: ["arena/516661c1-nothing-now"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   schema:
@@ -33,13 +33,18 @@ jobs:
       - name: Compile debug and release Kotlin (Room emits schemas)
         run: ./gradlew :app:compileDebugKotlin :app:compileReleaseKotlin --no-daemon --stacktrace
 
-      - name: List generated schemas
+      - name: Post generated schemas as a commit comment
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          find app/schemas -type f | sort
-          tar -czf room-schemas.tar.gz app/schemas
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: room-schemas
-          path: room-schemas.tar.gz
-          retention-days: 7
+          {
+            echo "Generated Room schema files for \`${{ github.sha }}\`:"
+            echo '```'
+            find app/schemas -type f | sort
+            for f in $(find app/schemas -type f | sort); do
+              echo "===== $f ====="
+              cat "$f"
+            done
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@"$RUNNER_TEMP/body.md"
