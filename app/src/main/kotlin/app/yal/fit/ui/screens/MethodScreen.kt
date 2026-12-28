@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
+import app.yal.fit.BuildConfig
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.NoteBox
@@ -97,7 +98,7 @@ fun MethodScreen(state: AppState, onClose: () -> Unit) {
         }
 
         Text(
-            strings.versionLabel + " 1.0.0",
+            strings.versionLabel + " " + BuildConfig.VERSION_NAME,
             style = MaterialTheme.typography.labelSmall,
             color = Palette.textQuiet,
         )

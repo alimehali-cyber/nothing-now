@@ -51,6 +51,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
+import app.yal.fit.BuildConfig
 import app.yal.fit.data.Lang
 import app.yal.fit.data.Sex
 import app.yal.fit.ui.components.GlassCard
@@ -288,7 +289,7 @@ fun ProfileScreen(
         ) { confirmReset = true }
 
         Text(
-            strings.versionLabel + " 1.0.0",
+            strings.versionLabel + " " + BuildConfig.VERSION_NAME,
             style = MaterialTheme.typography.labelSmall,
             color = Palette.textQuiet,
             modifier = Modifier.fillMaxWidth(),

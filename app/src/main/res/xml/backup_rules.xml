@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
+    <!-- App state lives in the Room database (yal.db, meta included), so the
+         database domain must be listed or OS backup would silently skip the
+         whole history. The in-app JSON export remains the portable backup. -->
     <include domain="file" path="." />
+    <include domain="database" path="." />
 </full-backup-content>

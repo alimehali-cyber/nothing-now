@@ -279,6 +279,25 @@ class RoomPersistenceTest {
     }
 
     @Test
+    fun coachInsightsAndFavoritesSurviveReplaceAll() = runBlocking {
+        // Phase 7 favorites / Phase 8 smart-coach flag live in meta like the
+        // reminders flag; a pilot backup-restore must not silently drop them.
+        repo.replaceAll(
+            AppData(
+                coachInsightsEnabled = true,
+                favoriteExerciseIds = listOf("bodyweight-squat", "barbell-squat"),
+            ),
+        )
+        val loaded = repo.observeSnapshot().first()
+        assertEquals(true, loaded.coachInsightsEnabled)
+        assertEquals(listOf("bodyweight-squat", "barbell-squat"), loaded.favoriteExerciseIds)
+        repo.replaceAll(AppData())
+        val cleared = repo.observeSnapshot().first()
+        assertEquals(false, cleared.coachInsightsEnabled)
+        assertEquals(emptyList<String>(), cleared.favoriteExerciseIds)
+    }
+
+    @Test
     fun programCrud() = runBlocking {
         val dao = db.programDao()
         assertNull(dao.get())

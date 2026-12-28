@@ -15,8 +15,8 @@ android {
         applicationId = "app.yal.fit"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     // A release keystore comes from the environment when it exists (CI secrets);
@@ -55,6 +55,9 @@ android {
 
     buildFeatures {
         compose = true
+        // Version shown in-app (Profile/Method) and sent in the food-search
+        // user-agent comes from the generated BuildConfig, never hard-coded.
+        buildConfig = true
     }
 
     // Room schema export (files are checked into the repo under schemas/).

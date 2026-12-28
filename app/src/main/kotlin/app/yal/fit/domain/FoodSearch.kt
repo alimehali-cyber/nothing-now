@@ -1,5 +1,6 @@
 package app.yal.fit.domain
 
+import app.yal.fit.BuildConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -34,7 +35,7 @@ object FoodSearch {
 
     // Open Food Facts asks every client to identify itself; a generic
     // HttpURLConnection agent gets blocked.
-    private const val USER_AGENT = "YAL/1.0.0 (Android; Open Food Facts food search)"
+    private val USER_AGENT = "YAL/${BuildConfig.VERSION_NAME} (Android; Open Food Facts food search)"
 
     private val json = Json { ignoreUnknownKeys = true }
 
