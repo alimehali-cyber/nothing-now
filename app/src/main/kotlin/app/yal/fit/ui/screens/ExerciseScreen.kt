@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -61,6 +60,8 @@ import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import kotlin.math.roundToInt
 
@@ -187,9 +188,9 @@ fun ExerciseScreen(
                     for (sex in listOf(Sex.MALE, Sex.FEMALE)) {
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(50))
+                                .clip(SquircleCapsule())
                                 .background(if (body == sex) Palette.azure.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, if (body == sex) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), RoundedCornerShape(50))
+                                .border(1.dp, if (body == sex) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), SquircleCapsule())
                                 .clickable { body = sex }
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                         ) {
@@ -238,9 +239,9 @@ fun ExerciseScreen(
                         val name = library.muscleName(muscleShare.name, strings.lang)
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(50))
+                                .clip(SquircleCapsule())
                                 .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), RoundedCornerShape(50))
+                                .border(1.dp, if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), SquircleCapsule())
                                 .clickable { muscle = if (selected) 0 else index + 1 }
                                 .padding(horizontal = 13.dp, vertical = 8.dp),
                         ) {
@@ -267,7 +268,7 @@ fun ExerciseScreen(
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(SquircleShape(14.dp))
                                 .background(if (active) Palette.coral.copy(alpha = 0.14f) else Color.Transparent)
                                 .clickable {
                                     if (!active) {

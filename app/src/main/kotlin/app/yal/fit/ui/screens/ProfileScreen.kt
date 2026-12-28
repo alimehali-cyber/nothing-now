@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -69,6 +68,8 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.health.HealthConnectSync
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import androidx.health.connect.client.PermissionController
 import kotlinx.coroutines.launch
@@ -388,9 +389,9 @@ private fun BackupCard(state: AppState) {
             cursorBrush = SolidColor(Palette.mint),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(SquircleShape(10.dp))
                 .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
                 .padding(12.dp),
             decorationBox = { inner ->
                 if (paste.isEmpty()) {
@@ -569,7 +570,7 @@ private fun RowRow(title: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(SquircleShape(14.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -588,12 +589,12 @@ private fun RowRow(title: String, onClick: () -> Unit) {
 private fun Segment(selected: Boolean, label: String, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(SquircleCapsule())
             .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
             .border(
                 1.dp,
                 if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
-                RoundedCornerShape(50),
+                SquircleCapsule(),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 9.dp),

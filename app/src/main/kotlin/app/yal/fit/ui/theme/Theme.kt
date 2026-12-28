@@ -1,6 +1,5 @@
 package app.yal.fit.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -31,6 +30,12 @@ object Palette {
     val glassTop = Color(0x26FFFFFF)
     val glassBottom = Color(0x0DFFFFFF)
     val glassStrong = Color(0x30FFFFFF)
+    /** Diagonal sheen a light source leaves across a liquid-glass pane. */
+    val glassSheen = Color(0x2BFFFFFF)
+    /** Deep-tint stop at the foot of a glass pane (light bending through thickness). */
+    val glassDeep = Color(0x2E0A101C)
+    /** Bright rim light for glass edges and selected capsules. */
+    val glassRim = Color(0x73FFFFFF)
     val strokeTop = Color(0x5CFFFFFF)
     /** Catch-light along the top edge of a glass surface (visionOS-style specular). */
     val specularTop = Color(0x8CFFFFFF)
@@ -75,12 +80,14 @@ private val AppTypography = Typography(
     labelSmall = TextStyle(fontFamily = Vazirmatn, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, lineHeight = 16.sp),
 )
 
+// Continuous corners at every Material size: dialogs, menus and fields
+// inherit the same squircle family as the custom glass surfaces.
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(30.dp),
-    extraLarge = RoundedCornerShape(36.dp),
+    extraSmall = SquircleShape(12.dp),
+    small = SquircleShape(16.dp),
+    medium = SquircleShape(24.dp),
+    large = SquircleShape(30.dp),
+    extraLarge = SquircleShape(36.dp),
 )
 
 private val AppColors = darkColorScheme(

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -72,6 +71,7 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.VolumeBar
 import app.yal.fit.ui.components.WeeklyBars
 import app.yal.fit.ui.components.WeightChart
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
@@ -540,9 +540,9 @@ private fun FoodLogger(state: AppState) {
         cursorBrush = SolidColor(Palette.mint),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(SquircleShape(10.dp))
             .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner -> if (name.isEmpty()) Text(strings.foodNameHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
     )
@@ -599,9 +599,9 @@ private fun FoodLogger(state: AppState) {
             cursorBrush = SolidColor(Palette.mint),
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(SquircleShape(10.dp))
                 .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text(strings.foodSearchHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
         )
@@ -704,9 +704,9 @@ private fun FoodNumber(strings: Strings, label: String, value: Int, modifier: Mo
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
         cursorBrush = SolidColor(Palette.mint),
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(SquircleShape(10.dp))
             .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner -> if (value == 0) Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
     )

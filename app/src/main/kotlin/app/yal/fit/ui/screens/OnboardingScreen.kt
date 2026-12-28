@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -69,6 +68,8 @@ import app.yal.fit.domain.ScreeningOutcome
 import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.ui.components.ScheduleEditor
 import app.yal.fit.ui.components.SecondaryButton
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 private const val STEP_INTRO = 0
@@ -180,7 +181,7 @@ fun OnboardingScreen(
                         Modifier
                             .weight(1f)
                             .height(3.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(SquircleShape(2.dp))
                             .background(if (index <= step) Palette.mint else Color.White.copy(alpha = 0.10f)),
                     )
                 }
@@ -235,9 +236,9 @@ fun OnboardingScreen(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(SquircleShape(14.dp))
                                 .background(Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), SquircleShape(14.dp))
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
                             if (name.isEmpty()) {
@@ -570,12 +571,12 @@ private fun LimitationGrid(
 private fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(SquircleCapsule())
             .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
             .border(
                 1.dp,
                 if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
-                RoundedCornerShape(50),
+                SquircleCapsule(),
             )
             .toggle(onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),

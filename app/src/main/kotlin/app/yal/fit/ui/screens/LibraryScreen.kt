@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,6 +43,8 @@ import app.yal.fit.data.Kind
 import app.yal.fit.data.LibraryFilter
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.SectionTitle
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 /**
@@ -102,9 +103,9 @@ fun LibraryScreen(
             cursorBrush = SolidColor(Palette.mint),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(SquircleShape(12.dp))
                 .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -173,9 +174,9 @@ fun LibraryScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SquircleShape(16.dp))
                         .background(Color.White.copy(alpha = 0.05f))
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), SquircleShape(16.dp))
                         .clickable { onOpenExercise(info.id) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -218,12 +219,12 @@ fun LibraryScreen(
 private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(SquircleCapsule())
             .background(if (selected) Palette.azure.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
             .border(
                 1.dp,
                 if (selected) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f),
-                RoundedCornerShape(50),
+                SquircleCapsule(),
             )
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),

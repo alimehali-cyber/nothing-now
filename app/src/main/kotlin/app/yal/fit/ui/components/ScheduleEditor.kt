@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
@@ -30,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.domain.Schedule
 import app.yal.fit.i18n.Strings
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 /**
@@ -56,12 +57,12 @@ fun ScheduleEditor(
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SquircleShape(16.dp))
                         .background(if (selected) Palette.mint.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
                         .border(
                             1.dp,
                             if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f),
-                            RoundedCornerShape(16.dp),
+                            SquircleShape(16.dp),
                         )
                         .clickable(role = Role.Button) {
                             if (selected) {
@@ -93,12 +94,12 @@ fun ScheduleEditor(
                 val isPreset = sorted == preset
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(SquircleCapsule())
                         .background(if (isPreset) Palette.azure.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
                         .border(
                             1.dp,
                             if (isPreset) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
-                            RoundedCornerShape(50),
+                            SquircleCapsule(),
                         )
                         .clickable(role = Role.Button) {
                             onChange(
@@ -124,9 +125,9 @@ fun ScheduleEditor(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(SquircleShape(18.dp))
                     .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(18.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.09f), SquircleShape(18.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

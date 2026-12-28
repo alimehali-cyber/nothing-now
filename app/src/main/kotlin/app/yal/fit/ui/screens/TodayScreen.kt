@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -56,6 +55,7 @@ import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import java.time.LocalDate
 
@@ -341,9 +341,9 @@ fun TodayScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(SquircleShape(20.dp))
                     .background(Palette.amber.copy(alpha = 0.10f))
-                    .border(1.dp, Palette.amber.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+                    .border(1.dp, Palette.amber.copy(alpha = 0.25f), SquircleShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -375,7 +375,7 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
             val isToday = date == today
             val training = Schedule.sessionFor(program, date)
             val done = state.data.workouts.any { it.dateIso == iso }
-            val shape = RoundedCornerShape(16.dp)
+            val shape = SquircleShape(16.dp)
             Column(
                 Modifier
                     .weight(1f)
@@ -481,7 +481,7 @@ private fun SessionHero(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SquircleShape(16.dp))
                         .clickable { onOpenExercise(exercise.id) }
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -697,12 +697,12 @@ private fun ReadinessCard(state: AppState, plannedMinutes: Int) {
                 Row(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(SquircleShape(14.dp))
                         .background(if (selected) Palette.amber.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.04f))
                         .border(
                             1.dp,
                             if (selected) Palette.amber.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.08f),
-                            RoundedCornerShape(14.dp),
+                            SquircleShape(14.dp),
                         )
                         .padding(vertical = 8.dp)
                         .clickable { pain = value },

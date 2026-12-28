@@ -3,9 +3,13 @@ package app.yal.fit.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
@@ -42,6 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -65,6 +70,8 @@ import app.yal.fit.ui.screens.LibraryScreen
 import app.yal.fit.ui.screens.STEP_SCREENING
 import app.yal.fit.ui.screens.SessionScreen
 import app.yal.fit.ui.screens.TodayScreen
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import app.yal.fit.ui.theme.yal
 
@@ -110,9 +117,9 @@ fun AppRoot(state: AppState) {
             ) {
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(SquircleCapsule())
                         .background(Palette.amber.copy(alpha = 0.16f))
-                        .border(1.dp, Palette.amber.copy(alpha = 0.45f), RoundedCornerShape(50))
+                        .border(1.dp, Palette.amber.copy(alpha = 0.45f), SquircleCapsule())
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -304,10 +311,17 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
     ) {
         Row(
             Modifier
-                .shadow(22.dp, RoundedCornerShape(34.dp), ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.3f))
-                .clip(RoundedCornerShape(34.dp))
+                .shadow(22.dp, SquircleShape(34.dp), ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.3f))
+                .clip(SquircleShape(34.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xB80E1626), Color(0x990A101C))))
-                .border(1.dp, Brush.verticalGradient(listOf(Palette.strokeTop, Palette.strokeBottom)), RoundedCornerShape(34.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+                        start = Offset.Zero,
+                        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+                    ),
+                )
+                .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeBottom)), SquircleShape(34.dp))
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -317,11 +331,25 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                     if (selected) Palette.selectedPill else Color.Transparent,
                     label = "dockCapsule",
                 )
+                val capsuleShape = SquircleCapsule()
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    if (pressed) 0.92f else 1f,
+                    spring(dampingRatio = 0.6f, stiffness = 700f),
+                    label = "dockGel",
+                )
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(percent = 50))
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .clip(capsuleShape)
                         .background(capsule)
-                        .clickable(role = Role.Button) { onTab(index) }
+                        .border(
+                            1.dp,
+                            if (selected) Color.White.copy(alpha = 0.55f) else Color.Transparent,
+                            capsuleShape,
+                        )
+                        .clickable(interactionSource = interaction, indication = null, role = Role.Button) { onTab(index) }
                         .padding(horizontal = if (labels.size > 4) 12.dp else 16.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),

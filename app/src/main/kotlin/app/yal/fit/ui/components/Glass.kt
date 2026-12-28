@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,11 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.ui.theme.Palette
+import app.yal.fit.ui.theme.SquircleCapsule
+import app.yal.fit.ui.theme.SquircleShape
 
 // ---------------------------------------------------------------------------
 // Background
@@ -96,6 +98,25 @@ fun AuroraBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
                     radius = w * 1.0f,
                 ),
             )
+            // A soft shaft of light falling diagonally through the space.
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.05f), Color.Transparent),
+                    start = Offset(w * 0.08f, 0f),
+                    end = Offset(w * 0.72f, h * 0.52f),
+                ),
+            )
+            // Dust motes in the light: deterministic points, depth cues only.
+            for (i in 0 until 44) {
+                val fx = ((i * 37 + 11) % 100) / 100f
+                val fy = ((i * 53 + 7) % 100) / 100f
+                val r = if (i % 3 == 0) 1.7f else 1.05f
+                drawCircle(
+                    color = Color.White.copy(alpha = if (i % 4 == 0) 0.15f else 0.07f),
+                    radius = r,
+                    center = Offset(w * fx, h * fy),
+                )
+            }
             drawRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(Color.Transparent, Color(0xFF04070C).copy(alpha = 0.55f)),
@@ -117,43 +138,72 @@ fun Modifier.glass(
     corner: Dp = 30.dp,
     tint: Color = Color.Transparent,
     strong: Boolean = false,
-): Modifier = this
-    .shadow(
-        elevation = 22.dp,
-        shape = RoundedCornerShape(corner),
-        ambientColor = Color.Black.copy(alpha = 0.55f),
-        spotColor = Palette.azure.copy(alpha = 0.18f),
-    )
-    .clip(RoundedCornerShape(corner))
-    .background(
-        Brush.verticalGradient(
-            listOf(
-                (Palette.glassTop).let { if (strong) Palette.glassStrong else it },
-                Palette.glassBottom,
-            ),
-        ),
-    )
-    .background(tint)
-    .drawBehind {
-        // Specular catch-light: bright along the top edge, fading downward,
-        // the way light sits on a sheet of glass.
-        drawRoundRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Palette.specularTop, Color.Transparent),
-                startY = 0f,
-                endY = corner.toPx() * 2.4f,
-            ),
-            cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
-            style = Stroke(width = 1.2.dp.toPx()),
+): Modifier {
+    val shape = SquircleShape(corner)
+    return this
+        .shadow(
+            elevation = 24.dp,
+            shape = shape,
+            ambientColor = Color.Black.copy(alpha = 0.55f),
+            spotColor = Palette.azure.copy(alpha = 0.20f),
         )
-    }
-    .border(
-        BorderStroke(
-            1.dp,
-            Brush.verticalGradient(listOf(Palette.strokeTop, Palette.strokeBottom)),
-        ),
-        RoundedCornerShape(corner),
-    )
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    if (strong) Palette.glassStrong else Palette.glassTop,
+                    Palette.glassBottom,
+                    Palette.glassDeep,
+                ),
+            ),
+        )
+        .background(tint)
+        .drawBehind {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            if (outline is Outline.Generic) {
+                val path = outline.path
+                with(drawContext.canvas) {
+                    save()
+                    clipPath(path)
+                    // Light falling across the pane from the top-left.
+                    drawRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Palette.glassSheen, Color.Transparent),
+                            start = Offset.Zero,
+                            end = Offset(size.width * 0.72f, size.height * 0.62f),
+                        ),
+                    )
+                    // Thickness: the foot of the pane darkens like glass edge-on.
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.14f)),
+                            startY = size.height * 0.62f,
+                            endY = size.height,
+                        ),
+                    )
+                    restore()
+                }
+                // Specular rim: bright along the top edge, fading downward,
+                // the way a catch-light sits on a sheet of glass.
+                drawPath(
+                    path = path,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Palette.specularTop, Color.Transparent),
+                        startY = 0f,
+                        endY = corner.toPx() * 2.4f,
+                    ),
+                    style = Stroke(width = 1.2.dp.toPx()),
+                )
+            }
+        }
+        .border(
+            BorderStroke(
+                1.dp,
+                Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeBottom)),
+            ),
+            shape,
+        )
+}
 
 @Composable
 fun GlassCard(
@@ -189,15 +239,21 @@ fun GlassPill(
 ) {
     val fill by animateColorAsState(if (selected) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f), label = "pill")
     val stroke by animateColorAsState(if (selected) accent.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.14f), label = "pillStroke")
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = SquircleCapsule()
+    val interaction = remember { MutableInteractionSource() }
+    val scale = gelScale(interaction, 0.96f)
     Row(
         modifier
             .height(height)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
             .background(fill)
+            .background(Brush.verticalGradient(listOf(Palette.glassSheen, Color.Transparent)))
             .border(1.dp, stroke, shape)
             .then(
-                if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                } else Modifier,
             )
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -242,6 +298,17 @@ fun Label(text: String, modifier: Modifier = Modifier, color: Color = Palette.te
 // Buttons
 // ---------------------------------------------------------------------------
 
+/** Press-state squish with a jelly spring — the gel feel of a glass control. */
+@Composable
+private fun gelScale(interaction: MutableInteractionSource, pressedScale: Float): Float {
+    val pressed by interaction.collectIsPressedAsState()
+    return animateFloatAsState(
+        if (pressed) pressedScale else 1f,
+        spring(dampingRatio = 0.55f, stiffness = 620f),
+        label = "gel",
+    ).value
+}
+
 @Composable
 fun PrimaryButton(
     text: String,
@@ -251,14 +318,28 @@ fun PrimaryButton(
     accent: Color = Palette.mint,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = SquircleCapsule()
     val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, label = "buttonAlpha")
+    val interaction = remember { MutableInteractionSource() }
+    val scale = gelScale(interaction, 0.965f)
     Row(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9EFF8))))
-            .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color(0xFFFFFFFF), Color(0xFFDCE9FF)),
+                    start = Offset.Zero,
+                    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+                ),
+            )
+            .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Color.White.copy(alpha = 0.35f))), shape)
+            .then(
+                if (enabled) {
+                    Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                } else Modifier,
+            )
             .padding(horizontal = 26.dp, vertical = 15.dp)
             .graphicsAlpha(alpha),
         horizontalArrangement = Arrangement.Center,
@@ -280,13 +361,28 @@ fun SecondaryButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = SquircleCapsule()
+    val interaction = remember { MutableInteractionSource() }
+    val scale = gelScale(interaction, 0.965f)
     Row(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.20f), shape)
-            .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.13f),
+                        Color.White.copy(alpha = 0.05f),
+                        Palette.glassDeep,
+                    ),
+                ),
+            )
+            .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeBottom)), shape)
+            .then(
+                if (enabled) {
+                    Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                } else Modifier,
+            )
             .padding(horizontal = 20.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -309,13 +405,30 @@ fun RoundIconButton(
     onClick: () -> Unit,
 ) {
     val shape = CircleShape
+    val interaction = remember { MutableInteractionSource() }
+    val scale = gelScale(interaction, 0.9f)
+    val fillBrush = Brush.verticalGradient(
+        if (selected) {
+            listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.14f))
+        } else {
+            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.05f))
+        },
+    )
+    val rimBrush = Brush.verticalGradient(
+        if (selected) {
+            listOf(accent.copy(alpha = 0.85f), accent.copy(alpha = 0.35f))
+        } else {
+            listOf(Palette.glassRim, Palette.strokeBottom)
+        },
+    )
     Box(
         modifier
             .size(44.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.07f))
-            .border(1.dp, if (selected) accent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.14f), shape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+            .background(fillBrush)
+            .border(1.dp, rimBrush, shape)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = label, tint = if (selected) accent else Palette.text, modifier = Modifier.size(20.dp))
@@ -335,7 +448,7 @@ fun ChoiceTile(
     accent: Color = Palette.mint,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = SquircleShape(22.dp)
     val fill by animateColorAsState(
         if (selected) accent.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f),
         label = "tileFill",
@@ -344,13 +457,17 @@ fun ChoiceTile(
         if (selected) accent.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.10f),
         label = "tileStroke",
     )
+    val interaction = remember { MutableInteractionSource() }
+    val scale = gelScale(interaction, 0.985f)
     Column(
         modifier
             .fillMaxWidth()
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
             .background(fill)
+            .background(Brush.verticalGradient(listOf(Palette.glassSheen, Color.Transparent)))
             .border(1.dp, stroke, shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -407,9 +524,9 @@ fun StatTile(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(22.dp))
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(22.dp))
+            .clip(SquircleShape(22.dp))
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f))))
+            .border(1.dp, Color.White.copy(alpha = 0.11f), SquircleShape(22.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -438,9 +555,9 @@ fun AccentDot(color: Color, modifier: Modifier = Modifier) {
 fun Tag(text: String, color: Color = Palette.azure, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(SquircleCapsule())
             .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(percent = 50))
+            .border(1.dp, color.copy(alpha = 0.4f), SquircleCapsule())
             .padding(horizontal = 9.dp, vertical = 3.dp),
     ) {
         Text(text, style = MaterialTheme.typography.labelSmall, color = color)
@@ -453,9 +570,9 @@ fun NoteBox(text: String, modifier: Modifier = Modifier, accent: Color = Palette
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(SquircleShape(18.dp))
             .background(accent.copy(alpha = 0.09f))
-            .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
+            .border(1.dp, accent.copy(alpha = 0.22f), SquircleShape(18.dp))
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

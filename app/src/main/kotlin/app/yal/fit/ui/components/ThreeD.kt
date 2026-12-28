@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
 import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Sex
+import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import app.talktofit.exerciseplayer.Exercise
 import app.talktofit.exerciseplayer.ExercisePlayer
@@ -62,7 +62,7 @@ fun ThreeDExercise(
     var internalMuscle by remember(info.id) { mutableStateOf(muscle) }
     var failed by remember(info.id) { mutableStateOf(false) }
     val shownMuscle = if (muscle != 0) muscle else internalMuscle
-    val shape = RoundedCornerShape(corner)
+    val shape = SquircleShape(corner)
 
     Box(
         modifier
