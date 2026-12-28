@@ -112,7 +112,7 @@ class ScienceTest {
         // Single-session logic would hold 60 kg forever; three stalled
         // sessions with no rep progress step down one plate to rebuild.
         assertEquals(60f, Science.nextWeight(sessions.last(), 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
-        assertEquals(57.5f, Science.nextWeight(sessions, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
+        assertEquals(57.5f, Science.nextWeightFromSessions(sessions, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
     }
 
     @Test
@@ -122,20 +122,20 @@ class ScienceTest {
             sets(60f, 9, rir = 2),
             sets(60f, 10, rir = 2),
         )
-        assertEquals(60f, Science.nextWeight(sessions, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
+        assertEquals(60f, Science.nextWeightFromSessions(sessions, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
     }
 
     @Test
     fun plateauNeedsThreeSessionsAtTheSameLoad() {
         val twoStalled = listOf(sets(60f, 10, rir = 0), sets(60f, 10, rir = 0))
-        assertEquals(60f, Science.nextWeight(twoStalled, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
+        assertEquals(60f, Science.nextWeightFromSessions(twoStalled, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
 
         val loadChanged = listOf(
             sets(60f, 10, rir = 0),
             sets(60f, 10, rir = 0),
             sets(62.5f, 9, rir = 0),
         )
-        assertEquals(62.5f, Science.nextWeight(loadChanged, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
+        assertEquals(62.5f, Science.nextWeightFromSessions(loadChanged, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
 
         val brokeThrough = listOf(
             sets(60f, 10, rir = 0),
