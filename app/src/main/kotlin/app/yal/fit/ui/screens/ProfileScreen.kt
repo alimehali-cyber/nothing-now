@@ -61,7 +61,7 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.domain.Schedule
 import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.ui.theme.Palette
-import androidx.health.connect.client.permission.PermissionController
+import androidx.health.connect.client.PermissionController
 import kotlinx.coroutines.launch
 
 @Composable

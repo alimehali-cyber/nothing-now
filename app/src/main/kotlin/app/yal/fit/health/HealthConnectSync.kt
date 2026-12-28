@@ -1,10 +1,11 @@
 package app.yal.fit.health
 
 import android.content.Context
-import androidx.health.connect.HealthConnectClient
+import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Mass
 import app.yal.fit.data.WorkoutLog
 import java.time.Instant
@@ -67,8 +68,9 @@ object HealthConnectSync {
         val time = noonOf(dateIso)
         val record = WeightRecord(
             time = time,
-            timeZoneOffset = offsetAt(time),
+            zoneOffset = offsetAt(time),
             weight = Mass.kilograms(kg.toDouble()),
+            metadata = Metadata.manualEntry(),
         )
         runCatching { client.insertRecords(listOf(record)) }
     }
@@ -102,6 +104,7 @@ object HealthConnectSync {
             endZoneOffset = offsetAt(end),
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
             title = title,
+            metadata = Metadata.manualEntry(),
         )
         runCatching { client.insertRecords(listOf(record)) }
     }

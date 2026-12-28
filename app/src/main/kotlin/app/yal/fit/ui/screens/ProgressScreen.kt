@@ -392,8 +392,8 @@ private fun FoodLogger(state: AppState) {
     )
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FoodNumber(strings, strings.kcalLabel, kcal) { kcal = it }
-        FoodNumber(strings, strings.proteinShort + " g", protein) { protein = it }
+        FoodNumber(strings, strings.kcalLabel, kcal, Modifier.weight(1f)) { kcal = it }
+        FoodNumber(strings, strings.proteinShort + " g", protein, Modifier.weight(1f)) { protein = it }
         PrimaryButton(
             strings.add,
             modifier = Modifier.align(Alignment.CenterVertically).weight(0.8f),
@@ -484,7 +484,7 @@ private fun FoodLogger(state: AppState) {
 }
 
 @Composable
-private fun FoodNumber(strings: Strings, label: String, value: Int, onChange: (Int) -> Unit) {
+private fun FoodNumber(strings: Strings, label: String, value: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
     BasicTextField(
         value = if (value == 0) "" else value.toString(),
         onValueChange = { v -> onChange(v.filter { it.isDigit() }.take(5).toIntOrNull() ?: 0) },
@@ -492,8 +492,7 @@ private fun FoodNumber(strings: Strings, label: String, value: Int, onChange: (I
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
         cursorBrush = SolidColor(Palette.mint),
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .background(Color.White.copy(alpha = 0.06f))
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
