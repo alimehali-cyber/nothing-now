@@ -376,6 +376,7 @@ class RoomPersistenceTest {
             note = workout.note,
             skippedExerciseIds = workout.skippedExerciseIds,
             partial = workout.partial,
+            focus = workout.focus,
         )
         try {
             db.workoutDao().insertWorkoutWithSets(entity, entities)
