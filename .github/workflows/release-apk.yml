@@ -3,7 +3,7 @@ name: Release APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, arena/cab4f48e-nothing-now]
+    branches: [main, arena/cab4f48e-nothing-now, arena/516661c1-nothing-now]
     paths-ignore:
       - "**/*.md"
       - "docs/**"
