@@ -73,6 +73,7 @@ import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.NoteBox
 import app.yal.fit.ui.components.PrimaryButton
+import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.RoundIconButton
 import app.yal.fit.ui.components.Tag
@@ -176,9 +177,29 @@ fun SessionScreen(
         }
     }
 
-    val baseItem = day.items.getOrNull(itemIndex)
+    // Today's readiness check-in (Phase 5): poor sleep/soreness eases the
+    // target RIR, and short-on-time drops optional items first (the
+    // Planner's drop order). Derived from today's entry on every
+    // recomposition, so a resumed draft — same day, same entry — lands on
+    // the same item list.
+    val readinessEntry = state.data.readinessEntries.firstOrNull { it.dateIso == Schedule.iso(Schedule.today()) }
+    val readiness = Science.readinessAdvice(readinessEntry, day.minutes)
+    val availableMinutes = readinessEntry?.availableMinutes
+    val sessionItems = if (readiness?.shortOnTime == true && availableMinutes != null) {
+        Science.shortSessionItems(day.items, availableMinutes)
+    } else {
+        day.items
+    }
+
+    val baseItem = sessionItems.getOrNull(itemIndex)
     val item = baseItem?.let { base ->
-        swapOverrides[itemIndex]?.let { base.copy(exerciseId = it) } ?: base
+        val swapped = swapOverrides[itemIndex]?.let { base.copy(exerciseId = it) } ?: base
+        val bump = readiness?.rirBump ?: 0
+        if (bump > 0 && swapped.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
+            swapped.copy(rir = minOf(4, swapped.rir + bump))
+        } else {
+            swapped
+        }
     }
     val info = item?.let { library.find(it.exerciseId) }
     fun effSetsOf(it: ProgramItem): Int =
@@ -187,6 +208,27 @@ fun SessionScreen(
         } else it.sets
     // Deload weeks actually take half the sets (see Science.setsForWeek).
     val effectiveSets = item?.let { effSetsOf(it) } ?: 0
+
+    // Cardio minutes actually done (Phase 5): the stepper starts at the
+    // planned minutes; completing the block logs what was really done —
+    // once per card visit, so Back-and-return never double-logs — and
+    // only then moves on. Logged immediately, like a set, so the minutes
+    // survive even if the rest of the session is abandoned.
+    val cardioLoggedAt = remember(dayIndex) {
+        mutableStateMapOf<Int, Int>().apply {
+            // A resumed draft sits past any cardio block already completed
+            // (or skipped) before the interruption: seed those indices so
+            // backing into the block after a resume cannot log twice.
+            if (savedDraft != null) {
+                sessionItems.forEachIndexed { index, sessionItem ->
+                    if (sessionItem.role == ItemRole.CARDIO && index < savedDraft.itemIndex) {
+                        put(index, sessionItem.minutes)
+                    }
+                }
+            }
+        }
+    }
+    var cardioMinutes by remember(dayIndex) { mutableIntStateOf(0) }
 
     // A new movement starts with sensible numbers again. Returning to a
     // movement already trained in this session (Back button) resumes after
@@ -217,7 +259,7 @@ fun SessionScreen(
     }
 
     fun nextItem() {
-        if (itemIndex < day.items.lastIndex) {
+        if (itemIndex < sessionItems.lastIndex) {
             itemIndex += 1
             resting = false
             restLeft = 0
@@ -226,11 +268,23 @@ fun SessionScreen(
         }
     }
 
+    fun completeCardio() {
+        if (itemIndex !in cardioLoggedAt) {
+            if (cardioMinutes > 0) state.logCardio(cardioMinutes)
+            cardioLoggedAt[itemIndex] = cardioMinutes
+        }
+        nextItem()
+    }
+
     fun logSet() {
         val current = item ?: return
         val exercise = info ?: return
-        if (current.role == ItemRole.WARMUP || current.role == ItemRole.COOLDOWN || current.role == ItemRole.CARDIO) {
+        if (current.role == ItemRole.WARMUP || current.role == ItemRole.COOLDOWN) {
             nextItem()
+            return
+        }
+        if (current.role == ItemRole.CARDIO) {
+            completeCardio()
             return
         }
         val loggedRir = when (rirChoice) {
@@ -306,7 +360,7 @@ fun SessionScreen(
             Column(Modifier.weight(1f)) {
                 Text(strings.focusName(day.focus), style = MaterialTheme.typography.titleLarge, color = Palette.text)
                 Text(
-                    strings.weekOf(week, program.weeks) + " · " + strings.exerciseAt((itemIndex + 1).coerceAtMost(day.items.size), day.items.size),
+                    strings.weekOf(week, program.weeks) + " · " + strings.exerciseAt((itemIndex + 1).coerceAtMost(sessionItems.size), sessionItems.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = Palette.textQuiet,
                 )
@@ -315,7 +369,7 @@ fun SessionScreen(
         }
 
         if (finished) {
-            val prescribedTotal = day.items
+            val prescribedTotal = sessionItems
                 .filter { it.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE) }
                 .sumOf { effSetsOf(it) }
             val partialNow = skippedExercises.isNotEmpty() || entries.size < prescribedTotal
@@ -362,6 +416,22 @@ fun SessionScreen(
         if (item == null || info == null) {
             Quiet(strings.loadError)
             return@Column
+        }
+
+        // --- today's check-in, applied (Phase 5)
+        readiness?.let { advice ->
+            if (advice.rirBump > 0) {
+                NoteBox(strings.readinessEasedBody(advice.rirBump), accent = Palette.amber)
+            }
+            if (advice.shortOnTime) {
+                NoteBox(
+                    strings.readinessShortBody(availableMinutes ?: day.minutes, day.minutes),
+                    accent = Palette.azure,
+                )
+            }
+            if (advice.jointPain) {
+                NoteBox(strings.readinessPainBody, accent = Palette.coral)
+            }
         }
 
         // --- the body, live
@@ -477,10 +547,18 @@ fun SessionScreen(
         } else if (item.role == ItemRole.CARDIO) {
             GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
                 Text(strings.cardioBlock, style = MaterialTheme.typography.titleMedium, color = Palette.text)
-                Spacer(Modifier.height(4.dp))
-                Quiet(strings.minutes(item.minutes))
+                Spacer(Modifier.height(10.dp))
+                Stepper(
+                    label = strings.cardioBlock,
+                    value = strings.minutes(cardioMinutes),
+                    modifier = Modifier.fillMaxWidth(),
+                    onMinus = { if (cardioMinutes > 0) cardioMinutes -= 1 },
+                    onPlus = { if (cardioMinutes < 600) cardioMinutes += 1 },
+                )
             }
-            PrimaryButton(strings.done, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.Check, onClick = { nextItem() })
+            PrimaryButton(strings.done, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.Check, onClick = { completeCardio() })
+            Spacer(Modifier.height(8.dp))
+            SecondaryButton(strings.skipExercise, modifier = Modifier.fillMaxWidth()) { nextItem() }
         } else {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -687,7 +765,7 @@ fun SessionScreen(
                 original = currentInfo,
                 pool = library.all,
                 profile = profile,
-                alreadyInSession = day.items.map { it.exerciseId }.toSet(),
+                alreadyInSession = sessionItems.map { it.exerciseId }.toSet(),
                 historyIds = state.data.workouts.flatMap { log -> log.sets.map { it.exerciseId } }.toSet(),
             )
             AlertDialog(
@@ -764,7 +842,7 @@ private fun SmallAction(label: String, modifier: Modifier = Modifier, onClick: (
 }
 
 @Composable
-private fun Stepper(
+fun Stepper(
     label: String,
     value: String,
     modifier: Modifier = Modifier,

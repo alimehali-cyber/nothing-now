@@ -36,7 +36,7 @@ appraisal still required before it changes behaviour.
 | AndroidX Room release notes | Version compatibility (Kotlin/AGP/Gradle/KSP), Gradle plugin, schema export | Version pins in `gradle/libs.versions.toml` (Room 2.6.1 + KSP 2.0.21-1.0.28 for Kotlin 2.0.21) | Appraised |
 | Kotlin KSP documentation & releases (kotlinlang.org, github.com/google/ksp) | Annotation processing for Room | Processor pinning matched to Kotlin 2.0.21 | Appraised |
 | Robolectric compatibility table (robolectric.org) | JVM Android-framework tests | 4.14.1 @ SDK 35 on JDK 17 for Room persistence tests (4.16/SDK 36 needs JDK 21) | Appraised |
-| Android Health Connect documentation | Exercise/weight/sleep/step data APIs | Existing optional write-sync; read features are Phase 5, permission-gated | Roadmap-noted |
+| Android Health Connect documentation | Exercise/weight/sleep data APIs | Write-sync (workouts/weight) plus Phase 5 permission-gated reads: last night's sleep for the check-in, other apps' exercise minutes for cardio (own sessions excluded) | Implemented (Phase 5) |
 | Android architecture / data-layer guidance | Layering (data ← domain ← presentation) | `data/` Room layer behind existing `AppData` snapshot; AppState API unchanged | Appraised |
 
 ## Implementation-pattern repositories (study, do not copy blindly)

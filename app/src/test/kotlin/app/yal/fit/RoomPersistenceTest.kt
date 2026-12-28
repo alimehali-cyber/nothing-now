@@ -6,6 +6,7 @@ import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.AppData
 import app.yal.fit.data.BodyType
 import app.yal.fit.data.Calibration
+import app.yal.fit.data.CardioEntry
 import app.yal.fit.data.CardioPlan
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.EquipmentAccess
@@ -21,6 +22,7 @@ import app.yal.fit.data.NutritionPlan
 import app.yal.fit.data.Outlook
 import app.yal.fit.data.Program
 import app.yal.fit.data.ProgramItem
+import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.Screening
 import app.yal.fit.data.ScreeningAnswer
 import app.yal.fit.data.SessionSkip
@@ -248,6 +250,24 @@ class RoomPersistenceTest {
         val replaced = repo.observeSnapshot().first().profile
         assertEquals(listOf("back-squat"), replaced?.excludedExerciseIds)
         assertEquals(mapOf("back-squat" to "goblet-squat"), replaced?.exerciseSubstitutes)
+    }
+
+    @Test
+    fun readinessAndCardioSurviveReplaceAll() = runBlocking {
+        val readiness = listOf(
+            ReadinessEntry(
+                dateIso = "2026-01-25",
+                sleepMinutes = 420,
+                soreness = 3,
+                availableMinutes = 45,
+                jointPain = true,
+            ),
+        )
+        val cardio = listOf(CardioEntry(id = "c1", dateIso = "2026-01-25", minutes = 20))
+        repo.replaceAll(AppData(readinessEntries = readiness, cardioEntries = cardio))
+        val loaded = repo.observeSnapshot().first()
+        assertEquals(readiness, loaded.readinessEntries)
+        assertEquals(cardio, loaded.cardioEntries)
     }
 
     @Test

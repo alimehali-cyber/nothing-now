@@ -2,15 +2,19 @@ package app.yal.fit
 
 import app.yal.fit.data.Bi
 import app.yal.fit.data.BiList
+import app.yal.fit.data.CardioEntry
 import app.yal.fit.data.Equip
 import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Experience
 import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.Goal
+import app.yal.fit.data.ItemRole
 import app.yal.fit.data.Kind
 import app.yal.fit.data.Level
 import app.yal.fit.data.MuscleShare
 import app.yal.fit.data.Pattern
+import app.yal.fit.data.ProgramItem
+import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.SetEntry
 import app.yal.fit.data.UserProfile
@@ -626,6 +630,116 @@ class ScienceTest {
             "step-only calories ${stepOnly.calories} should be below measured ${adjusted.calories}",
             stepOnly.calories < adjusted.calories,
         )
+    }
+
+    @Test
+    fun readinessAdviceIsNullWithoutCheckIn() {
+        assertNull(Science.readinessAdvice(null, plannedMinutes = 60))
+    }
+
+    @Test
+    fun readinessAdviceEasesForPoorSleepOrSoreness() {
+        val today = "2026-01-25"
+        val poorSleep = Science.readinessAdvice(ReadinessEntry(today, sleepMinutes = 300), 60)!!
+        assertTrue(poorSleep.poorSleep)
+        assertEquals(1, poorSleep.rirBump)
+
+        val sore = Science.readinessAdvice(ReadinessEntry(today, sleepMinutes = 480, soreness = 4), 60)!!
+        assertTrue(sore.verySore)
+        assertEquals(1, sore.rirBump)
+
+        val both = Science.readinessAdvice(ReadinessEntry(today, sleepMinutes = 300, soreness = 5), 60)!!
+        assertEquals(2, both.rirBump)
+
+        val good = Science.readinessAdvice(ReadinessEntry(today, sleepMinutes = 480, soreness = 2), 60)!!
+        assertFalse(good.poorSleep)
+        assertFalse(good.verySore)
+        assertEquals(0, good.rirBump)
+
+        // Out-of-range stored values are clamped, never trusted as-is.
+        val wild = Science.readinessAdvice(ReadinessEntry(today, sleepMinutes = -10, soreness = 99), 60)!!
+        assertTrue(wild.poorSleep)
+        assertTrue(wild.verySore)
+        assertEquals(2, wild.rirBump)
+    }
+
+    @Test
+    fun readinessAdviceShortOnTimeAndPain() {
+        val today = "2026-01-25"
+        val short = Science.readinessAdvice(ReadinessEntry(today, availableMinutes = 45, jointPain = true), 60)!!
+        assertTrue(short.shortOnTime)
+        assertTrue(short.jointPain)
+
+        val exactlyPlanned = Science.readinessAdvice(ReadinessEntry(today, availableMinutes = 60), 60)!!
+        assertFalse(exactlyPlanned.shortOnTime)
+
+        val unknown = Science.readinessAdvice(ReadinessEntry(today), 60)!!
+        assertFalse(unknown.shortOnTime)
+        assertFalse(unknown.jointPain)
+    }
+
+    private fun sessionItem(role: ItemRole, sets: Int = 3, restSec: Int = 90, minutes: Int = 0) =
+        ProgramItem(
+            exerciseId = role.name.lowercase(),
+            role = role,
+            sets = sets,
+            repLow = 8,
+            repHigh = 12,
+            restSec = restSec,
+            rir = 2,
+            minutes = minutes,
+        )
+
+    @Test
+    fun shortSessionItemsDropsOptionalWorkInPlannerOrder() {
+        // Costs (Science.itemMinutes): MAIN 13.9, SECONDARY 9.2, each
+        // ACCESSORY 7.7, CORE 6.2, CARDIO 12 — total ≈ 56.7 min.
+        val items = listOf(
+            sessionItem(ItemRole.WARMUP, sets = 1, restSec = 45),
+            sessionItem(ItemRole.MAIN, sets = 4, restSec = 150),
+            sessionItem(ItemRole.SECONDARY, sets = 3, restSec = 120),
+            sessionItem(ItemRole.ACCESSORY, sets = 3, restSec = 90),
+            sessionItem(ItemRole.ACCESSORY, sets = 3, restSec = 90),
+            sessionItem(ItemRole.CORE, sets = 3, restSec = 60),
+            sessionItem(ItemRole.COOLDOWN, sets = 1, restSec = 45),
+            sessionItem(ItemRole.CARDIO, sets = 1, restSec = 0, minutes = 12),
+        )
+        fun roles(available: Int) = Science.shortSessionItems(items, available).map { it.role }
+
+        // 52 min: only the trailing CORE goes.
+        assertEquals(
+            listOf(ItemRole.WARMUP, ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.ACCESSORY, ItemRole.COOLDOWN, ItemRole.CARDIO),
+            roles(52),
+        )
+        // 40 min: CORE and both ACCESSORYs go; SECONDARY stays.
+        assertEquals(
+            listOf(ItemRole.WARMUP, ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.COOLDOWN, ItemRole.CARDIO),
+            roles(40),
+        )
+        // 5 min: every optional item goes; MAIN and CARDIO always stay.
+        assertEquals(
+            listOf(ItemRole.WARMUP, ItemRole.MAIN, ItemRole.COOLDOWN, ItemRole.CARDIO),
+            roles(5),
+        )
+        // No fitting needed: unchanged.
+        assertEquals(items.map { it.role }, roles(120))
+    }
+
+    @Test
+    fun cardioMinutesInWindowCountsLoggedDaysOnly() {
+        val today = LocalDate.of(2026, 1, 28)
+        val entries = listOf(
+            CardioEntry("a", "2026-01-28", 20),
+            CardioEntry("b", "2026-01-22", 15), // first day of the 7-day window
+            CardioEntry("c", "2026-01-21", 10), // just outside
+            CardioEntry("d", "2026-01-29", 99), // future
+            CardioEntry("e", "2026-01-27", -5), // invalid
+            CardioEntry("f", "not-a-date", 50), // unparseable
+            CardioEntry("g", "2026-01-25", 0), // zero
+        )
+        assertEquals(35, Science.cardioMinutesInWindow(entries, today, windowDays = 7))
+        assertEquals(20, Science.cardioMinutesInWindow(entries, today, windowDays = 1))
+        assertEquals(0, Science.cardioMinutesInWindow(entries, today, windowDays = 0))
     }
 
     @Test

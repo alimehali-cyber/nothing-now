@@ -385,6 +385,27 @@ interface Strings {
     ): String
     fun proteinPerMealBody(grams: Int): String
     fun nutritionAdjustedBody(shiftKcal: Int): String
+    val readinessTitle: String
+    val readinessBody: String
+    val readinessSleepLabel: String
+    val readinessSorenessLabel: String
+    val readinessTimeLabel: String
+    val readinessPainLabel: String
+    val readinessPainYes: String
+    val readinessPainNo: String
+    fun durationHM(minutes: Int): String
+    fun readinessEasedBody(rirBump: Int): String
+    fun readinessShortBody(availableMinutes: Int, plannedMinutes: Int): String
+    val readinessPainBody: String
+    val healthSleepButton: String
+    val healthSleepUnavailable: String
+    val cardioTodayTitle: String
+    fun cardioTodayBody(minutes: Int): String
+    val cardioAddLabel: String
+    val cardioWeekTitle: String
+    fun cardioWeekBody(actualMinutes: Int, targetMinutes: Int): String
+    val cardioImportButton: String
+    fun cardioImportedBody(days: Int): String
     val foodAddLabel: String
     val foodNameHint: String
     val kcalLabel: String
@@ -960,6 +981,38 @@ class FaStrings : Strings {
         "آن را در حدود سه وعده تقسیم کنید: هر وعده تقریباً ${n(grams)} گرم پروتئین."
     override fun nutritionAdjustedBody(shiftKcal: Int) =
         "بر اساس روند وزن و خوراک ثبت‌شده تنظیم شده است: ${if (shiftKcal > 0) "+" else "−"}${n(abs(shiftKcal))} کالری در روز نسبت به برآورد اول."
+    override val readinessTitle = "آمادگی امروز"
+    override val readinessBody = "سی ثانیه: دیشب چقدر خوابیدی، عضلات چقدر کوفته‌اند و امروز واقعاً چقدر وقت داری؟ برنامه عوض نمی‌شود؛ فقط روز در صورت نیاز آسان‌تر یا کوتاه‌تر می‌شود."
+    override val readinessSleepLabel = "خواب دیشب"
+    override val readinessSorenessLabel = "کوفتگی عضلات (۱ تا ۵)"
+    override val readinessTimeLabel = "وقت موجود امروز"
+    override val readinessPainLabel = "یک مفصل درد می‌کند؟"
+    override val readinessPainYes = "بله"
+    override val readinessPainNo = "نه"
+    override fun durationHM(minutes: Int): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h <= 0 -> "${n(m)} دقیقه"
+            m == 0 -> "${n(h)} ساعت"
+            else -> "${n(h)} ساعت و ${n(m)} دقیقه"
+        }
+    }
+    override fun readinessEasedBody(rirBump: Int) =
+        "خواب کم یا کوفتگی زیاد: ست‌های امروز را با حدود ${n(rirBump)} تکرار اضافه در ذخیره تمام کن (RIR بیشتر). وزن‌های برنامه همان قبلی می‌مانند؛ فقط تلاش امروز سبک‌تر است."
+    override fun readinessShortBody(availableMinutes: Int, plannedMinutes: Int) =
+        "امروز فقط ${n(availableMinutes)} دقیقه وقت داری و جلسه ${n(plannedMinutes)} دقیقه برنامه‌ریزی شده است: حرکت‌های اصلی می‌مانند و تمرین‌های کمکی و میان‌تنه اول حذف می‌شوند."
+    override val readinessPainBody = "مفصل دردناک: نسخه‌ی بدون درد حرکت‌ها را انتخاب کن (تعویض درون جلسه هست) و هر حرکت تیز و دردناک را متوقف کن."
+    override val healthSleepButton = "خواب دیشب از Health Connect"
+    override val healthSleepUnavailable = "خواب دیشبی در Health Connect پیدا نشد."
+    override val cardioTodayTitle = "کاردیوی امروز"
+    override fun cardioTodayBody(minutes: Int) = "امروز ${n(minutes)} دقیقه کاردیو ثبت شده است."
+    override val cardioAddLabel = "ثبت کاردیو"
+    override val cardioWeekTitle = "کاردیو در روزهای گذشته"
+    override fun cardioWeekBody(actualMinutes: Int, targetMinutes: Int) =
+        "در ${n(7)} روز گذشته ${n(actualMinutes)} دقیقه از هدف ${n(targetMinutes)} دقیقه‌ای ثبت شده است."
+    override val cardioImportButton = "وارد کردن تمرین‌های اپ‌های دیگر"
+    override fun cardioImportedBody(days: Int) = "${n(days)} روز از Health Connect وارد شد."
     override val foodAddLabel = "افزودن غذا"
     override val foodNameHint = "نام غذا…"
     override val kcalLabel = "کالری"
@@ -1005,10 +1058,10 @@ class FaStrings : Strings {
     override val exportFileButton = "ذخیره فایل پشتیبان"
     override val importFileButton = "بارگذاری از فایل"
     override val healthTitle = "اتصال به Health Connect"
-    override val healthBody = "اگر اجازه بدهی، تمرین‌های تمام‌شده و وزنت به Health Connect فرستاده می‌شود تا در اپ سلامت گوشی هم دیده شود. هیچ‌چیز از آن خوانده نمی‌شود."
+    override val healthBody = "اگر اجازه بدهی، تمرین‌های تمام‌شده و وزنت در Health Connect نوشته می‌شود تا در اپ سلامت گوشی هم دیده شود. اگر خواندن را هم اجازه بدهی، یال می‌تواند خواب دیشب و تمرین‌های اپ‌های دیگر را — فقط وقتی خودت وارد کردن را بزنی — وارد کند. هیچ داده‌ای از گوشی بیرون نمی‌رود."
     override val healthUnavailable = "Health Connect روی این گوشی در دسترس نیست."
     override val healthConnect = "اتصال و اجازه"
-    override val healthConnected = "متصل است؛ تمرین‌ها و وزن همگام می‌شوند."
+    override val healthConnected = "متصل است؛ تمرین و وزن همگام می‌شود و خواب و تمرین اپ‌های دیگر قابل وارد کردن است."
     override val healthDisconnect = "قطع همگام‌سازی"
     override val healthDenied = "اجازه داده نشد. بعداً از تنظیمات Health Connect هم می‌توانی اجازه بدهی."
 

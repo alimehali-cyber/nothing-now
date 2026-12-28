@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ import app.yal.fit.AppState
 import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.ItemRole
+import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.domain.ScreeningLogic
@@ -191,6 +193,13 @@ fun TodayScreen(
             )
         }
 
+        // --- readiness check-in: before the session, so today's entry can
+        // ease the effort (RIR) or shorten the session (Phase 5).
+        ReadinessCard(
+            state = state,
+            plannedMinutes = heroDay?.minutes ?: profile.minutesPerSession,
+        )
+
         // --- today
         if (skippedToday && !doneToday) {
             SkippedTodayCard(state = state, onUndo = { state.removeSkip(todayIso) })
@@ -215,6 +224,9 @@ fun TodayScreen(
         if (layoffDays != null && layoffDays > 21 && !doneToday && !skippedToday) {
             NoteBox(strings.layoffBody(layoffDays), accent = Palette.azure)
         }
+
+        // --- cardio outside the session block (a walk counts)
+        CardioTodayCard(state = state)
 
         // --- health screening status
         when (ScreeningLogic.outcome(profile.screening)) {
@@ -560,5 +572,171 @@ private fun NextSessionCard(state: AppState, today: LocalDate, onStart: (Int) ->
         Text(names.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textSoft)
         Spacer(Modifier.height(14.dp))
         SecondaryButton(strings.startGuided, modifier = Modifier.fillMaxWidth()) { onStart(next.second.index) }
+    }
+}
+
+/**
+ * The 30-second morning check-in (Phase 5). The form starts from today's
+ * saved entry when there is one; Save replaces it. Advice lines below the
+ * form always reflect the *saved* entry, never half-typed values. The
+ * Health Connect button (shown only when sync is on) pre-fills sleep from
+ * last night's recorded session; failure just leaves the stepper alone.
+ */
+@Composable
+private fun ReadinessCard(state: AppState, plannedMinutes: Int) {
+    val strings = state.strings
+    val todayIso = Schedule.iso(Schedule.today())
+    val saved = state.data.readinessEntries.firstOrNull { it.dateIso == todayIso }
+    var sleepMinutes by remember(todayIso) { mutableIntStateOf(saved?.sleepMinutes ?: 420) }
+    var soreness by remember(todayIso) { mutableIntStateOf(saved?.soreness ?: 2) }
+    var available by remember(todayIso) { mutableIntStateOf(saved?.availableMinutes ?: plannedMinutes.coerceAtLeast(10)) }
+    var pain by remember(todayIso) { mutableStateOf(saved?.jointPain ?: false) }
+    var sleepUnavailable by remember(todayIso) { mutableStateOf(false) }
+    val advice = Science.readinessAdvice(saved, plannedMinutes)
+
+    GlassCard {
+        Text(strings.readinessTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.readinessBody)
+        Spacer(Modifier.height(12.dp))
+        Stepper(
+            label = strings.readinessSleepLabel,
+            value = strings.durationHM(sleepMinutes),
+            modifier = Modifier.fillMaxWidth(),
+            onMinus = { sleepMinutes = (sleepMinutes - 30).coerceAtLeast(0) },
+            onPlus = { sleepMinutes = (sleepMinutes + 30).coerceAtMost(720) },
+        )
+        Spacer(Modifier.height(10.dp))
+        Stepper(
+            label = strings.readinessSorenessLabel,
+            value = strings.n(soreness),
+            modifier = Modifier.fillMaxWidth(),
+            onMinus = { soreness = (soreness - 1).coerceAtLeast(1) },
+            onPlus = { soreness = (soreness + 1).coerceAtMost(5) },
+        )
+        Spacer(Modifier.height(10.dp))
+        Stepper(
+            label = strings.readinessTimeLabel,
+            value = strings.durationHM(available),
+            modifier = Modifier.fillMaxWidth(),
+            onMinus = { available = (available - 10).coerceAtLeast(10) },
+            onPlus = { available = (available + 10).coerceAtMost(360) },
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(strings.readinessPainLabel, style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(false to strings.readinessPainNo, true to strings.readinessPainYes).forEach { (value, label) ->
+                val selected = pain == value
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Palette.amber.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.04f))
+                        .border(
+                            1.dp,
+                            if (selected) Palette.amber.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.08f),
+                            RoundedCornerShape(14.dp),
+                        )
+                        .padding(vertical = 8.dp)
+                        .clickable { pain = value },
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) Palette.amber else Palette.textSoft,
+                    )
+                }
+            }
+        }
+        if (state.data.healthConnectEnabled) {
+            Spacer(Modifier.height(10.dp))
+            SecondaryButton(strings.healthSleepButton, modifier = Modifier.fillMaxWidth()) {
+                state.fetchLastNightSleep { minutes ->
+                    if (minutes != null) {
+                        sleepMinutes = minutes.coerceIn(0, 720)
+                        sleepUnavailable = false
+                    } else {
+                        sleepUnavailable = true
+                    }
+                }
+            }
+            if (sleepUnavailable) {
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.healthSleepUnavailable)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        PrimaryButton(strings.save, modifier = Modifier.fillMaxWidth()) {
+            state.saveReadiness(
+                ReadinessEntry(
+                    dateIso = todayIso,
+                    sleepMinutes = sleepMinutes,
+                    soreness = soreness,
+                    availableMinutes = available,
+                    jointPain = pain,
+                ),
+            )
+        }
+        advice?.let { savedAdvice ->
+            if (savedAdvice.rirBump > 0) {
+                Spacer(Modifier.height(10.dp))
+                Quiet(strings.readinessEasedBody(savedAdvice.rirBump))
+            }
+            if (savedAdvice.shortOnTime) {
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.readinessShortBody(saved?.availableMinutes ?: plannedMinutes, plannedMinutes))
+            }
+            if (savedAdvice.jointPain) {
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.readinessPainBody)
+            }
+        }
+    }
+}
+
+/**
+ * Cardio done outside a session's cardio block (Phase 5): a walk, a ride,
+ * anything the plan's brisk-walk note counts. Today's entries can be
+ * removed again; the weekly total lives in Progress.
+ */
+@Composable
+private fun CardioTodayCard(state: AppState) {
+    val strings = state.strings
+    val today = Schedule.today()
+    val todayIso = Schedule.iso(today)
+    val todaysEntries = state.data.cardioEntries.filter { it.dateIso == todayIso }
+    val todayMinutes = Science.cardioMinutesInWindow(state.data.cardioEntries, today, windowDays = 1)
+    var addMinutes by remember(todayIso) { mutableIntStateOf(20) }
+
+    GlassCard {
+        Text(strings.cardioTodayTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.cardioTodayBody(todayMinutes))
+        Spacer(Modifier.height(10.dp))
+        Stepper(
+            label = strings.cardioBlock,
+            value = strings.minutes(addMinutes),
+            modifier = Modifier.fillMaxWidth(),
+            onMinus = { addMinutes = (addMinutes - 5).coerceAtLeast(0) },
+            onPlus = { addMinutes = (addMinutes + 5).coerceAtMost(300) },
+        )
+        Spacer(Modifier.height(10.dp))
+        PrimaryButton(strings.cardioAddLabel, modifier = Modifier.fillMaxWidth()) {
+            if (addMinutes > 0) state.logCardio(addMinutes)
+        }
+        todaysEntries.forEach { entry ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(strings.minutes(entry.minutes), style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { state.removeCardio(entry.id) }) {
+                    Text(strings.removeLabel, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+                }
+            }
+        }
     }
 }

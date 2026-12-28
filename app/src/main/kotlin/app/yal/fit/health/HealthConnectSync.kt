@@ -15,13 +15,17 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * One-way sync to Health Connect: finished workouts and body weight, written
- * only when the user turned sync on and granted the two write permissions.
+ * Sync to Health Connect: finished workouts and body weight are written,
+ * and — only when the user also granted the two read permissions — sleep
+ * sessions and exercise sessions from *other* apps are read back to fill
+ * the readiness check-in and the cardio log (Phase 5). YAL's own written
+ * sessions are excluded from reads by package name so nothing counts twice.
+ * Nothing is ever sent anywhere else; Health Connect is on-device.
  *
  * Everything fails silently on purpose. Health Connect may not exist on the
  * phone (below Android 14 it is a separate app), the user may revoke access
  * in system settings at any time, and a revoked permission must never break
- * logging a workout. The app reads nothing back.
+ * logging a workout.
  *
  * Uses connect-client 1.1.0 (stable), which is why the project builds with
  * compileSdk 36 / AGP 8.9.1: 1.1.0 is the first stable release — there never
@@ -33,6 +37,12 @@ object HealthConnectSync {
     val writePermissions: Set<String> = setOf(
         HealthPermission.getWritePermission(ExerciseSessionRecord::class),
         HealthPermission.getWritePermission(WeightRecord::class),
+    )
+
+    /** Optional reads (Phase 5): last night's sleep and other apps' exercise. */
+    val readPermissions: Set<String> = setOf(
+        HealthPermission.getReadPermission(SleepSessionRecord::class),
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
     )
 
     fun sdkAvailable(context: Context): Boolean =
@@ -107,5 +117,64 @@ object HealthConnectSync {
             metadata = Metadata.manualEntry(),
         )
         runCatching { client.insertRecords(listOf(record)) }
+    }
+
+    /**
+     * Minutes asleep in the night ending today (the window runs from noon
+     * yesterday to noon today, covering any normal bedtime). Sums whole
+     * sleep sessions found there; null when Health Connect is unavailable,
+     * the read permission was not granted, or nothing was recorded — the
+     * check-in form simply keeps whatever the person typed.
+     */
+    suspend fun readLastNightSleepMinutes(context: Context, today: LocalDate = LocalDate.now()): Int? {
+        val client = client(context) ?: return null
+        if (!grantedPermissions(context).containsAll(readPermissions)) return null
+        val zone = ZoneId.systemDefault()
+        val from = today.minusDays(1).atTime(LocalTime.NOON).atZone(zone).toInstant()
+        val to = today.atTime(LocalTime.NOON).atZone(zone).toInstant()
+        val records = runCatching {
+            client.readRecords(
+                ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(from, to)),
+            ).records
+        }.getOrNull() ?: return null
+        val totalMinutes = records.sumOf { record ->
+            java.time.Duration.between(record.startTime, record.endTime).toMinutes()
+        }
+        val capped = totalMinutes.coerceIn(0, 16 * 60)
+        return capped.takeIf { it > 0 }?.toInt()
+    }
+
+    /**
+     * Exercise minutes per day from *other* apps over [from]..[to]. YAL's
+     * own written sessions are excluded by package name. Empty map when
+     * unavailable, not granted, or nothing was recorded.
+     */
+    suspend fun readExerciseMinutesByDay(
+        context: Context,
+        from: LocalDate,
+        to: LocalDate,
+    ): Map<String, Int> {
+        val client = client(context) ?: return emptyMap()
+        if (!grantedPermissions(context).containsAll(readPermissions)) return emptyMap()
+        val zone = ZoneId.systemDefault()
+        val start = from.atStartOfDay(zone).toInstant()
+        val end = to.plusDays(1).atStartOfDay(zone).toInstant()
+        val records = runCatching {
+            client.readRecords(
+                ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(start, end)),
+            ).records
+        }.getOrNull() ?: return emptyMap()
+        val byDay = mutableMapOf<String, Long>()
+        for (record in records) {
+            if (record.metadata.dataOrigin.packageName == context.packageName) continue
+            val date = record.startTime.atZone(zone).toLocalDate()
+            if (date.isBefore(from) || date.isAfter(to)) continue
+            val minutes = java.time.Duration.between(record.startTime, record.endTime).toMinutes()
+            if (minutes > 0) {
+                val key = date.toString()
+                byDay[key] = (byDay[key] ?: 0L) + minutes
+            }
+        }
+        return byDay.mapValues { (_, minutes) -> minutes.toInt() }
     }
 }

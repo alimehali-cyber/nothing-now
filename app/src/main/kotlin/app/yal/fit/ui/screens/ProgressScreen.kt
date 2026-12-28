@@ -105,6 +105,8 @@ fun ProgressScreen(state: AppState) {
     val todayKcal = todayFood.sumOf { it.kcal }
     val todayProtein = todayFood.sumOf { it.proteinG }
     val nutritionSummary = Science.nutritionSummary(profile, state.data.foodEntries, weights, today)
+    val cardioWeekMinutes = Science.cardioMinutesInWindow(state.data.cardioEntries, today, windowDays = 7)
+    var cardioImportNote by remember { mutableStateOf<Int?>(null) }
     val library = state.library
     val trainingLoad = Science.trainingLoad(workouts, today)
     val e1rms = workouts.flatMap { it.sets }
@@ -267,6 +269,23 @@ fun ProgressScreen(state: AppState) {
                         summary.proteinTargetG,
                     ),
                 )
+            }
+        }
+
+        // --- cardio adherence (Phase 5): logged minutes, last 7 days
+        GlassCard {
+            SectionTitle(strings.cardioWeekTitle)
+            Spacer(Modifier.height(6.dp))
+            Quiet(strings.cardioWeekBody(cardioWeekMinutes, program.cardio.weeklyMinutes))
+            if (state.data.healthConnectEnabled) {
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton(strings.cardioImportButton, modifier = Modifier.fillMaxWidth()) {
+                    state.importCardioFromHealthConnect { days -> cardioImportNote = days }
+                }
+                cardioImportNote?.let { days ->
+                    Spacer(Modifier.height(6.dp))
+                    Quiet(strings.cardioImportedBody(days))
+                }
             }
         }
 

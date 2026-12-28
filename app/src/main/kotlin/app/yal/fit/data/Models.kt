@@ -340,6 +340,37 @@ data class FoodEntry(
     val proteinG: Int,
 )
 
+/**
+ * One day's readiness check-in (Phase 5): how the person arrives today.
+ * Every field is optional — a partial check-in (only what they know) is
+ * better than none, and missing answers simply stay out of the advice.
+ * [sleepMinutes] is time asleep last night; [soreness] runs 1 (fresh) to
+ * 5 (very sore); [availableMinutes] is the time actually available today
+ * (null = the full planned session); [jointPain] means "train around a
+ * hurting joint today".
+ */
+@Serializable
+data class ReadinessEntry(
+    val dateIso: String,
+    val sleepMinutes: Int? = null,
+    val soreness: Int? = null,
+    val availableMinutes: Int? = null,
+    val jointPain: Boolean = false,
+)
+
+/**
+ * One bout of logged cardio (Phase 5): a session's cardio block with the
+ * minutes actually done, a walk added by hand, or minutes imported from
+ * Health Connect (other apps only, one entry per day). Planned cardio was
+ * previously invisible after the session screen waved past it.
+ */
+@Serializable
+data class CardioEntry(
+    val id: String,
+    val dateIso: String,
+    val minutes: Int,
+)
+
 /** A working weight found by the guided calibration, per exercise. */
 @Serializable
 data class Calibration(
@@ -414,6 +445,10 @@ data class AppData(
     val skippedSessions: List<SessionSkip> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
     val foodEntries: List<FoodEntry> = emptyList(),
+    /** Daily readiness check-ins (meta-backed; see YalRepository). */
+    val readinessEntries: List<ReadinessEntry> = emptyList(),
+    /** Logged cardio bouts (meta-backed; see YalRepository). */
+    val cardioEntries: List<CardioEntry> = emptyList(),
     /** One-way Health Connect sync of workouts and weight; off until granted. */
     val healthConnectEnabled: Boolean = false,
     val calibrations: List<Calibration> = emptyList(),

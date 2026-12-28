@@ -522,6 +522,38 @@ class EnStrings : Strings {
         "Spread it over about three meals: roughly $grams g protein per meal."
     override fun nutritionAdjustedBody(shiftKcal: Int) =
         "Adjusted from your weight trend and logged food: ${if (shiftKcal > 0) "+" else "−"}${kotlin.math.abs(shiftKcal)} kcal/day versus the starting estimate."
+    override val readinessTitle = "Today's check-in"
+    override val readinessBody = "Thirty seconds: how you slept, how sore you are, and how much time you actually have. The plan stays the same; today just gets easier or shorter when needed."
+    override val readinessSleepLabel = "Sleep last night"
+    override val readinessSorenessLabel = "Muscle soreness (1 to 5)"
+    override val readinessTimeLabel = "Time available today"
+    override val readinessPainLabel = "A joint hurts today?"
+    override val readinessPainYes = "Yes"
+    override val readinessPainNo = "No"
+    override fun durationHM(minutes: Int): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h <= 0 -> "${m}m"
+            m == 0 -> "${h}h"
+            else -> "${h}h ${m}m"
+        }
+    }
+    override fun readinessEasedBody(rirBump: Int) =
+        "Short sleep or heavy soreness: finish today's sets with about $rirBump extra rep(s) in reserve (higher RIR). Planned loads stay the same; only today's effort eases."
+    override fun readinessShortBody(availableMinutes: Int, plannedMinutes: Int) =
+        "Only $availableMinutes min available today against a $plannedMinutes min session: main lifts stay, accessories and core are dropped first."
+    override val readinessPainBody = "Hurting joint: choose pain-free variants (swap works in the session) and stop anything sharp."
+    override val healthSleepButton = "Last night's sleep from Health Connect"
+    override val healthSleepUnavailable = "No sleep found in Health Connect for last night."
+    override val cardioTodayTitle = "Cardio today"
+    override fun cardioTodayBody(minutes: Int) = "$minutes min of cardio logged today."
+    override val cardioAddLabel = "Log cardio"
+    override val cardioWeekTitle = "Cardio — last 7 days"
+    override fun cardioWeekBody(actualMinutes: Int, targetMinutes: Int) =
+        "$actualMinutes of $targetMinutes minutes logged in the last 7 days."
+    override val cardioImportButton = "Import exercise from other apps"
+    override fun cardioImportedBody(days: Int) = "Imported $days day(s) from Health Connect."
     override val foodAddLabel = "Add food"
     override val foodNameHint = "Food name…"
     override val kcalLabel = "kcal"
@@ -567,10 +599,10 @@ class EnStrings : Strings {
     override val exportFileButton = "Save backup file"
     override val importFileButton = "Load from file"
     override val healthTitle = "Health Connect"
-    override val healthBody = "With your permission, finished workouts and body weight are written to Health Connect so they also show in your phone's health app. Nothing is read back."
+    override val healthBody = "With your permission, finished workouts and body weight are written to Health Connect so they also show in your phone's health app. If you also allow reads, YAL can import last night's sleep and exercise from other apps — only when you tap import. Nothing leaves the phone."
     override val healthUnavailable = "Health Connect is not available on this phone."
     override val healthConnect = "Connect and allow"
-    override val healthConnected = "Connected; workouts and weight sync."
+    override val healthConnected = "Connected; workouts and weight sync, and sleep and other apps' exercise can be imported."
     override val healthDisconnect = "Stop syncing"
     override val healthDenied = "Not allowed. You can grant it later in Health Connect settings."
 

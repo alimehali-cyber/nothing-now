@@ -338,6 +338,27 @@ target. No micronutrient, hydration or supplement guidance is offered: those
 needs vary too much for honest generic numbers, and the app is not a
 dietitian.
 
+**Readiness check-in.** Before a session the person can record, in seconds,
+last night's sleep, muscle soreness (1–5), the minutes actually available
+today, and whether a joint hurts. The response is deterministic and small:
+sleep under ~6 h or soreness ≥ 4 eases today's target effort by +1 RIR each
+(capped at +2 — sets finished with more in reserve; planned loads unchanged,
+progression still belongs to logged performance), and less available time
+than the planned session drops trailing core, then accessory, then
+secondary work — the Planner's own drop order — keeping main lifts, warm-up,
+cool-down and cardio. A hurting joint only advises pain-free variants; the
+app never diagnoses or clears anyone to train.
+
+**Cardio logging.** The session's cardio block records the minutes actually
+done (stepper, starting from the planned minutes) instead of waving past;
+walks and rides can be added by hand on Today, and Progress compares the
+last 7 days of logged minutes with the plan's weekly target. Health Connect
+reads (only with the separate read grant, only on tap) import last night's
+sleep into the check-in and other apps' exercise sessions per day — YAL's
+own written sessions are excluded by package name, and days already logged
+by hand are never imported twice. Nothing is read in the background and
+nothing leaves the phone.
+
 ## 10. Training load and in-session autoregulation
 
 **Acute:chronic workload ratio (ACWR).** The Progress tab compares the last

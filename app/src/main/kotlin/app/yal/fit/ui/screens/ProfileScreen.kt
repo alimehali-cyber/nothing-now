@@ -459,7 +459,12 @@ private fun HealthConnectCard(state: AppState) {
                             state.setHealthConnectEnabled(true)
                             state.syncLatestToHealthConnect()
                         } else {
-                            permissionLauncher.launch(HealthConnectSync.writePermissions)
+                            // Ask for writes and (Phase 5) reads together; sync
+                            // turns on with the writes, and each read re-checks
+                            // its own grant before touching Health Connect.
+                            permissionLauncher.launch(
+                                HealthConnectSync.writePermissions + HealthConnectSync.readPermissions,
+                            )
                         }
                     }
                 }

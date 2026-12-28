@@ -8,12 +8,15 @@
 
     <!-- Optional, user-triggered extras. Training itself is fully offline:
          INTERNET is only for the food search / barcode lookup the user starts
-         by hand, CAMERA only decodes barcodes on-device, and the two Health
-         Connect permissions only write finished workouts/weight. -->
+         by hand, CAMERA only decodes barcodes on-device, and the Health
+         Connect permissions write finished workouts/weight and (if granted)
+         read sleep and other apps' exercise sessions on-device. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
 
     <application
         android:allowBackup="true"

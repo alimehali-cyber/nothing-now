@@ -1,5 +1,6 @@
 package app.yal.fit.domain
 
+import app.yal.fit.data.CardioEntry
 import app.yal.fit.data.CardioPlan
 import app.yal.fit.data.Equip
 import app.yal.fit.data.ExerciseInfo
@@ -10,8 +11,11 @@ import app.yal.fit.data.BodyType
 import app.yal.fit.data.Kind
 import app.yal.fit.data.Limitation
 import app.yal.fit.data.Metric
+import app.yal.fit.data.ItemRole
 import app.yal.fit.data.NutritionPlan
 import app.yal.fit.data.Outlook
+import app.yal.fit.data.ProgramItem
+import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.Pattern
 import app.yal.fit.data.SetEntry
 import app.yal.fit.data.SessionSkip
@@ -1110,6 +1114,101 @@ object Science {
         if (proteinTargetG <= 0 || meals <= 0) return 0
         val perMeal = proteinTargetG.toFloat() / meals
         return max(5, (perMeal / 5f).roundToInt() * 5)
+    }
+
+    // ---------------------------------------------------------------- readiness & cardio (Phase 5)
+
+    /** What today's check-in changes about the session, in plain rules. */
+    data class ReadinessAdvice(
+        /** Extra reps in reserve suggested today (0, 1 or 2). */
+        val rirBump: Int,
+        val poorSleep: Boolean,
+        val verySore: Boolean,
+        val shortOnTime: Boolean,
+        val jointPain: Boolean,
+    )
+
+    private const val POOR_SLEEP_MINUTES = 360 // under ~6 h asleep
+    private const val VERY_SORE = 4 // on the 1..5 soreness scale
+
+    /**
+     * Deterministic readiness advice from one day's check-in. Poor sleep
+     * (< 6 h) or high soreness (≥ 4/5) eases today's effort by +1 RIR each
+     * (capped at +2): sets are finished with more in reserve, planned loads
+     * unchanged — progression still belongs to the logged performance, this
+     * only makes today gentler. Less time than the planned session means
+     * short-on-time mode (see [shortSessionItems]). Null without a check-in.
+     * Out-of-range stored values are clamped, never trusted.
+     */
+    fun readinessAdvice(entry: ReadinessEntry?, plannedMinutes: Int): ReadinessAdvice? {
+        if (entry == null) return null
+        val sleep = entry.sleepMinutes?.coerceIn(0, 24 * 60)
+        val soreness = entry.soreness?.coerceIn(1, 5)
+        val available = entry.availableMinutes?.coerceAtLeast(0)
+        val poorSleep = sleep != null && sleep < POOR_SLEEP_MINUTES
+        val verySore = soreness != null && soreness >= VERY_SORE
+        val bump = (if (poorSleep) 1 else 0) + (if (verySore) 1 else 0)
+        return ReadinessAdvice(
+            rirBump = bump.coerceAtMost(2),
+            poorSleep = poorSleep,
+            verySore = verySore,
+            shortOnTime = available != null && plannedMinutes > 0 && available < plannedMinutes,
+            jointPain = entry.jointPain,
+        )
+    }
+
+    /**
+     * Session cost in minutes: the Planner's own estimate (warm-up/cool-down
+     * free, cardio at face value, strength items by sets × (rest + 40 s)),
+     * kept in one place so the planner's budget and the short-on-time trim
+     * below can never disagree.
+     */
+    fun itemMinutes(item: ProgramItem): Float {
+        if (item.role == ItemRole.WARMUP || item.role == ItemRole.COOLDOWN) return 0f
+        if (item.role == ItemRole.CARDIO) return item.minutes.toFloat()
+        return item.sets * (item.restSec + 40) / 60f + 1.2f
+    }
+
+    /**
+     * Short-on-time session (Phase 5): drop optional work until the session
+     * fits [availableMinutes], in the Planner's own drop order — trailing
+     * CORE first, then ACCESSORY, then SECONDARY. MAIN lifts, warm-up,
+     * cool-down and the cardio block always stay; if even those do not fit,
+     * what remains is returned as-is (a short main-lift session still counts).
+     */
+    fun shortSessionItems(items: List<ProgramItem>, availableMinutes: Int): List<ProgramItem> {
+        if (availableMinutes <= 0) return items
+        val kept = items.toMutableList()
+        var estimate = kept.sumOf { itemMinutes(it).toDouble() }.toFloat()
+        for (role in listOf(ItemRole.CORE, ItemRole.ACCESSORY, ItemRole.SECONDARY)) {
+            while (estimate > availableMinutes) {
+                val index = kept.indexOfLast { it.role == role }
+                if (index < 0) break
+                estimate -= itemMinutes(kept.removeAt(index))
+            }
+            if (estimate <= availableMinutes) break
+        }
+        return kept
+    }
+
+    /**
+     * Logged cardio minutes in the last [windowDays] days (today included).
+     * Future-dated and non-positive entries are ignored; unlogged days are
+     * simply absent from the total, never estimated.
+     */
+    fun cardioMinutesInWindow(
+        entries: List<CardioEntry>,
+        today: LocalDate = LocalDate.now(),
+        windowDays: Int = 7,
+    ): Int {
+        if (windowDays <= 0) return 0
+        val start = today.minusDays(windowDays - 1L)
+        return entries
+            .filter { it.minutes > 0 }
+            .sumOf { entry ->
+                val date = Schedule.parse(entry.dateIso) ?: return@sumOf 0
+                if (!date.isBefore(start) && !date.isAfter(today)) entry.minutes else 0
+            }
     }
 
     // ---------------------------------------------------------------- training load

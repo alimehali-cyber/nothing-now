@@ -8,12 +8,14 @@ import androidx.room.Room
 import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.AppData
 import app.yal.fit.data.Calibration
+import app.yal.fit.data.CardioEntry
 import app.yal.fit.data.DecodeOutcome
 import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.JsonStore
 import app.yal.fit.data.JsonToRoomMigrator
 import app.yal.fit.data.Lang
 import app.yal.fit.data.Library
+import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
@@ -487,6 +489,67 @@ class AppState(context: Context) {
     }
 
     fun removeFood(id: String) = update { it.copy(foodEntries = it.foodEntries.filterNot { it.id == id }) }
+
+    /**
+     * Save today's readiness check-in (one entry per day; saving again
+     * replaces it). Values are clamped to sane ranges here so stored data
+     * can never carry nonsense into the advice maths.
+     */
+    fun saveReadiness(entry: ReadinessEntry) {
+        val clean = entry.copy(
+            sleepMinutes = entry.sleepMinutes?.coerceIn(0, 16 * 60),
+            soreness = entry.soreness?.coerceIn(1, 5),
+            availableMinutes = entry.availableMinutes?.coerceIn(5, 24 * 60),
+        )
+        update { current ->
+            val kept = current.readinessEntries.filterNot { it.dateIso == clean.dateIso }
+            current.copy(readinessEntries = (kept + clean).sortedBy { it.dateIso })
+        }
+    }
+
+    /** Log a bout of cardio: a session's actual minutes, or minutes added by hand. */
+    fun logCardio(minutes: Int, dateIso: String = Schedule.iso(Schedule.today())) {
+        val clean = minutes.coerceIn(0, 600)
+        if (clean <= 0) return
+        val entry = CardioEntry(newWorkoutId(), dateIso, clean)
+        update { it.copy(cardioEntries = (it.cardioEntries + entry).sortedBy { e -> e.dateIso }) }
+    }
+
+    fun removeCardio(id: String) = update { it.copy(cardioEntries = it.cardioEntries.filterNot { it.id == id }) }
+
+    /** Last night's sleep from Health Connect (other apps), for the check-in form. Null when unavailable or not granted. */
+    fun fetchLastNightSleep(onResult: (Int?) -> Unit) {
+        io.launch {
+            val minutes = HealthConnectSync.readLastNightSleepMinutes(app)
+            withContext(Dispatchers.Main) { onResult(minutes) }
+        }
+    }
+
+    /**
+     * Import the last 7 days of exercise minutes recorded by *other* apps in
+     * Health Connect, one entry per day. Days that already have a manual
+     * entry are skipped, so a walk logged by hand is never counted twice.
+     * Reports how many days were imported (0 when nothing was granted/found).
+     */
+    fun importCardioFromHealthConnect(onDone: (Int) -> Unit) {
+        io.launch {
+            val repo = repository
+            val today = Schedule.today()
+            val byDay = HealthConnectSync.readExerciseMinutesByDay(app, today.minusDays(6), today)
+            var imported = 0
+            withContext(Dispatchers.Main) {
+                val haveDay = data.cardioEntries.map { it.dateIso }.toSet()
+                val fresh = byDay.entries
+                    .filter { (dateIso, _) -> dateIso !in haveDay }
+                    .map { (dateIso, minutes) -> CardioEntry(newWorkoutId(), dateIso, minutes.coerceIn(1, 600)) }
+                if (fresh.isNotEmpty()) {
+                    imported = fresh.size
+                    update { it.copy(cardioEntries = (it.cardioEntries + fresh).sortedBy { e -> e.dateIso }) }
+                }
+                onDone(imported)
+            }
+        }
+    }
 
     /** Total logged calories per day, for the adaptive expenditure maths. */
     fun dailyCalories(): Map<String, Int> =

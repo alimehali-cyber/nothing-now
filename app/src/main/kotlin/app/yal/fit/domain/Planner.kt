@@ -557,11 +557,8 @@ class Planner(private val library: Library) {
         )
     }
 
-    private fun cost(item: ProgramItem): Float {
-        if (item.role == ItemRole.WARMUP || item.role == ItemRole.COOLDOWN) return 0f
-        if (item.role == ItemRole.CARDIO) return item.minutes.toFloat()
-        return item.sets * (item.restSec + 40) / 60f + 1.2f
-    }
+    /** Session cost estimate; the formula lives in [Science.itemMinutes]. */
+    private fun cost(item: ProgramItem): Float = Science.itemMinutes(item)
 
     private fun prescribe(
         profile: UserProfile,

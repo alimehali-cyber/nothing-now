@@ -20,6 +20,11 @@ private const val META_SCHEMA_VERSION = "schemaVersion"
 private const val META_EXCLUDED_EXERCISES = "excludedExerciseIds"
 private const val META_EXERCISE_SUBSTITUTES = "exerciseSubstitutes"
 
+// Readiness check-ins and cardio logs (Phase 5) also live in meta as JSON,
+// for the same reason: no Room schema migration for additive day-log data.
+private const val META_READINESS_ENTRIES = "readinessEntries"
+private const val META_CARDIO_ENTRIES = "cardioEntries"
+
 private fun decodeStringListOrEmpty(value: String?): List<String> =
     value?.let { runCatching { yalJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }
         ?: emptyList()
@@ -30,6 +35,20 @@ private fun decodeStringMapOrEmpty(value: String?): Map<String, String> =
             yalJson.decodeFromString(MapSerializer(String.serializer(), String.serializer()), it)
         }.getOrNull()
     } ?: emptyMap()
+
+private fun decodeReadinessOrEmpty(value: String?): List<ReadinessEntry> =
+    value?.let {
+        runCatching {
+            yalJson.decodeFromString(ListSerializer(ReadinessEntry.serializer()), it)
+        }.getOrNull()
+    } ?: emptyList()
+
+private fun decodeCardioOrEmpty(value: String?): List<CardioEntry> =
+    value?.let {
+        runCatching {
+            yalJson.decodeFromString(ListSerializer(CardioEntry.serializer()), it)
+        }.getOrNull()
+    } ?: emptyList()
 
 /** Joins workout rows with their set rows, preserving date order and set [SetEntryEntity.ordinal] order. */
 internal fun assembleWorkouts(
@@ -117,6 +136,8 @@ internal fun assembleAppData(
                 proteinG = entity.proteinG,
             )
         },
+        readinessEntries = decodeReadinessOrEmpty(flags[META_READINESS_ENTRIES]),
+        cardioEntries = decodeCardioOrEmpty(flags[META_CARDIO_ENTRIES]),
         healthConnectEnabled = flags[META_HEALTH_CONNECT_ENABLED]?.toBooleanStrictOrNull() ?: false,
         calibrations = calibrations.map { entity ->
             Calibration(
@@ -405,6 +426,14 @@ class YalRepository(private val db: YalDatabase) {
             putMeta(META_HEALTH_CONNECT_ENABLED, data.healthConnectEnabled.toString())
             putMeta(META_PLAN_VERSION, data.planVersion.toString())
             putMeta(META_SCHEMA_VERSION, data.schemaVersion.toString())
+            putMeta(
+                META_READINESS_ENTRIES,
+                yalJson.encodeToString(ListSerializer(ReadinessEntry.serializer()), data.readinessEntries),
+            )
+            putMeta(
+                META_CARDIO_ENTRIES,
+                yalJson.encodeToString(ListSerializer(CardioEntry.serializer()), data.cardioEntries),
+            )
 
             profileDao.clear()
             data.profile?.let { saveProfile(it) }
