@@ -5,6 +5,7 @@ import app.yal.fit.data.BiList
 import app.yal.fit.data.Equip
 import app.yal.fit.data.EquipmentAccess
 import app.yal.fit.data.ExerciseInfo
+import app.yal.fit.data.Experience
 import app.yal.fit.data.Kind
 import app.yal.fit.data.Level
 import app.yal.fit.data.ItemRole
@@ -137,6 +138,50 @@ class PlannerTest {
         // History outside the 14-day window does not penalise.
         val stale = listOf(historyLog("2025-12-01", "ex-SQUAT-0"))
         assertEquals(baseline, mainSquatId(stale))
+    }
+
+    @Test
+    fun groundOutHistoryMakesPrescriptionMoreConservative() {
+        val planner = Planner(library())
+        val today = LocalDate.of(2026, 1, 15)
+        fun mainSquat(history: List<WorkoutLog>) =
+            planner.plan(profile(1), "2026-01-16", history = history, today = today)
+                .days[0].items.first { it.role == ItemRole.MAIN }
+
+        val baseline = mainSquat(emptyList())
+        assertEquals("ex-SQUAT-0", baseline.exerciseId)
+        assertEquals(3, baseline.sets)
+        assertEquals(2, baseline.rir)
+
+        // Last logged session for the baseline lift was taken to failure on
+        // every set. It sits outside the 14-day selection window (so the
+        // same exercise is still picked) but inside the 28-day struggle
+        // window: one set fewer, one more rep in reserve.
+        val groundOut = WorkoutLog(
+            id = "2026-01-01-ex-SQUAT-0",
+            dateIso = "2026-01-01",
+            dayIndex = 0,
+            week = 1,
+            seconds = 1800,
+            sets = (0..2).map { SetEntry("ex-SQUAT-0", it, 10, 20f, 0) },
+        )
+        val adjusted = mainSquat(listOf(groundOut))
+        assertEquals("ex-SQUAT-0", adjusted.exerciseId)
+        assertEquals(2, adjusted.sets)
+        assertEquals(3, adjusted.rir)
+        assertTrue(adjusted.restSec > baseline.restSec)
+    }
+
+    @Test
+    fun advancedMuscleMainLiftEarnsExtraSet() {
+        val planner = Planner(library())
+        val today = LocalDate.of(2026, 1, 15)
+        fun mainSets(experience: Experience): Int =
+            planner.plan(profile(1).copy(experience = experience), "2026-01-16", today = today)
+                .days[0].items.first { it.role == ItemRole.MAIN }.sets
+
+        assertEquals(3, mainSets(Experience.BEGINNER))
+        assertEquals(5, mainSets(Experience.ADVANCED))
     }
 
     @Test

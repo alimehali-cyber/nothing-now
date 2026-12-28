@@ -836,8 +836,18 @@ private fun suggestWeight(
     val layoff = Science.layoffFactor(daysAway, profile.age)
     fun applyLayoff(value: Float): Float =
         maxOf(step, (value * layoff / step).roundToInt() * step)
+    // The last three logged sessions for this exercise (oldest first) feed
+    // the plateau-aware progression rule in Science.nextWeight.
+    val sessionsForExercise = state.data.workouts
+        .sortedBy { it.dateIso }
+        .mapNotNull { log ->
+            log.sets
+                .filter { it.exerciseId == info.id && it.weightKg > 0f && it.reps > 0 }
+                .takeIf { it.isNotEmpty() }
+        }
+        .takeLast(3)
     val progressed = Science.nextWeight(
-        lastSession, item.repLow, item.repHigh, item.rir, step, deload,
+        sessionsForExercise, item.repLow, item.repHigh, item.rir, step, deload,
         prescribedSets = item.sets,
     )
     val calibrated = state.calibrationFor(info.id)

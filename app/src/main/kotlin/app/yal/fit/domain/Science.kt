@@ -23,6 +23,7 @@ import app.yal.fit.data.fits
 import app.yal.fit.data.has
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -666,6 +667,53 @@ object Science {
         }
         if (deload) next *= 0.8f
         return max(stepKg, (next / stepKg).roundToInt() * stepKg)
+    }
+
+    /**
+     * Multi-session progression with plateau handling. [sessions] are the
+     * logged sets for one exercise, oldest first; the suggestion starts from
+     * the single-session rule on the most recent session. A plateau is three
+     * consecutive sessions at the same top load where at least two were
+     * stalled (not every set at the top of the range with RIR headroom) and
+     * total reps did not improve across the window: holding the same load a
+     * fourth time teaches nothing, so the suggestion steps down one plate
+     * step to rebuild momentum. Rep progress at the same load is progress,
+     * not a plateau, and a changed load breaks the window. Deload weeks keep
+     * the single-session scaling untouched.
+     */
+    fun nextWeight(
+        sessions: List<List<SetEntry>>,
+        repLow: Int,
+        repHigh: Int,
+        targetRir: Int,
+        stepKg: Float,
+        deload: Boolean,
+        prescribedSets: Int = 0,
+    ): Float? {
+        if (sessions.isEmpty()) return null
+        val suggestion = nextWeight(sessions.last(), repLow, repHigh, targetRir, stepKg, deload, prescribedSets)
+            ?: return null
+        if (deload || sessions.size < 3 || stepKg <= 0f) return suggestion
+
+        val window = sessions.takeLast(3).map { sets -> sets.filter { it.weightKg > 0f && it.reps > 0 } }
+        if (window.any { it.isEmpty() }) return suggestion
+        val topWeights = window.map { it.maxOf { set -> set.weightKg } }
+        val top = topWeights.last()
+        if (topWeights.any { abs(it - top) > 0.01f }) return suggestion
+
+        fun stalled(sets: List<SetEntry>): Boolean {
+            val rirs = sets.mapNotNull { it.rir }
+            val headroom = rirs.isEmpty() ||
+                rirs.sum().toFloat() / rirs.size >= (targetRir - 1).coerceAtLeast(0).toFloat()
+            val allHitTopWithHeadroom = sets.all { it.reps >= repHigh } && headroom
+            return !allHitTopWithHeadroom
+        }
+        val totalReps = window.map { sets -> sets.sumOf { it.reps } }
+        val noRepProgress = totalReps.last() <= totalReps.first()
+        if (window.count { stalled(it) } >= 2 && noRepProgress) {
+            return max(stepKg, ((top - stepKg) / stepKg).roundToInt() * stepKg)
+        }
+        return suggestion
     }
 
     // ---------------------------------------------------------------- adaptive nutrition

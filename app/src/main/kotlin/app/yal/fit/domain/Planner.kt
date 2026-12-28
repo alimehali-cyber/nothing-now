@@ -9,10 +9,12 @@ import app.yal.fit.data.Focus
 import app.yal.fit.data.Goal
 import app.yal.fit.data.ItemRole
 import app.yal.fit.data.Kind
+import app.yal.fit.data.Level
 import app.yal.fit.data.Library
 import app.yal.fit.data.Pattern
 import app.yal.fit.data.Program
 import app.yal.fit.data.ProgramItem
+import app.yal.fit.data.SetEntry
 import app.yal.fit.data.Split
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.VolumeRow
@@ -69,8 +71,16 @@ class Planner(private val library: Library) {
                 used[exerciseId] = minOf(2, (used[exerciseId] ?: 0) + 1)
             }
         }
-        val days = templates.mapIndexed { index, template -> buildDay(profile, pool, template, index, used) }
-        val topped = topUp(profile, pool, days, used)
+        // Exercises whose most recent logged session (within the rolling
+        // 28 days) was ground out get a more conservative prescription.
+        val struggling = strugglingExercises(history, today)
+        // Effective volume already planned across the week, so selection can
+        // favour muscles that are still under-covered (see score()).
+        val plannedVolume = HashMap<String, Float>()
+        val days = templates.mapIndexed { index, template ->
+            buildDay(profile, pool, template, index, used, plannedVolume, struggling)
+        }
+        val topped = topUp(profile, pool, days, used, struggling)
         val volume = volume(profile, topped)
         val cardioClips = library.all.filter { it.kind == Kind.CARDIO && profile.equipment.has(it.equipment) && it.fits(profile.limitations) }
         val chosenDays = profile.effectiveTrainingDays()
@@ -92,6 +102,32 @@ class Planner(private val library: Library) {
             goal = profile.goal,
             experience = profile.experience,
         )
+    }
+
+    /**
+     * Exercises whose latest logged session in the last 28 days was ground
+     * out: at least two RIR-reported sets averaging under 1 rep in reserve.
+     * Only the latest session counts, so one bad day followed by a better
+     * session clears the flag.
+     */
+    private fun strugglingExercises(history: List<WorkoutLog>, today: LocalDate): Set<String> {
+        val windowStart = today.minusDays(27)
+        val latestByExercise = HashMap<String, List<SetEntry>>()
+        val dated = history.mapNotNull { log -> Schedule.parse(log.dateIso)?.let { it to log } }
+            .filter { (date, _) -> !date.isBefore(windowStart) && !date.isAfter(today) }
+            .sortedBy { it.first }
+        for ((_, log) in dated) {
+            val byExercise = log.sets
+                .filter { it.weightKg > 0f && it.reps > 0 }
+                .groupBy { it.exerciseId }
+            for ((exerciseId, sets) in byExercise) {
+                latestByExercise[exerciseId] = sets
+            }
+        }
+        return latestByExercise.filterValues { sets ->
+            val rirs = sets.mapNotNull { it.rir }
+            rirs.size >= 2 && rirs.sum().toFloat() / rirs.size < 1f
+        }.keys
     }
 
     // ------------------------------------------------------------ what is usable
@@ -295,6 +331,7 @@ class Planner(private val library: Library) {
         slot: Slot,
         profile: UserProfile,
         used: Map<String, Int>,
+        plannedVolume: Map<String, Float> = emptyMap(),
     ): Float {
         var score = 0f
         val expected = when (profile.experience) {
@@ -329,6 +366,36 @@ class Planner(private val library: Library) {
             }
             EquipmentAccess.BODYWEIGHT -> 1f
         }
+        // Goal effectiveness: small, role-aware nudges on top of the level,
+        // compound and equipment terms above — never enough on their own to
+        // override a level mismatch or missing kit.
+        score += when (profile.goal) {
+            Goal.STRENGTH -> if (info.compound) 1f else 0f
+            Goal.MUSCLE -> if (info.compound && slot.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY)) 0.5f else 0f
+            Goal.FAT_LOSS -> when {
+                info.kind == Kind.CONDITIONING -> 1.5f
+                info.compound -> 0.5f
+                else -> 0f
+            }
+            Goal.ENDURANCE -> when {
+                info.kind == Kind.CONDITIONING -> 1.5f
+                info.isometric -> 0.5f
+                else -> 0f
+            }
+            Goal.HEALTH -> if (info.level == Level.BEGINNER) 0.5f else 0f
+        }
+        // Muscle-coverage deficit: favour exercises whose primary muscle is
+        // still under-covered in the plan built so far, and ease off muscles
+        // already at or beyond the useful maximum.
+        val landmarks = Science.landmarks(profile.experience)
+        val planned = plannedVolume[info.primaryMuscle] ?: 0f
+        score += when {
+            planned < landmarks.minimum -> 2.5f * (1f - planned / landmarks.minimum)
+            planned < landmarks.targetLow -> 1.25f
+            planned <= landmarks.targetHigh -> 0.25f
+            planned <= landmarks.maximum -> -1.25f
+            else -> -2.5f
+        }
         // A tiny stable jitter keeps the picks from repeating in a boring way
         // without making the plan different every time it is rebuilt.
         score += ((info.id.hashCode() * 31 + slot.pattern.ordinal * 17) and 0x7fffffff) % 100 / 260f
@@ -341,10 +408,11 @@ class Planner(private val library: Library) {
         profile: UserProfile,
         used: MutableMap<String, Int>,
         banned: Set<String>,
+        plannedVolume: Map<String, Float> = emptyMap(),
     ): ExerciseInfo? {
         val options = candidates(slot.pattern, pool, slot.role).filter { it.id !in banned }
         if (options.isEmpty()) return null
-        val best = options.maxByOrNull { score(it, slot, profile, used) } ?: return null
+        val best = options.maxByOrNull { score(it, slot, profile, used, plannedVolume) } ?: return null
         used[best.id] = (used[best.id] ?: 0) + 1
         return best
     }
@@ -357,6 +425,8 @@ class Planner(private val library: Library) {
         template: DayTemplate,
         index: Int,
         used: MutableMap<String, Int>,
+        plannedVolume: MutableMap<String, Float>,
+        struggling: Set<String>,
     ): DayPlan {
         val mobilityPool = mobility(profile)
         val items = mutableListOf<ProgramItem>()
@@ -386,13 +456,17 @@ class Planner(private val library: Library) {
 
         for (slot in template.slots) {
             if (estimate > budget) break
-            val pick = choose(slot, pool, profile, used, dayIds) ?: continue
-            val item = prescribe(profile, pick, slot.role)
+            val pick = choose(slot, pool, profile, used, dayIds, plannedVolume) ?: continue
+            val item = prescribe(profile, pick, slot.role, struggling)
             val cost = cost(item)
             if (slot.required || estimate + cost <= budget) {
                 items += item
                 dayIds += pick.id
                 estimate += cost
+                for (contribution in Science.volumeContributions(pick, item.sets.toFloat())) {
+                    plannedVolume[contribution.muscle] =
+                        (plannedVolume[contribution.muscle] ?: 0f) + contribution.effectiveSets
+                }
             } else {
                 // Not needed and does not fit: put the pick back in the bag.
                 used[pick.id] = maxOf(0, (used[pick.id] ?: 1) - 1)
@@ -421,6 +495,12 @@ class Planner(private val library: Library) {
                 val drop = items.lastOrNull { it.role == role } ?: break
                 items.remove(drop)
                 estimate -= cost(drop)
+                library.find(drop.exerciseId)?.let { droppedInfo ->
+                    for (contribution in Science.volumeContributions(droppedInfo, drop.sets.toFloat())) {
+                        plannedVolume[contribution.muscle] =
+                            (plannedVolume[contribution.muscle] ?: 0f) - contribution.effectiveSets
+                    }
+                }
             }
         }
 
@@ -446,7 +526,12 @@ class Planner(private val library: Library) {
         return item.sets * (item.restSec + 40) / 60f + 1.2f
     }
 
-    private fun prescribe(profile: UserProfile, info: ExerciseInfo, role: ItemRole): ProgramItem {
+    private fun prescribe(
+        profile: UserProfile,
+        info: ExerciseInfo,
+        role: ItemRole,
+        struggling: Set<String> = emptySet(),
+    ): ProgramItem {
         if (role == ItemRole.WARMUP || role == ItemRole.COOLDOWN) {
             return ProgramItem(info.id, role, 1, 30, 45, 0, 0)
         }
@@ -498,15 +583,34 @@ class Planner(private val library: Library) {
             Goal.HEALTH -> 3
             Goal.ENDURANCE -> 2
         }
-        val adjustedRest = Science.restSeconds(rest, profile.age)
+        // Exercise-type and history adjustments on top of the goal/role base:
+        // advanced muscle trainees earn one extra main-lift set; unilateral
+        // work gets longer rests for switching sides and setup; an exercise
+        // whose last logged session was ground out drops a set, leaves an
+        // extra rep in reserve and rests longer.
+        var adjustedSets = sets
+        var adjustedRestBase = rest
+        var adjustedRir = rir
+        if (profile.experience == Experience.ADVANCED && profile.goal == Goal.MUSCLE && role == ItemRole.MAIN) {
+            adjustedSets += 1
+        }
+        if (info.unilateral && role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY)) {
+            adjustedRestBase += 30
+        }
+        if (info.id in struggling) {
+            adjustedSets = maxOf(2, adjustedSets - 1)
+            adjustedRir += 1
+            adjustedRestBase += 30
+        }
+        val adjustedRest = Science.restSeconds(adjustedRestBase, profile.age)
         return ProgramItem(
             exerciseId = info.id,
             role = role,
-            sets = sets.coerceAtMost(5),
+            sets = adjustedSets.coerceAtMost(5),
             repLow = range.first,
             repHigh = range.second,
             restSec = adjustedRest,
-            rir = rir,
+            rir = adjustedRir,
         )
     }
 
@@ -558,6 +662,7 @@ class Planner(private val library: Library) {
         pool: List<ExerciseInfo>,
         days: List<DayPlan>,
         used: MutableMap<String, Int>,
+        struggling: Set<String> = emptySet(),
     ): List<DayPlan> {
         val important = listOf("Chest", "Lats", "Upper Back", "Quads", "Glutes", "Hamstrings", "Side Delts", "Biceps", "Triceps", "Core")
         val landmarks = Science.landmarks(profile.experience)
@@ -578,7 +683,7 @@ class Planner(private val library: Library) {
                 .minByOrNull { it.minutes }
                 ?: return current
             if (target.minutes + 6 > profile.minutesPerSession) return current
-            val item = prescribe(profile, pick, ItemRole.ACCESSORY)
+            val item = prescribe(profile, pick, ItemRole.ACCESSORY, struggling)
             val insertAt = target.items.indexOfLast { it.role != ItemRole.COOLDOWN && it.role != ItemRole.CARDIO }.coerceAtLeast(0)
             val items = target.items.toMutableList().apply { add(insertAt + 1, item) }
             current = current.map {
