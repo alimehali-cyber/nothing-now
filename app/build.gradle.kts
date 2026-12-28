@@ -75,6 +75,9 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric tests (Room persistence) run against the real
+        // Android framework; they need the merged resources/manifest.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -110,4 +113,5 @@ dependencies {
     implementation(libs.mlkit.barcode)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }
