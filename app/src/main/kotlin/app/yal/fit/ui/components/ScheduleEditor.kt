@@ -1,5 +1,7 @@
 package app.yal.fit.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,8 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.domain.Schedule
 import app.yal.fit.i18n.Strings
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 /**
@@ -57,12 +57,12 @@ fun ScheduleEditor(
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(SquircleShape(16.dp))
-                        .background(if (selected) Palette.mint.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (selected) Palette.mint.copy(alpha = 0.20f) else Palette.fillFaint)
                         .border(
                             1.dp,
-                            if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f),
-                            SquircleShape(16.dp),
+                            if (selected) Palette.mint.copy(alpha = 0.55f) else Palette.strokeSoft,
+                            RoundedCornerShape(16.dp),
                         )
                         .clickable(role = Role.Button) {
                             if (selected) {
@@ -94,12 +94,12 @@ fun ScheduleEditor(
                 val isPreset = sorted == preset
                 Box(
                     Modifier
-                        .clip(SquircleCapsule())
-                        .background(if (isPreset) Palette.azure.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+                        .clip(RoundedCornerShape(50))
+                        .background(if (isPreset) Palette.azure.copy(alpha = 0.18f) else Palette.fillFaint)
                         .border(
                             1.dp,
-                            if (isPreset) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
-                            SquircleCapsule(),
+                            if (isPreset) Palette.azure.copy(alpha = 0.55f) else Palette.strokeSoft,
+                            RoundedCornerShape(50),
                         )
                         .clickable(role = Role.Button) {
                             onChange(
@@ -125,9 +125,9 @@ fun ScheduleEditor(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(SquircleShape(18.dp))
-                    .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, Color.White.copy(alpha = 0.09f), SquircleShape(18.dp))
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Palette.fillFaint)
+                    .border(1.dp, Palette.strokeSoft, RoundedCornerShape(18.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -176,8 +176,8 @@ private fun TimeStepButton(icon: androidx.compose.ui.graphics.vector.ImageVector
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Palette.strokeSoft)
+            .border(1.dp, Palette.strokeSoft, CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

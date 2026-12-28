@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,7 +57,6 @@ import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import java.time.LocalDate
 
@@ -341,9 +342,9 @@ fun TodayScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(SquircleShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(Palette.amber.copy(alpha = 0.10f))
-                    .border(1.dp, Palette.amber.copy(alpha = 0.25f), SquircleShape(20.dp))
+                    .border(1.dp, Palette.amber.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -375,7 +376,7 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
             val isToday = date == today
             val training = Schedule.sessionFor(program, date)
             val done = state.data.workouts.any { it.dateIso == iso }
-            val shape = SquircleShape(16.dp)
+            val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
                     .weight(1f)
@@ -383,12 +384,12 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
                     .background(
                         when {
                             isToday -> Palette.mint.copy(alpha = 0.14f)
-                            else -> Color.White.copy(alpha = 0.04f)
+                            else -> Palette.fillFaint
                         },
                     )
                     .border(
                         1.dp,
-                        if (isToday) Palette.mint.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.07f),
+                        if (isToday) Palette.mint.copy(alpha = 0.45f) else Palette.strokeSoft,
                         shape,
                     )
                     .padding(vertical = 9.dp),
@@ -408,7 +409,7 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
                             done -> Palette.mint
                             iso in skippedDates -> Palette.amber
                             training != null -> Palette.azure.copy(alpha = 0.85f)
-                            else -> Color.White.copy(alpha = 0.12f)
+                            else -> Palette.strokeSoft
                         },
                     ),
                 )
@@ -481,7 +482,7 @@ private fun SessionHero(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(SquircleShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { onOpenExercise(exercise.id) }
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -491,7 +492,7 @@ private fun SessionHero(
                         Modifier
                             .size(26.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.06f)),
+                            .background(Palette.fillSoft),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Palette.mint, modifier = Modifier.size(15.dp))
@@ -697,12 +698,12 @@ private fun ReadinessCard(state: AppState, plannedMinutes: Int) {
                 Row(
                     Modifier
                         .weight(1f)
-                        .clip(SquircleShape(14.dp))
-                        .background(if (selected) Palette.amber.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.04f))
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Palette.amber.copy(alpha = 0.16f) else Palette.fillFaint)
                         .border(
                             1.dp,
-                            if (selected) Palette.amber.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.08f),
-                            SquircleShape(14.dp),
+                            if (selected) Palette.amber.copy(alpha = 0.55f) else Palette.strokeSoft,
+                            RoundedCornerShape(14.dp),
                         )
                         .padding(vertical = 8.dp)
                         .clickable { pain = value },

@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.SideEffect
+import app.yal.fit.data.ThemeMode
 import androidx.activity.enableEdgeToEdge
 import app.yal.fit.ui.AppRoot
 import app.yal.fit.ui.theme.YalTheme
@@ -28,7 +30,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Reading the language here keeps the whole tree in one direction
             // and one typeface, and flips it the moment the setting changes.
-            YalTheme(lang = state.data.lang) {
+            val themeMode = state.data.themeMode
+            YalTheme(lang = state.data.lang, themeMode = themeMode) {
+                // System-bar icon tint follows the theme (dark icons on Pretty).
+                SideEffect {
+                    val style = if (themeMode == ThemeMode.PRETTY) {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    }
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                }
                 AppRoot(state)
             }
         }

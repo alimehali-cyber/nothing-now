@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,8 +70,6 @@ import app.yal.fit.domain.ScreeningOutcome
 import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.ui.components.ScheduleEditor
 import app.yal.fit.ui.components.SecondaryButton
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 private const val STEP_INTRO = 0
@@ -181,8 +181,8 @@ fun OnboardingScreen(
                         Modifier
                             .weight(1f)
                             .height(3.dp)
-                            .clip(SquircleShape(2.dp))
-                            .background(if (index <= step) Palette.mint else Color.White.copy(alpha = 0.10f)),
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (index <= step) Palette.mint else Palette.strokeSoft),
                     )
                 }
             }
@@ -236,9 +236,9 @@ fun OnboardingScreen(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(SquircleShape(14.dp))
-                                .background(Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, Color.White.copy(alpha = 0.10f), SquircleShape(14.dp))
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Palette.fillFaint)
+                                .border(1.dp, Palette.strokeSoft, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
                             if (name.isEmpty()) {
@@ -427,8 +427,8 @@ fun OnboardingScreen(
                                 Modifier
                                     .size(24.dp)
                                     .clip(CircleShape)
-                                    .background(if (accepted) Palette.mint.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.06f))
-                                    .border(1.dp, if (accepted) Palette.mint else Color.White.copy(alpha = 0.2f), CircleShape)
+                                    .background(if (accepted) Palette.mint.copy(alpha = 0.20f) else Palette.fillSoft)
+                                    .border(1.dp, if (accepted) Palette.mint else Palette.strokeSoft, CircleShape)
                                     .toggle {
                                         accepted = !accepted
                                     },
@@ -571,12 +571,12 @@ private fun LimitationGrid(
 private fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(SquircleCapsule())
-            .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Palette.fillFaint)
             .border(
                 1.dp,
-                if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f),
-                SquircleCapsule(),
+                if (selected) Palette.mint.copy(alpha = 0.55f) else Palette.strokeSoft,
+                RoundedCornerShape(50),
             )
             .toggle(onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -595,8 +595,8 @@ private fun MiniRound(icon: androidx.compose.ui.graphics.vector.ImageVector, onC
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Palette.strokeSoft)
+            .border(1.dp, Palette.strokeSoft, CircleShape)
             .toggle(onClick),
         contentAlignment = Alignment.Center,
     ) {

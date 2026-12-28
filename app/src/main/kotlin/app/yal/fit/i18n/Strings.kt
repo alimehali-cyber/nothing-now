@@ -357,6 +357,11 @@ interface Strings {
     val coachInsightsTitle: String
     val coachInsightsBody: String
     val coachInsightsNote: String
+    val themeTitle: String
+    val themeDark: String
+    val themeDarkNote: String
+    val themePretty: String
+    val themePrettyNote: String
     fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String
     fun coachInsightWeightBody(trendKgPerWeek: Float): String
     fun coachInsightProteinBody(hitDays: Int, daysLogged: Int): String
@@ -1012,6 +1017,11 @@ class FaStrings : Strings {
     override val coachInsightsTitle = "بینش مربی هوشمند"
     override val coachInsightsBody = "الگوهای میان حوزه‌ها—ریکاوری، وزن، تغذیه، کاردیو و ریتم تمرین—را روی همین گوشی کنار هم می‌گذارد و توضیح می‌دهد. برنامه، وزنه‌ها و هدف کالری را تغییر نمی‌دهد و چیزی از گوشی بیرون نمی‌رود."
     override val coachInsightsNote = "فقط توضیح الگوهای ثبت‌شده‌ی خودت است؛ برنامه و وزنه‌ها دست نخورده‌اند."
+    override val themeTitle = "ظاهر برنامه"
+    override val themeDark = "نیمه‌شب"
+    override val themeDarkNote = "همان آسمان تیره‌ی همیشگی."
+    override val themePretty = "پریتی"
+    override val themePrettyNote = "روشن و تمیز؛ سفید، آبی یخی، سرمه‌ای و شرابی، با فضای بیشتر.
     override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
         val pain = if (jointPainDays > 0) " و در ${n(jointPainDays)} روز درد مفصل هم بوده است" else ""
         return "در ${n(checkIns)} چک‌این اخیر، ${n(poorSleepDays)} شب خواب کمتر از شش ساعت و ${n(verySoreDays)} روز بی‌حالی شدید ثبت شده است$pain. یک یا دو جلسه‌ی سبک‌تر یا خواب بهتر می‌تواند ریتم را برگرداند؛ برنامه خودش را تغییر نمی‌دهد."

@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,8 +79,6 @@ import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.RoundIconButton
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -606,12 +606,12 @@ fun SessionScreen(
                         Row(
                             Modifier
                                 .weight(1f)
-                                .clip(SquircleShape(14.dp))
-                                .background(if (selected) Palette.amber.copy(alpha = 0.16f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.04f))
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (selected) Palette.amber.copy(alpha = 0.16f) else Palette.fillFaint)
                                 .border(
                                     1.dp,
-                                    if (selected) Palette.amber.copy(alpha = 0.55f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f),
-                                    SquircleShape(14.dp),
+                                    if (selected) Palette.amber.copy(alpha = 0.55f) else Palette.strokeSoft,
+                                    RoundedCornerShape(14.dp),
                                 )
                                 .padding(vertical = 8.dp)
                                 .clickable { rirChoice = index },
@@ -669,7 +669,7 @@ fun SessionScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(SquircleShape(14.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(Palette.azure.copy(alpha = 0.10f))
                             .clickable(onClickLabel = strings.calibrateStart) { onCalibrate(info.id) }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -710,8 +710,8 @@ fun SessionScreen(
                         PrimaryButton(strings.addTenSeconds) { restLeft += 10 }
                         Row(
                             Modifier
-                                .clip(SquircleCapsule())
-                                .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f), SquircleCapsule())
+                                .clip(RoundedCornerShape(50))
+                                .border(1.dp, Palette.strokeSoft, RoundedCornerShape(50))
                                 .clickable {
                                     resting = false
                                     restLeft = 0
@@ -731,9 +731,9 @@ fun SessionScreen(
                 Row(
                     Modifier
                         .weight(1f)
-                        .clip(SquircleCapsule())
-                        .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f))
-                        .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f), SquircleCapsule())
+                        .clip(RoundedCornerShape(50))
+                        .background(Palette.fillFaint)
+                        .border(1.dp, Palette.strokeSoft, RoundedCornerShape(50))
                         .padding(vertical = 12.dp)
                         .clickable(onClickLabel = strings.back) {
                             if (itemIndex > 0) {
@@ -749,9 +749,9 @@ fun SessionScreen(
             Row(
                 Modifier
                     .weight(1f)
-                    .clip(SquircleCapsule())
-                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f), SquircleCapsule())
+                    .clip(RoundedCornerShape(50))
+                    .background(Palette.fillFaint)
+                    .border(1.dp, Palette.strokeSoft, RoundedCornerShape(50))
                     .padding(vertical = 12.dp)
                     .clickable(onClickLabel = strings.finishWorkout) { finished = true },
                 horizontalArrangement = Arrangement.Center,
@@ -786,7 +786,7 @@ fun SessionScreen(
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(SquircleShape(12.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .clickable {
                                         swapOverrides[itemIndex] = candidate.id
                                         showSwap = false
@@ -826,9 +826,9 @@ fun SessionScreen(
 private fun SmallAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier
-            .clip(SquircleCapsule())
-            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f))
-            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f), SquircleCapsule())
+            .clip(RoundedCornerShape(50))
+            .background(Palette.fillFaint)
+            .border(1.dp, Palette.strokeSoft, RoundedCornerShape(50))
             .clickable(onClickLabel = label) { onClick() }
             .padding(horizontal = 10.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.Center,
@@ -873,8 +873,8 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, on
         Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.07f))
-            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Palette.strokeSoft)
+            .border(1.dp, Palette.strokeSoft, CircleShape)
             .clickableStep(onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -994,9 +994,9 @@ private fun SummaryCard(
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(SquircleShape(16.dp))
-                .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f))
-                .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.1f), SquircleShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(Palette.fillFaint)
+                .border(1.dp, Palette.strokeSoft, RoundedCornerShape(16.dp))
                 .padding(14.dp),
         ) {
             if (note.isEmpty()) {
@@ -1022,8 +1022,8 @@ private fun SummaryCard(
 private fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .clip(SquircleShape(18.dp))
-            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f))
+            .clip(RoundedCornerShape(18.dp))
+            .background(Palette.fillFaint)
             .padding(12.dp),
     ) {
         Text(value, style = MaterialTheme.typography.titleMedium, color = Palette.mint)

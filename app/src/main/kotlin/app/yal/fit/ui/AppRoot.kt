@@ -1,20 +1,25 @@
 package app.yal.fit.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -34,6 +39,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,17 +51,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import app.yal.fit.AppState
 import app.yal.fit.LibraryState
 import app.yal.fit.ui.components.AuroraBackground
@@ -70,8 +91,6 @@ import app.yal.fit.ui.screens.LibraryScreen
 import app.yal.fit.ui.screens.STEP_SCREENING
 import app.yal.fit.ui.screens.SessionScreen
 import app.yal.fit.ui.screens.TodayScreen
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import app.yal.fit.ui.theme.yal
 
@@ -117,9 +136,9 @@ fun AppRoot(state: AppState) {
             ) {
                 Row(
                     Modifier
-                        .clip(SquircleCapsule())
+                        .clip(RoundedCornerShape(50))
                         .background(Palette.amber.copy(alpha = 0.16f))
-                        .border(1.dp, Palette.amber.copy(alpha = 0.45f), SquircleCapsule())
+                        .border(1.dp, Palette.amber.copy(alpha = 0.45f), RoundedCornerShape(50))
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -299,69 +318,184 @@ private fun HomeShell(state: AppState) {
     }
 }
 
+/**
+ * The floating pill dock — a stadium-shaped glass capsule, never a squircle.
+ * The selection pill springs between tabs with a damped spring, follows a
+ * finger dragged across the bar (switching as tab centres are crossed),
+ * lifts like a lens while pressed, and carries a soft highlight that tracks
+ * the fingertip. This is the interaction model of Kyant's Backdrop sample
+ * tab bar, implemented in-house (see docs/DESIGN.md).
+ */
 @Composable
 private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
     val icons: List<ImageVector> = listOf(Icons.Rounded.Home, Icons.Rounded.CalendarMonth, Icons.Rounded.FitnessCenter, Icons.Rounded.Insights, Icons.Rounded.Person)
+    val count = labels.size
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val currentTab by rememberUpdatedState(tab)
+    val currentOnTab by rememberUpdatedState(onTab)
+
+    // Continuous selection in tab units: springs to the chosen tab, follows
+    // the finger while dragging.
+    val pos = remember { Animatable(tab.toFloat()) }
+    var dragging by remember { mutableStateOf(false) }
+    var pressed by remember { mutableStateOf(false) }
+    var fingerX by remember { mutableFloatStateOf(0f) }
+    var dragStartX by remember { mutableFloatStateOf(0f) }
+    var dragTotal by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(tab, dragging) {
+        if (!dragging) {
+            pos.animateTo(tab.toFloat(), spring(dampingRatio = 0.72f, stiffness = 420f))
+        }
+    }
+    val swell by animateFloatAsState(
+        if (pressed || dragging) 0.985f else 1f,
+        spring(dampingRatio = 0.6f, stiffness = 520f),
+        label = "dockSwell",
+    )
+    val lift by animateFloatAsState(
+        if (pressed || dragging) 1.05f else 1f,
+        spring(dampingRatio = 0.55f, stiffness = 620f),
+        label = "dockLift",
+    )
+
+    val pillShape = RoundedCornerShape(50)
     Box(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
+        BoxWithConstraints(
             Modifier
-                .shadow(22.dp, SquircleShape(34.dp), ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.3f))
-                .clip(SquircleShape(34.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xB80E1626), Color(0x990A101C))))
+                .fillMaxWidth()
+                .graphicsLayer { scaleX = swell; scaleY = swell }
+                .shadow(20.dp, pillShape, ambientColor = Palette.shadowAmbient, spotColor = Palette.shadowSpot)
+                .clip(pillShape)
+                .background(Brush.verticalGradient(listOf(Palette.glassTop, Palette.glassBottom, Palette.glassDeep)))
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+                        colors = listOf(Palette.glassSheen, Color.Transparent),
                         start = Offset.Zero,
                         end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
                     ),
                 )
-                .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeBottom)), SquircleShape(34.dp))
-                .padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            labels.forEachIndexed { index, label ->
-                val selected = index == tab
-                val capsule by animateColorAsState(
-                    if (selected) Palette.selectedPill else Color.Transparent,
-                    label = "dockCapsule",
-                )
-                val capsuleShape = SquircleCapsule()
-                val interaction = remember { MutableInteractionSource() }
-                val pressed by interaction.collectIsPressedAsState()
-                val scale by animateFloatAsState(
-                    if (pressed) 0.92f else 1f,
-                    spring(dampingRatio = 0.6f, stiffness = 700f),
-                    label = "dockGel",
-                )
-                Row(
-                    Modifier
-                        .graphicsLayer { scaleX = scale; scaleY = scale }
-                        .clip(capsuleShape)
-                        .background(capsule)
-                        .border(
-                            1.dp,
-                            if (selected) Color.White.copy(alpha = 0.55f) else Color.Transparent,
-                            capsuleShape,
+                .drawBehind {
+                    if (pressed || dragging) {
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Palette.specularTop.copy(alpha = if (Palette.isLight) 0.35f else 0.16f),
+                                    Color.Transparent,
+                                ),
+                                center = Offset(fingerX, size.height / 2f),
+                                radius = size.width * 0.32f,
+                            ),
                         )
-                        .clickable(interactionSource = interaction, indication = null, role = Role.Button) { onTab(index) }
-                        .padding(horizontal = if (labels.size > 4) 12.dp else 16.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    Icon(
-                        icons[index],
-                        contentDescription = label,
-                        tint = if (selected) Palette.night else Palette.textQuiet,
-                        modifier = Modifier.size(21.dp),
+                    }
+                }
+                .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeBottom)), pillShape)
+                .pointerInput(count) {
+                    val padPx = 6.dp.toPx()
+                    detectTapGestures(
+                        onPress = { offset ->
+                            fingerX = offset.x
+                            pressed = true
+                            tryAwaitRelease()
+                            pressed = false
+                        },
+                        onTap = { offset ->
+                            val slotPx = (size.width - padPx * 2f) / count
+                            val index = ((offset.x - padPx) / slotPx).toInt().coerceIn(0, count - 1)
+                            if (index != currentTab) {
+                                currentOnTab(index)
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        },
                     )
-                    if (selected) {
-                        Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.night, fontSize = 13.sp)
+                }
+                .pointerInput(count) {
+                    val padPx = 6.dp.toPx()
+                    val slotPx = (size.width - padPx * 2f) / count
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            dragging = true
+                            pressed = true
+                            dragStartX = offset.x
+                            dragTotal = 0f
+                            fingerX = offset.x
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            dragTotal += dragAmount
+                            val x = (dragStartX + dragTotal).coerceIn(padPx, size.width - padPx)
+                            fingerX = x
+                            val fx = ((x - padPx) / slotPx - 0.5f).coerceIn(0f, (count - 1).toFloat())
+                            scope.launch { pos.snapTo(fx) }
+                            val nearest = fx.roundToInt()
+                            if (nearest != currentTab) {
+                                currentOnTab(nearest)
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        },
+                        onDragEnd = { dragging = false; pressed = false },
+                        onDragCancel = { dragging = false; pressed = false },
+                    )
+                }
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+        ) {
+            val slot = (maxWidth - 12.dp) / count
+            // The selection pill: springs between tabs, lifts like a lens
+            // while the finger is down.
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = slot * pos.value)
+                    .width(slot)
+                    .height(48.dp)
+                    .graphicsLayer { scaleX = lift; scaleY = lift }
+                    .shadow(10.dp, pillShape, ambientColor = Palette.shadowAmbient, spotColor = Palette.dockSelectedStart.copy(alpha = 0.35f))
+                    .clip(pillShape)
+                    .background(Brush.verticalGradient(listOf(Palette.dockSelectedStart, Palette.dockSelectedEnd)))
+                    .border(1.dp, Palette.specularTop.copy(alpha = 0.6f), pillShape),
+            )
+            Row(Modifier.fillMaxWidth().align(Alignment.CenterStart)) {
+                labels.forEachIndexed { index, label ->
+                    val closeness = (1f - abs(pos.value - index)).coerceIn(0f, 1f)
+                    val ink = lerp(Palette.textQuiet, Palette.onDockSelected, closeness)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .semantics {
+                                role = Role.Tab
+                                selected = index == tab
+                                onClick { onTab(index); true }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val iconScale = 1f + 0.16f * closeness
+                            Icon(
+                                icons[index],
+                                contentDescription = label,
+                                tint = ink,
+                                modifier = Modifier.size(21.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                            )
+                            if (closeness > 0.04f) {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Palette.onDockSelected.copy(alpha = closeness),
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package app.yal.fit.ui.components
 
-import app.yal.fit.ui.theme.SquircleCapsule
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -145,7 +146,7 @@ fun BarcodeScannerView(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 36.dp)
-                .clip(SquircleCapsule())
+                .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.45f))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         )

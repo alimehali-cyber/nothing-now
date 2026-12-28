@@ -18,6 +18,7 @@ import app.yal.fit.data.Library
 import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.Sex
+import app.yal.fit.data.ThemeMode
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
@@ -663,6 +664,9 @@ class AppState(context: Context) {
 
     /** Smart-coach insights on/off (Phase 8). Presentation only — the planner never reads this flag. */
     fun setCoachInsightsEnabled(on: Boolean) = update { it.copy(coachInsightsEnabled = on) }
+
+    /** Visual theme choice; presentation only, never touches training data. */
+    fun setThemeMode(mode: ThemeMode) = update { it.copy(themeMode = mode) }
 
     /** Training-time reminders on/off (Phase 6). Alarms rebuild immediately. */
     fun setRemindersEnabled(on: Boolean) {

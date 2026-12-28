@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,8 +45,6 @@ import app.yal.fit.data.Kind
 import app.yal.fit.data.LibraryFilter
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.SectionTitle
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 
 /**
@@ -103,9 +103,9 @@ fun LibraryScreen(
             cursorBrush = SolidColor(Palette.mint),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(SquircleShape(12.dp))
-                .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(Palette.fillSoft)
+                .border(1.dp, Palette.strokeSoft, RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -174,9 +174,9 @@ fun LibraryScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(SquircleShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.05f))
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), SquircleShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Palette.fillFaint)
+                        .border(1.dp, Palette.strokeSoft, RoundedCornerShape(16.dp))
                         .clickable { onOpenExercise(info.id) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -219,12 +219,12 @@ fun LibraryScreen(
 private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(SquircleCapsule())
-            .background(if (selected) Palette.azure.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Palette.azure.copy(alpha = 0.20f) else Palette.fillFaint)
             .border(
                 1.dp,
-                if (selected) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f),
-                SquircleCapsule(),
+                if (selected) Palette.azure.copy(alpha = 0.55f) else Palette.strokeSoft,
+                RoundedCornerShape(50),
             )
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),

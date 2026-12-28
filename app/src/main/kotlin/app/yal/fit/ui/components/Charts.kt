@@ -52,7 +52,7 @@ fun VolumeBar(row: VolumeRow, name: String, strings: Strings, modifier: Modifier
         ) {
             val h = size.height
             val radius = CornerRadius(h / 2, h / 2)
-            drawRoundRect(Color.White.copy(alpha = 0.07f), size = Size(size.width, h), cornerRadius = radius)
+            drawRoundRect(Palette.strokeSoft, size = Size(size.width, h), cornerRadius = radius)
             val bandStart = (row.minRecommended / ceiling).coerceIn(0f, 1f) * size.width
             val bandEnd = (row.maxUseful / ceiling).coerceIn(0f, 1f) * size.width
             drawRoundRect(
@@ -152,7 +152,7 @@ fun WeightChart(
                 )
             }
             points.forEachIndexed { index, value ->
-                drawCircle(Color(0xFF0B1220), radius = 3.5.dp.toPx(), center = Offset(index * stepX, y(value)))
+                drawCircle(Palette.deep, radius = 3.5.dp.toPx(), center = Offset(index * stepX, y(value)))
                 drawCircle(accent, radius = 2.2.dp.toPx(), center = Offset(index * stepX, y(value)))
             }
         }

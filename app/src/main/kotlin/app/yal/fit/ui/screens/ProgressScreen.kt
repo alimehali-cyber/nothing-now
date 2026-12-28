@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,7 +73,6 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.VolumeBar
 import app.yal.fit.ui.components.WeeklyBars
 import app.yal.fit.ui.components.WeightChart
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
@@ -248,7 +249,7 @@ fun ProgressScreen(state: AppState) {
                             Modifier
                                 .size(30.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.07f))
+                                .background(Palette.strokeSoft)
                                 .clickable { state.removeFood(food.id) },
                             contentAlignment = Alignment.Center,
                         ) { Icon(Icons.Rounded.Remove, contentDescription = strings.remove, tint = Palette.textSoft, modifier = Modifier.size(15.dp)) }
@@ -490,8 +491,8 @@ private fun MiniStep(icon: androidx.compose.ui.graphics.vector.ImageVector, onCl
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Palette.strokeSoft)
+            .border(1.dp, Palette.strokeSoft, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -540,9 +541,9 @@ private fun FoodLogger(state: AppState) {
         cursorBrush = SolidColor(Palette.mint),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SquircleShape(10.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
+            .background(Palette.fillSoft)
+            .border(1.dp, Palette.strokeSoft, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner -> if (name.isEmpty()) Text(strings.foodNameHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
     )
@@ -599,9 +600,9 @@ private fun FoodLogger(state: AppState) {
             cursorBrush = SolidColor(Palette.mint),
             modifier = Modifier
                 .weight(1f)
-                .clip(SquircleShape(10.dp))
-                .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .background(Palette.fillSoft)
+                .border(1.dp, Palette.strokeSoft, RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text(strings.foodSearchHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
         )
@@ -704,9 +705,9 @@ private fun FoodNumber(strings: Strings, label: String, value: Int, modifier: Mo
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
         cursorBrush = SolidColor(Palette.mint),
         modifier = modifier
-            .clip(SquircleShape(10.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
+            .background(Palette.fillSoft)
+            .border(1.dp, Palette.strokeSoft, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner -> if (value == 0) Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
     )

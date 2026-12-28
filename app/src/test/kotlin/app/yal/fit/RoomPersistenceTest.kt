@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.AppData
+import app.yal.fit.data.ThemeMode
 import app.yal.fit.data.BodyType
 import app.yal.fit.data.Calibration
 import app.yal.fit.data.CardioEntry
@@ -286,15 +287,18 @@ class RoomPersistenceTest {
             AppData(
                 coachInsightsEnabled = true,
                 favoriteExerciseIds = listOf("bodyweight-squat", "barbell-squat"),
+                themeMode = ThemeMode.PRETTY,
             ),
         )
         val loaded = repo.observeSnapshot().first()
         assertEquals(true, loaded.coachInsightsEnabled)
         assertEquals(listOf("bodyweight-squat", "barbell-squat"), loaded.favoriteExerciseIds)
+        assertEquals(ThemeMode.PRETTY, loaded.themeMode)
         repo.replaceAll(AppData())
         val cleared = repo.observeSnapshot().first()
         assertEquals(false, cleared.coachInsightsEnabled)
         assertEquals(emptyList<String>(), cleared.favoriteExerciseIds)
+        assertEquals(ThemeMode.DARK, cleared.themeMode)
     }
 
     @Test

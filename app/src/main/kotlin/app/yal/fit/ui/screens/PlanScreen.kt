@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,7 +54,6 @@ import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.VolumeBar
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import kotlin.math.roundToInt
 
@@ -148,7 +149,7 @@ fun PlanScreen(
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(SquircleShape(14.dp))
+                                    .clip(RoundedCornerShape(14.dp))
                                     .clickable { onOpenExercise(info.id) }
                                     .padding(vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,

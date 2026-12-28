@@ -1,5 +1,7 @@
 package app.yal.fit.ui.screens
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,8 +62,6 @@ import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
-import app.yal.fit.ui.theme.SquircleCapsule
-import app.yal.fit.ui.theme.SquircleShape
 import app.yal.fit.ui.theme.Palette
 import kotlin.math.roundToInt
 
@@ -188,9 +188,9 @@ fun ExerciseScreen(
                     for (sex in listOf(Sex.MALE, Sex.FEMALE)) {
                         Box(
                             Modifier
-                                .clip(SquircleCapsule())
-                                .background(if (body == sex) Palette.azure.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, if (body == sex) Palette.azure.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), SquircleCapsule())
+                                .clip(RoundedCornerShape(50))
+                                .background(if (body == sex) Palette.azure.copy(alpha = 0.20f) else Palette.fillFaint)
+                                .border(1.dp, if (body == sex) Palette.azure.copy(alpha = 0.55f) else Palette.strokeSoft, RoundedCornerShape(50))
                                 .clickable { body = sex }
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                         ) {
@@ -216,7 +216,7 @@ fun ExerciseScreen(
                     colors = SliderDefaults.colors(
                         thumbColor = Palette.mint,
                         activeTrackColor = Palette.mint.copy(alpha = 0.8f),
-                        inactiveTrackColor = Color.White.copy(alpha = 0.12f),
+                        inactiveTrackColor = Palette.strokeSoft,
                     ),
                 )
                 Text(
@@ -239,9 +239,9 @@ fun ExerciseScreen(
                         val name = library.muscleName(muscleShare.name, strings.lang)
                         Box(
                             Modifier
-                                .clip(SquircleCapsule())
-                                .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, if (selected) Palette.mint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), SquircleCapsule())
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) Palette.mint.copy(alpha = 0.18f) else Palette.fillFaint)
+                                .border(1.dp, if (selected) Palette.mint.copy(alpha = 0.55f) else Palette.strokeSoft, RoundedCornerShape(50))
                                 .clickable { muscle = if (selected) 0 else index + 1 }
                                 .padding(horizontal = 13.dp, vertical = 8.dp),
                         ) {
@@ -268,7 +268,7 @@ fun ExerciseScreen(
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(SquircleShape(14.dp))
+                                .clip(RoundedCornerShape(14.dp))
                                 .background(if (active) Palette.coral.copy(alpha = 0.14f) else Color.Transparent)
                                 .clickable {
                                     if (!active) {

@@ -1,5 +1,7 @@
 package app.yal.fit.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -51,79 +53,119 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.ui.theme.Palette
-import app.yal.fit.ui.theme.SquircleCapsule
 import app.yal.fit.ui.theme.SquircleShape
 
 // ---------------------------------------------------------------------------
 // Background
 // ---------------------------------------------------------------------------
 
-/** A dark sky with slowly drifting light. Everything floats on top of this. */
+/** The space everything floats on: a dark sky on Midnight, bright air on Pretty. */
 @Composable
 fun AuroraBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val light = Palette.isLight
     Box(
         modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF0C182B), Color(0xFF060A12)))),
+            .background(Brush.verticalGradient(listOf(Palette.pageTop, Palette.pageBottom))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            // A breath of environment light from above, like light in a room.
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
-                    center = Offset(w * 0.5f, -h * 0.18f),
-                    radius = w * 1.15f,
-                ),
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Palette.mint.copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(w * 0.12f, h * 0.06f),
-                    radius = w * 0.85f,
-                ),
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Palette.azure.copy(alpha = 0.18f), Color.Transparent),
-                    center = Offset(w * 0.95f, h * 0.20f),
-                    radius = w * 1.05f,
-                ),
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Palette.lilac.copy(alpha = 0.13f), Color.Transparent),
-                    center = Offset(w * 0.30f, h * 0.80f),
-                    radius = w * 1.0f,
-                ),
-            )
-            // A soft shaft of light falling diagonally through the space.
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.05f), Color.Transparent),
-                    start = Offset(w * 0.08f, 0f),
-                    end = Offset(w * 0.72f, h * 0.52f),
-                ),
-            )
-            // Dust motes in the light: deterministic points, depth cues only.
-            for (i in 0 until 44) {
-                val fx = ((i * 37 + 11) % 100) / 100f
-                val fy = ((i * 53 + 7) % 100) / 100f
-                val r = if (i % 3 == 0) 1.7f else 1.05f
-                drawCircle(
-                    color = Color.White.copy(alpha = if (i % 4 == 0) 0.15f else 0.07f),
-                    radius = r,
-                    center = Offset(w * fx, h * fy),
+            if (!light) {
+                // A breath of environment light from above, like light in a room.
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
+                        center = Offset(w * 0.5f, -h * 0.18f),
+                        radius = w * 1.15f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Palette.mint.copy(alpha = 0.16f), Color.Transparent),
+                        center = Offset(w * 0.12f, h * 0.06f),
+                        radius = w * 0.85f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Palette.azure.copy(alpha = 0.18f), Color.Transparent),
+                        center = Offset(w * 0.95f, h * 0.20f),
+                        radius = w * 1.05f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Palette.lilac.copy(alpha = 0.13f), Color.Transparent),
+                        center = Offset(w * 0.30f, h * 0.80f),
+                        radius = w * 1.0f,
+                    ),
+                )
+                // A soft shaft of light falling diagonally through the space.
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.05f), Color.Transparent),
+                        start = Offset(w * 0.08f, 0f),
+                        end = Offset(w * 0.72f, h * 0.52f),
+                    ),
+                )
+                // Dust motes in the light: deterministic points, depth cues only.
+                for (i in 0 until 44) {
+                    val fx = ((i * 37 + 11) % 100) / 100f
+                    val fy = ((i * 53 + 7) % 100) / 100f
+                    val r = if (i % 3 == 0) 1.7f else 1.05f
+                    drawCircle(
+                        color = Color.White.copy(alpha = if (i % 4 == 0) 0.15f else 0.07f),
+                        radius = r,
+                        center = Offset(w * fx, h * fy),
+                    )
+                }
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color(0xFF04070C).copy(alpha = 0.55f)),
+                        startY = h * 0.55f,
+                        endY = h,
+                    ),
+                )
+            } else {
+                // Pretty: daylight through a clean room — ice blue and a whisper
+                // of burgundy over white, nothing to clutter the page.
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFFA8D8EA).copy(alpha = 0.50f), Color.Transparent),
+                        center = Offset(w * 0.08f, h * 0.02f),
+                        radius = w * 1.05f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF7F1233).copy(alpha = 0.13f), Color.Transparent),
+                        center = Offset(w * 0.98f, h * 0.10f),
+                        radius = w * 0.95f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF1B3A6B).copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(w * 0.25f, h * 0.92f),
+                        radius = w * 1.1f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.55f), Color.Transparent),
+                        start = Offset(w * 0.10f, 0f),
+                        end = Offset(w * 0.66f, h * 0.46f),
+                    ),
+                )
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.45f)),
+                        startY = h * 0.62f,
+                        endY = h,
+                    ),
                 )
             }
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color(0xFF04070C).copy(alpha = 0.55f)),
-                    startY = h * 0.55f,
-                    endY = h,
-                ),
-            )
         }
         content()
     }
@@ -133,19 +175,21 @@ fun AuroraBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
 // Surfaces
 // ---------------------------------------------------------------------------
 
-/** The look every panel shares: a soft edge of light on a dark tinted glass. */
+/** The look every panel shares: a soft edge of light on a tinted glass. */
 fun Modifier.glass(
     corner: Dp = 30.dp,
     tint: Color = Color.Transparent,
     strong: Boolean = false,
 ): Modifier {
-    val shape = SquircleShape(corner)
+    // Squircle corners are reserved for large cards; smaller surfaces use
+    // plain rounded rects (see docs/DESIGN.md).
+    val shape: Shape = if (corner >= 24.dp) SquircleShape(corner) else RoundedCornerShape(corner)
     return this
         .shadow(
             elevation = 24.dp,
             shape = shape,
-            ambientColor = Color.Black.copy(alpha = 0.55f),
-            spotColor = Palette.azure.copy(alpha = 0.20f),
+            ambientColor = Palette.shadowAmbient,
+            spotColor = Palette.shadowSpot,
         )
         .clip(shape)
         .background(
@@ -176,7 +220,7 @@ fun Modifier.glass(
                     // Thickness: the foot of the pane darkens like glass edge-on.
                     drawRect(
                         brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.14f)),
+                            colors = listOf(Color.Transparent, Palette.footShade),
                             startY = size.height * 0.62f,
                             endY = size.height,
                         ),
@@ -210,7 +254,7 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     corner: Dp = 30.dp,
     tint: Color = Color.Transparent,
-    padding: PaddingValues = PaddingValues(22.dp),
+    padding: PaddingValues = PaddingValues(Palette.cardPadding),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -232,14 +276,14 @@ fun GlassCard(
 fun GlassPill(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
     onClick: (() -> Unit)? = null,
     height: Dp = 40.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val fill by animateColorAsState(if (selected) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f), label = "pill")
-    val stroke by animateColorAsState(if (selected) accent.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.14f), label = "pillStroke")
-    val shape = SquircleCapsule()
+    val fill by animateColorAsState(if (selected) accent.copy(alpha = 0.22f) else Palette.fillSoft, label = "pill")
+    val stroke by animateColorAsState(if (selected) accent.copy(alpha = 0.65f) else Palette.strokeSoft, label = "pillStroke")
+    val shape = RoundedCornerShape(50)
     val interaction = remember { MutableInteractionSource() }
     val scale = gelScale(interaction, 0.96f)
     Row(
@@ -315,26 +359,26 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
     onClick: () -> Unit,
 ) {
-    val shape = SquircleCapsule()
+    val shape = RoundedCornerShape(50)
     val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, label = "buttonAlpha")
     val interaction = remember { MutableInteractionSource() }
     val scale = gelScale(interaction, 0.965f)
     Row(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
+            .shadow(16.dp, shape, ambientColor = Palette.shadowAmbient, spotColor = accent.copy(alpha = 0.35f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFFFFFFFF), Color(0xFFDCE9FF)),
+                    colors = listOf(Palette.actionStart, Palette.actionEnd),
                     start = Offset.Zero,
                     end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
                 ),
             )
-            .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Color.White.copy(alpha = 0.35f))), shape)
+            .border(1.dp, Brush.verticalGradient(listOf(Palette.glassRim, Palette.strokeTop)), shape)
             .then(
                 if (enabled) {
                     Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
@@ -346,10 +390,10 @@ fun PrimaryButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Palette.night, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = Palette.onAccent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.night, fontSize = 16.sp)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.onAccent, fontSize = 16.sp)
     }
 }
 
@@ -361,7 +405,7 @@ fun SecondaryButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    val shape = SquircleCapsule()
+    val shape = RoundedCornerShape(50)
     val interaction = remember { MutableInteractionSource() }
     val scale = gelScale(interaction, 0.965f)
     Row(
@@ -371,8 +415,8 @@ fun SecondaryButton(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.13f),
-                        Color.White.copy(alpha = 0.05f),
+                        Palette.glassStrong,
+                        Palette.fillFaint,
                         Palette.glassDeep,
                     ),
                 ),
@@ -401,7 +445,7 @@ fun RoundIconButton(
     label: String,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
     onClick: () -> Unit,
 ) {
     val shape = CircleShape
@@ -411,7 +455,7 @@ fun RoundIconButton(
         if (selected) {
             listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.14f))
         } else {
-            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.05f))
+            listOf(Palette.glassStrong, Palette.fillFaint)
         },
     )
     val rimBrush = Brush.verticalGradient(
@@ -445,16 +489,16 @@ fun ChoiceTile(
     modifier: Modifier = Modifier,
     note: String? = null,
     selected: Boolean,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
     onClick: () -> Unit,
 ) {
-    val shape = SquircleShape(22.dp)
+    val shape = RoundedCornerShape(22.dp)
     val fill by animateColorAsState(
-        if (selected) accent.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f),
+        if (selected) accent.copy(alpha = 0.16f) else Palette.fillFaint,
         label = "tileFill",
     )
     val stroke by animateColorAsState(
-        if (selected) accent.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.10f),
+        if (selected) accent.copy(alpha = 0.75f) else Palette.strokeSoft,
         label = "tileStroke",
     )
     val interaction = remember { MutableInteractionSource() }
@@ -482,7 +526,7 @@ fun ChoiceTile(
                 Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .border(1.5.dp, if (selected) accent else Color.White.copy(alpha = 0.28f), CircleShape),
+                    .border(1.5.dp, if (selected) accent else Palette.strokeTop, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (selected) Box(Modifier.size(9.dp).clip(CircleShape).background(accent))
@@ -499,7 +543,7 @@ fun Chip(
     text: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
     onClick: () -> Unit,
 ) {
     GlassPill(modifier = modifier, selected = selected, accent = accent, onClick = onClick) {
@@ -520,13 +564,13 @@ fun StatTile(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    accent: Color = Palette.mint,
+    accent: Color = Palette.accent,
 ) {
     Column(
         modifier
-            .clip(SquircleShape(22.dp))
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f))))
-            .border(1.dp, Color.White.copy(alpha = 0.11f), SquircleShape(22.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(Brush.verticalGradient(listOf(Palette.glassTop, Palette.fillFaint)))
+            .border(1.dp, Palette.strokeSoft, RoundedCornerShape(22.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -541,7 +585,7 @@ fun HairLine(modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.14f), Color.Transparent))),
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Palette.hairline, Color.Transparent))),
     )
 }
 
@@ -555,9 +599,9 @@ fun AccentDot(color: Color, modifier: Modifier = Modifier) {
 fun Tag(text: String, color: Color = Palette.azure, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clip(SquircleCapsule())
+            .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.4f), SquircleCapsule())
+            .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(50))
             .padding(horizontal = 9.dp, vertical = 3.dp),
     ) {
         Text(text, style = MaterialTheme.typography.labelSmall, color = color)
@@ -570,9 +614,9 @@ fun NoteBox(text: String, modifier: Modifier = Modifier, accent: Color = Palette
     Row(
         modifier
             .fillMaxWidth()
-            .clip(SquircleShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(accent.copy(alpha = 0.09f))
-            .border(1.dp, accent.copy(alpha = 0.22f), SquircleShape(18.dp))
+            .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

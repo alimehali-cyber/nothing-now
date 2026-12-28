@@ -9,6 +9,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Lang { FA, EN }
 
+/** Visual theme: the original dark sky, or the light "Pretty" palette. */
+@Serializable
+enum class ThemeMode { DARK, PRETTY }
+
 /** A string that exists in both languages. */
 @Serializable
 data class Bi(val fa: String, val en: String) {
@@ -465,6 +469,8 @@ data class AppData(
      * on-device. Off by default; never changes the program or loads.
      */
     val coachInsightsEnabled: Boolean = false,
+    /** Visual theme (meta-backed; see YalRepository). Dark until chosen. */
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val calibrations: List<Calibration> = emptyList(),
     /** Which body the 3D player shows. Follows the profile sex unless changed. */
     val bodyModel: Sex = Sex.MALE,

@@ -492,6 +492,11 @@ class EnStrings : Strings {
     override val coachInsightsTitle = "Smart coach insights"
     override val coachInsightsBody = "Combines patterns across recovery, weight, food, cardio and training rhythm on this phone and explains them. It never changes your program, loads or calorie target, and nothing leaves the phone."
     override val coachInsightsNote = "It only explains patterns in your own logs — your plan and loads are untouched."
+    override val themeTitle = "Appearance"
+    override val themeDark = "Midnight"
+    override val themeDarkNote = "The original dark sky."
+    override val themePretty = "Pretty"
+    override val themePrettyNote = "Clean and bright — white, ice blue, navy and burgundy, with room to breathe.
     override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
         val pain = if (jointPainDays > 0) " and ${n(jointPainDays)} days carried joint pain" else ""
         return "Across your last ${n(checkIns)} check-ins, ${n(poorSleepDays)} nights were under six hours of sleep and ${n(verySoreDays)} days felt very sore$pain. A lighter session or two, or better sleep, can restore the rhythm; the plan itself does not change."

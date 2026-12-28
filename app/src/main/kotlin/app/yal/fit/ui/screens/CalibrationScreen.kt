@@ -215,8 +215,8 @@ private fun StepIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, onCl
         Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Palette.strokeSoft)
+            .border(1.dp, Palette.strokeSoft, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
