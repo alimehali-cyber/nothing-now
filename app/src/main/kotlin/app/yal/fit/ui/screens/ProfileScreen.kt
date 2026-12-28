@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
@@ -34,6 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
 import app.yal.fit.data.Lang
@@ -170,6 +176,9 @@ fun ProfileScreen(
             }
         }
 
+        // --- backup (local copy/paste; nothing leaves the phone automatically)
+        BackupCard(state)
+
         NoteBox(strings.safetyBody, accent = Palette.azure)
 
         SecondaryButton(
@@ -204,6 +213,67 @@ fun ProfileScreen(
                 TextButton(onClick = { confirmReset = false }) { Text(strings.cancel, color = Palette.textSoft) }
             },
         )
+    }
+}
+
+@Composable
+private fun BackupCard(state: AppState) {
+    val strings = state.strings
+    val clipboard = LocalClipboardManager.current
+    var paste by remember { mutableStateOf("") }
+    var copied by remember { mutableStateOf(false) }
+    var restored by remember { mutableStateOf(false) }
+    var invalid by remember { mutableStateOf(false) }
+    GlassCard {
+        SectionTitle(strings.backupTitle)
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.backupBody)
+        Spacer(Modifier.height(12.dp))
+        PrimaryButton(
+            if (copied) strings.copiedLabel else strings.exportButton,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            clipboard.setText(AnnotatedString(state.exportJson()))
+            copied = true
+        }
+        Spacer(Modifier.height(14.dp))
+        HairLine()
+        Spacer(Modifier.height(14.dp))
+        BasicTextField(
+            value = paste,
+            onValueChange = { paste = it; restored = false; invalid = false },
+            minLines = 3,
+            maxLines = 6,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            textStyle = MaterialTheme.typography.bodySmall.copy(color = Palette.text),
+            cursorBrush = SolidColor(Palette.mint),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.06f))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                .padding(12.dp),
+            decorationBox = { inner ->
+                if (paste.isEmpty()) {
+                    Text(strings.importHint, style = MaterialTheme.typography.bodySmall, color = Palette.textQuiet)
+                }
+                inner()
+            },
+        )
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton(
+            if (restored) strings.restoredLabel else strings.importButton,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = paste.isNotBlank(),
+        ) {
+            val ok = state.importJson(paste)
+            restored = ok
+            invalid = !ok
+        }
+        if (invalid) {
+            Spacer(Modifier.height(8.dp))
+            Text(strings.invalidBackup, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+        }
     }
 }
 

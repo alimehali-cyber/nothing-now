@@ -240,6 +240,16 @@ data class WorkoutLog(
 @Serializable
 data class WeightEntry(val dateIso: String, val kg: Float)
 
+/** One logged food item. Stored as a snapshot so editing a food never rewrites history. */
+@Serializable
+data class FoodEntry(
+    val id: String,
+    val dateIso: String,
+    val name: String,
+    val kcal: Int,
+    val proteinG: Int,
+)
+
 /** A working weight found by the guided calibration, per exercise. */
 @Serializable
 data class Calibration(
@@ -260,6 +270,7 @@ data class AppData(
     val program: Program? = null,
     val workouts: List<WorkoutLog> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
+    val foodEntries: List<FoodEntry> = emptyList(),
     val calibrations: List<Calibration> = emptyList(),
     /** Which body the 3D player shows. Follows the profile sex unless changed. */
     val bodyModel: Sex = Sex.MALE,

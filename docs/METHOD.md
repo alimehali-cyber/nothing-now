@@ -263,6 +263,31 @@ see you. It is not a form check.
 
 ---
 
+## 9. Progression, trend weight and food (added in v1.1 work)
+
+**Double progression with an RIR gate.** Each exercise holds its load until
+every set of the last session reaches the top of its rep range; only then does
+one plate step (2.5 kg barbell/EZ, 2 kg dumbbell) get added. If the average
+reported RIR is below `target − 1`, the sets were ground out and the load is
+held instead. If average reps fall below the bottom of the range, the load
+steps down once. Deload weeks use 80% of the result and roughly half the sets
+(`Science.setsForWeek`, `Science.nextWeight`). The Epley formula
+`weight × (1 + reps/30)` gives an estimated 1RM per set; the best estimate per
+exercise is shown in Progress.
+
+**Trend weight.** Daily scale noise is mostly water and gut contents, so the
+app interpolates missing days and smooths the series with an exponentially
+weighted moving average (α = 0.10). Two decisions use the trend, never a
+single morning: the Plan screen's calorie direction adjusts by ±100–150 kcal
+only after at least 15 days of trend (and never below 1.1 × BMR on fat loss),
+and `Science.adaptiveTdee` can estimate real expenditure from logged intake
+plus trend change via energy balance (≈7700 kcal per kg), blended with the
+Mifflin-St Jeor prior until 21 logged days accumulate.
+
+**Food logging.** Manual entries (name, kcal, protein) are stored as
+snapshots per day. They feed the daily calorie totals above. No network
+lookup yet — see roadmap notes in the project report.
+
 ## Sources
 
 1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly

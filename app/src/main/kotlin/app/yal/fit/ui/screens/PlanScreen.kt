@@ -41,6 +41,7 @@ import app.yal.fit.AppState
 import app.yal.fit.data.ItemRole
 import app.yal.fit.data.Metric
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.Science
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.Label
@@ -65,8 +66,11 @@ fun PlanScreen(
     val strings = state.strings
     val program = state.data.program ?: return
     val library = state.library ?: return
+    val profile = state.data.profile ?: return
     val week = Schedule.weekNumber(program)
     val deload = Schedule.isDeloadWeek(program, week)
+    // Trend-adjusted nutrition: two weeks of weight data refine the estimate.
+    val nutrition = Science.adjustedNutrition(profile, state.data.weights)
     var expanded by remember { mutableStateOf<Int?>(null) }
 
     Column(
@@ -155,7 +159,12 @@ fun PlanScreen(
                                     )
                                 }
                                 Text(
-                                    strings.prescription(item, info.isometric),
+                                    strings.prescription(
+                                        if (deload && item.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
+                                            item.copy(sets = Science.setsForWeek(item.sets, week, profile.experience))
+                                        } else item,
+                                        info.isometric,
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Palette.mint,
                                 )
@@ -193,7 +202,7 @@ fun PlanScreen(
         GlassCard {
             SectionTitle(strings.nutritionTitle)
             Spacer(Modifier.height(12.dp))
-            val deficit = program.nutrition.deficit
+            val deficit = nutrition.deficit
             val direction = when {
                 deficit < -50 -> strings.directionDeficit
                 deficit > 50 -> strings.directionSurplus
@@ -214,8 +223,8 @@ fun PlanScreen(
                 Spacer(Modifier.weight(1f))
                 Text(
                     strings.gramsRange(
-                        (program.nutrition.proteinG * 0.9f / 5f).roundToInt() * 5,
-                        (program.nutrition.proteinG * 1.1f / 5f).roundToInt() * 5,
+                        (nutrition.proteinG * 0.9f / 5f).roundToInt() * 5,
+                        (nutrition.proteinG * 1.1f / 5f).roundToInt() * 5,
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = Palette.mint,

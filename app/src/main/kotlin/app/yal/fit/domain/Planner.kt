@@ -82,7 +82,9 @@ class Planner(private val library: Library) {
         3 -> Split.FULL_BODY_3
         4 -> Split.UPPER_LOWER
         5 -> Split.UPPER_LOWER_PPL
-        else -> Split.PPL_X2
+        6 -> Split.PPL_X2
+        // Defensive: onboarding only offers 2-6, but never label a 1-day plan PPL.
+        else -> Split.FULL_BODY_2
     }
 
     // ------------------------------------------------------------ templates

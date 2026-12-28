@@ -12,8 +12,12 @@ import app.yal.fit.data.Metric
 import app.yal.fit.data.NutritionPlan
 import app.yal.fit.data.Outlook
 import app.yal.fit.data.Pattern
+import app.yal.fit.data.SetEntry
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
+import app.yal.fit.data.WeightEntry
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -342,4 +346,168 @@ object Science {
 
     /** Small helper used by the session screen for the rest timer. */
     fun restSeconds(base: Int, age: Int): Int = base + if (age >= 50) 15 else if (age >= 40) 10 else 0
+
+    // ---------------------------------------------------------------- progression
+
+    /** Epley estimate of one-rep max from a single set. */
+    fun e1RM(weightKg: Float, reps: Int): Float {
+        if (weightKg <= 0f || reps <= 0) return 0f
+        return weightKg * (1f + reps / 30f)
+    }
+
+    /** Best estimated 1RM across logged sets (0 when there are none). */
+    fun bestE1RM(sets: List<SetEntry>): Float =
+        sets.filter { it.weightKg > 0f && it.reps > 0 }.maxOfOrNull { e1RM(it.weightKg, it.reps) } ?: 0f
+
+    /**
+     * Double progression from the last session's sets for one exercise.
+     *
+     * Stay at the same load until every set hits the top of the rep range, then
+     * add one plate step — but only when the reported RIR says the sets were
+     * not taken to failure (average RIR below target-1 blocks progression).
+     * If average reps fell below the bottom of the range, step down once.
+     * Deload weeks suggest 80% of the result. Returns null with no history.
+     */
+    fun nextWeight(
+        lastSessionSets: List<SetEntry>,
+        repLow: Int,
+        repHigh: Int,
+        targetRir: Int,
+        stepKg: Float,
+        deload: Boolean,
+    ): Float? {
+        val usable = lastSessionSets.filter { it.weightKg > 0f && it.reps > 0 }
+        if (usable.isEmpty()) return null
+        val base = usable.maxOf { it.weightKg }
+        val avgReps = usable.sumOf { it.reps } / usable.size.toFloat()
+        val rirs = usable.mapNotNull { it.rir }
+        val avgRir = if (rirs.isEmpty()) null else rirs.sum() / rirs.size.toFloat()
+        val allHitTop = usable.all { it.reps >= repHigh }
+        val tooHard = avgRir != null && avgRir < (targetRir - 1).coerceAtLeast(0).toFloat()
+        var next = when {
+            avgReps < repLow && base > stepKg -> base - stepKg
+            allHitTop && !tooHard -> base + stepKg
+            else -> base
+        }
+        if (deload) next *= 0.8f
+        return max(stepKg, (next / stepKg).roundToInt() * stepKg)
+    }
+
+    // ---------------------------------------------------------------- adaptive nutrition
+
+    /**
+     * Smoothed trend weight: a daily grid with linear interpolation over missing
+     * days, then an exponentially weighted moving average (alpha 0.10). Daily
+     * scale noise (water, glycogen, gut contents) is filtered out; the trend is
+     * what the energy-balance maths below uses. Returns (dateIso, trendKg).
+     */
+    fun trendWeights(weights: List<WeightEntry>): List<Pair<String, Float>> {
+        val sorted = weights.sortedBy { it.dateIso }.distinctBy { it.dateIso }
+        if (sorted.isEmpty()) return emptyList()
+        val start = runCatching { LocalDate.parse(sorted.first().dateIso) }.getOrNull()
+            ?: return sorted.map { it.dateIso to it.kg }
+        val end = runCatching { LocalDate.parse(sorted.last().dateIso) }.getOrNull()
+            ?: return sorted.map { it.dateIso to it.kg }
+        val totalDays = ChronoUnit.DAYS.between(start, end).toInt()
+        if (totalDays <= 0) return listOf(sorted.first().dateIso to sorted.first().kg)
+        val known = sorted.mapNotNull { w ->
+            val d = runCatching { LocalDate.parse(w.dateIso) }.getOrNull() ?: return@mapNotNull null
+            ChronoUnit.DAYS.between(start, d).toInt() to w.kg
+        }.sortedBy { it.first }
+        if (known.isEmpty()) return emptyList()
+        val daily = FloatArray(totalDays + 1)
+        for (i in 0..totalDays) {
+            val before = known.lastOrNull { it.first <= i }
+            val after = known.firstOrNull { it.first >= i }
+            daily[i] = when {
+                before == null -> after!!.second
+                after == null -> before.second
+                before.first == after.first -> before.second
+                else -> {
+                    val span = (after.first - before.first).toFloat()
+                    val frac = (i - before.first) / span
+                    before.second + (after.second - before.second) * frac
+                }
+            }
+        }
+        val result = mutableListOf<Pair<String, Float>>()
+        var trend = daily[0]
+        for (i in 0..totalDays) {
+            trend = if (i == 0) daily[0] else 0.10f * daily[i] + 0.90f * trend
+            result += start.plusDays(i.toLong()).toString() to trend
+        }
+        return result
+    }
+
+    /** Trend change over the last 7 days in kg/week, or null with <8 days of trend. */
+    fun trendChangePerWeek(weights: List<WeightEntry>): Float? {
+        val trend = trendWeights(weights)
+        if (trend.size < 8) return null
+        return trend.last().second - trend[trend.size - 8].second
+    }
+
+    /**
+     * Adaptive expenditure from logged intake + trend weight (energy balance):
+     * expenditure = mean intake - (delta trend * 7700) / days, over a 14-day
+     * window with at least 6 logged days, blended with the Mifflin prior until
+     * 21 logged days accumulate. Returns null until there is enough data.
+     */
+    fun adaptiveTdee(
+        weights: List<WeightEntry>,
+        dailyCalories: Map<String, Int>,
+        priorTdee: Int,
+    ): Int? {
+        val trend = trendWeights(weights)
+        if (trend.size < 8) return null
+        val window = trend.takeLast(14)
+        val days = window.size
+        val intakes = window.mapNotNull { dailyCalories[it.first] }
+        if (intakes.size < 6) return null
+        val meanIntake = intakes.sum() / intakes.size.toFloat()
+        val delta = window.last().second - window.first().second
+        val measured = meanIntake - (delta * 7700f) / days
+        val blend = min(1f, intakes.size / 21f)
+        val blended = priorTdee * (1f - blend) + measured * blend
+        return (blended / 25f).roundToInt() * 25
+    }
+
+    /**
+     * Calorie adjustment suggested by two weeks of trend weight. Only acts with
+     * at least 15 days of trend; otherwise the static estimate stands. Steps
+     * are small (100-150 kcal) and rate-limited by design.
+     */
+    fun suggestedCalorieAdjustment(profile: UserProfile, weights: List<WeightEntry>): Int {
+        val trend = trendWeights(weights)
+        if (trend.size < 15) return 0
+        val change = trendChangePerWeek(weights) ?: return 0
+        return when (profile.goal) {
+            Goal.FAT_LOSS -> when {
+                change > -0.10f -> -150
+                change < -0.80f -> 150
+                else -> 0
+            }
+            Goal.MUSCLE -> when {
+                change < 0.05f -> 150
+                change > 0.40f -> -100
+                else -> 0
+            }
+            Goal.STRENGTH, Goal.HEALTH, Goal.ENDURANCE -> when {
+                change > 0.30f -> -100
+                change < -0.30f -> 100
+                else -> 0
+            }
+        }
+    }
+
+    /** Static nutrition with the trend-based adjustment applied (carbs absorb it). */
+    fun adjustedNutrition(profile: UserProfile, weights: List<WeightEntry>): NutritionPlan {
+        val base = nutrition(profile)
+        val adj = suggestedCalorieAdjustment(profile, weights)
+        if (adj == 0) return base
+        var calories = base.calories + adj
+        if (profile.goal == Goal.FAT_LOSS) calories = max(calories, (base.bmr * 1.1f).roundToInt())
+        calories = (calories / 25f).roundToInt() * 25
+        val carbs = max(50, ((calories - base.proteinG * 4 - base.fatG * 9) / 4f).roundToInt())
+        return base.copy(calories = calories, carbsG = carbs, deficit = calories - base.tdee)
+    }
 }

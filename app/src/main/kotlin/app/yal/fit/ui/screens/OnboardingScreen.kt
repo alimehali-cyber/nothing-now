@@ -286,7 +286,7 @@ fun OnboardingScreen(
 
                 STEP_TIME -> {
                     StepHeader(strings.timeTitle, strings.timeBody)
-                    NumberRow(strings.daysLabel, days, 1, 6, 1, strings.n(days)) { days = it }
+                    NumberRow(strings.daysLabel, days, 2, 6, 1, strings.n(days)) { days = it }
                     if (days >= 6) {
                         NoteBox(strings.daysWarning, accent = Palette.amber)
                     }

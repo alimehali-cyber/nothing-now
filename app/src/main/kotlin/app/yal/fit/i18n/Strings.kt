@@ -265,6 +265,25 @@ interface Strings {
     fun streakWeeks(value: Int): String
     val chartSetsLegend: String
     val changeSinceStart: String
+    val trendWeightLabel: String
+    val adaptiveNote: String
+    val foodTitle: String
+    val foodNameLabel: String
+    val foodKcalLabel: String
+    val foodProteinLabel: String
+    val addFood: String
+    val noFoodYet: String
+    val e1rmTitle: String
+    val e1rmEmpty: String
+    val e1rmNote: String
+    val removeLabel: String
+    val foodTodayTitle: String
+    val foodAddLabel: String
+    val foodNameHint: String
+    val kcalLabel: String
+    val proteinShort: String
+    val add: String
+    val remove: String
 
     // --- profile
     val profileTitle: String
@@ -283,6 +302,14 @@ interface Strings {
     val versionLabel: String
     val profileSummary: String
     val saved: String
+    val backupTitle: String
+    val backupBody: String
+    val exportButton: String
+    val importButton: String
+    val importHint: String
+    val copiedLabel: String
+    val restoredLabel: String
+    val invalidBackup: String
 
     // --- method page
     val methodIntro: String
@@ -656,6 +683,25 @@ class FaStrings : Strings {
     override fun streakWeeks(value: Int) = "${n(value)} هفته"
     override val chartSetsLegend = "ست"
     override val changeSinceStart = "تغییر از شروع"
+    override val trendWeightLabel = "وزن روند (میانگین)"
+    override val adaptiveNote = "روند وزن، نوسان روزانه را صاف می‌کند. اگر دو هفته در جهت هدف پیش نرفتی، کالری کمی تنظیم می‌شود."
+    override val foodTitle = "غذا"
+    override val foodNameLabel = "نام غذا"
+    override val foodKcalLabel = "کالری"
+    override val foodProteinLabel = "پروتئین (گرم)"
+    override val addFood = "افزودن غذا"
+    override val noFoodYet = "هنوز غذایی برای امروز ثبت نشده."
+    override val e1rmTitle = "بهترین رکوردها (e1RM)"
+    override val e1rmEmpty = "بعد از چند جلسه، بهترین رکورد هر حرکت همین‌جا دیده می‌شود."
+    override val e1rmNote = "برآورد یک‌تکرار بیشینه از روی ست‌هایی که زدی؛ رکورد واقعی نیست."
+    override val removeLabel = "حذف"
+    override val foodTodayTitle = "غذای امروز"
+    override val foodAddLabel = "افزودن غذا"
+    override val foodNameHint = "نام غذا…"
+    override val kcalLabel = "کالری"
+    override val proteinShort = "پروتئین"
+    override val add = "افزودن"
+    override val remove = "حذف"
 
     override val profileTitle = "من"
     override val editProfile = "ویرایش مشخصات"
@@ -673,6 +719,14 @@ class FaStrings : Strings {
     override val versionLabel = "نسخه"
     override val profileSummary = "مشخصات"
     override val saved = "ذخیره شد"
+    override val backupTitle = "پشتیبان‌گیری"
+    override val backupBody = "همه‌ی داده‌ها روی گوشی می‌مانند. برای انتقال به گوشی جدید، متن پشتیبان را کپی کن و در گوشی جدید بچسبان."
+    override val exportButton = "کپی متن پشتیبان"
+    override val importButton = "بازیابی"
+    override val importHint = "متن پشتیبان را اینجا بچسبان…"
+    override val copiedLabel = "کپی شد"
+    override val restoredLabel = "بازیابی شد"
+    override val invalidBackup = "این متن پشتیبان معتبر نیست."
 
     override val methodIntro = "این صفحه توضیح می‌دهد هر عددی که در برنامه‌ات می‌بینی از کجا آمده. جایی که شواهد محکم نیست، همان‌جا نوشته‌ایم."
     override val sourcesTitle = "منابع"

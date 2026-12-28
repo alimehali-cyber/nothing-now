@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.yal.fit.data.AppData
 import app.yal.fit.data.Calibration
+import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.Lang
 import app.yal.fit.data.Library
 import app.yal.fit.data.Sex
@@ -49,6 +50,11 @@ class Store(context: Context) {
             temp.renameTo(file)
         }
     }
+
+    fun encode(data: AppData): String = json.encodeToString(AppData.serializer(), data)
+
+    fun decode(text: String): AppData? =
+        runCatching { json.decodeFromString(AppData.serializer(), text.trim()) }.getOrNull()
 }
 
 sealed interface LibraryState {
@@ -181,6 +187,28 @@ class AppState(context: Context) {
     }
 
     fun removeWorkout(id: String) = update { it.copy(workouts = it.workouts.filterNot { it.id == id }) }
+
+    fun logFood(name: String, kcal: Int, proteinG: Int, dateIso: String = Schedule.iso(Schedule.today())) {
+        val entry = FoodEntry(newWorkoutId(), dateIso, name.trim(), kcal.coerceIn(0, 5000), proteinG.coerceIn(0, 500))
+        update { it.copy(foodEntries = (it.foodEntries + entry).sortedBy { e -> e.dateIso }) }
+    }
+
+    fun removeFood(id: String) = update { it.copy(foodEntries = it.foodEntries.filterNot { it.id == id }) }
+
+    /** Total logged calories per day, for the adaptive expenditure maths. */
+    fun dailyCalories(): Map<String, Int> =
+        data.foodEntries.groupBy { it.dateIso }.mapValues { (_, entries) -> entries.sumOf { it.kcal } }
+
+    /** Full backup as portable JSON text. Stays on the device unless the user shares it. */
+    fun exportJson(): String = store.encode(data)
+
+    /** Restore from backup text. Returns false when the text is not a valid backup. */
+    fun importJson(text: String): Boolean {
+        val restored = store.decode(text) ?: return false
+        if (restored.profile == null || restored.program == null) return false
+        update { restored }
+        return true
+    }
 
     fun resetEverything() = update {
         AppData(lang = it.lang)

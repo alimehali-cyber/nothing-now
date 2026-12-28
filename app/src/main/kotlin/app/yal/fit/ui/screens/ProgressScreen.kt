@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -27,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,9 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.Science
 import app.yal.fit.i18n.Strings
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
@@ -68,6 +74,20 @@ fun ProgressScreen(state: AppState) {
     val adherence = ((workouts.size.toFloat() / expected) * 100f).roundToInt().coerceIn(0, 100)
 
     val change = if (weights.size >= 2) weights.last().kg - weights.first().kg else 0f
+    val trend = Science.trendWeights(weights)
+    val trendNow = trend.lastOrNull()?.second
+    val trendWeek = Science.trendChangePerWeek(weights)
+    val adjustment = Science.suggestedCalorieAdjustment(profile, weights)
+    val todayIso = Schedule.iso(today)
+    val todayFood = state.data.foodEntries.filter { it.dateIso == todayIso }
+    val todayKcal = todayFood.sumOf { it.kcal }
+    val todayProtein = todayFood.sumOf { it.proteinG }
+    val library = state.library
+    val e1rms = workouts.flatMap { it.sets }
+        .groupBy { it.exerciseId }
+        .mapValues { (_, sets) -> Science.bestE1RM(sets) }
+        .filterValues { it > 0f }
+        .entries.sortedByDescending { it.value }.take(5)
 
     val weeks = (7 downTo 0).map { Schedule.weekStart(today).minusWeeks(it.toLong()) }
     val weeklySets = weeks.map { ws ->
@@ -121,6 +141,27 @@ fun ProgressScreen(state: AppState) {
                 )
                 Spacer(Modifier.height(4.dp))
                 LegendDot(Palette.mint, strings.changeSinceStart)
+                if (trendNow != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            strings.trendWeightLabel + ": " + strings.kg(trendNow),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.azure,
+                        )
+                        if (trendWeek != null) {
+                            Text(
+                                (if (trendWeek >= 0f) "+" else "−") + strings.n(kotlin.math.abs(trendWeek), 1) + " " + strings.kgLabel + "/wk",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Palette.textQuiet,
+                            )
+                        }
+                    }
+                }
+                if (adjustment != 0) {
+                    Spacer(Modifier.height(6.dp))
+                    Quiet(strings.adaptiveNote)
+                }
             } else {
                 Quiet(strings.noWeightYet)
             }
@@ -129,6 +170,76 @@ fun ProgressScreen(state: AppState) {
                 state = state,
                 initial = weights.lastOrNull()?.kg ?: profile.weightKg,
             )
+        }
+
+        // --- food (today)
+        GlassCard {
+            SectionTitle(strings.foodTodayTitle)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    strings.n(todayKcal) + " " + strings.kcalLabel,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Palette.amber,
+                )
+                Tag(strings.proteinShort + " " + strings.n(todayProtein) + " g", Palette.mint)
+            }
+            Spacer(Modifier.height(10.dp))
+            if (todayFood.isNotEmpty()) {
+                todayFood.forEach { food ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(food.name, style = MaterialTheme.typography.bodyMedium, color = Palette.text)
+                            Text(
+                                strings.n(food.kcal) + " " + strings.kcalLabel + " · " + strings.n(food.proteinG) + "g",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Palette.textQuiet,
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.07f))
+                                .clickable { state.removeFood(food.id) },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Rounded.Remove, contentDescription = strings.remove, tint = Palette.textSoft, modifier = Modifier.size(15.dp)) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            FoodLogger(state = state)
+        }
+
+        // --- e1RM (best estimated 1RM)
+        if (e1rms.isNotEmpty()) {
+            GlassCard {
+                SectionTitle(strings.e1rmTitle)
+                Spacer(Modifier.height(10.dp))
+                e1rms.forEach { (exerciseId, e1) ->
+                    val ex = library?.find(exerciseId)
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                ex?.name?.of(state.data.lang) ?: exerciseId,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Palette.text,
+                            )
+                        }
+                        Text(strings.kg(e1), style = MaterialTheme.typography.labelMedium, color = Palette.azure)
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Quiet(strings.e1rmNote)
+            }
         }
 
         // --- volume
@@ -236,3 +347,62 @@ private fun MiniStep(icon: androidx.compose.ui.graphics.vector.ImageVector, onCl
 
 fun percentText(strings: Strings, value: Int): String =
     strings.n(value) + if (strings.isRtl) "٪" else "%"
+
+@Composable
+private fun FoodLogger(state: AppState) {
+    val strings = state.strings
+    val todayIso = Schedule.iso(Schedule.today())
+    var name by remember { mutableStateOf("") }
+    var kcal by remember { mutableIntStateOf(0) }
+    var protein by remember { mutableIntStateOf(0) }
+    Label(strings.foodAddLabel)
+    Spacer(Modifier.height(6.dp))
+    BasicTextField(
+        value = name,
+        onValueChange = { name = it },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
+        cursorBrush = SolidColor(Palette.mint),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        decorationBox = { inner -> if (name.isEmpty()) Text(strings.foodNameHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
+    )
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FoodNumber(strings, strings.kcalLabel, kcal) { kcal = it }
+        FoodNumber(strings, strings.proteinShort + " g", protein) { protein = it }
+        PrimaryButton(
+            strings.add,
+            modifier = Modifier.align(Alignment.CenterVertically).weight(0.8f),
+            enabled = name.isNotBlank(),
+        ) {
+            state.logFood(name.trim(), kcal, protein, todayIso)
+            name = ""
+            kcal = 0
+            protein = 0
+        }
+    }
+}
+
+@Composable
+private fun FoodNumber(strings: Strings, label: String, value: Int, onChange: (Int) -> Unit) {
+    BasicTextField(
+        value = if (value == 0) "" else value.toString(),
+        onValueChange = { v -> onChange(v.filter { it.isDigit() }.take(5).toIntOrNull() ?: 0) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
+        cursorBrush = SolidColor(Palette.mint),
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        decorationBox = { inner -> if (value == 0) Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
+    )
+}

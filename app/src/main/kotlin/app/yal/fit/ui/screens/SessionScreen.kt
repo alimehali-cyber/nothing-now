@@ -112,6 +112,12 @@ fun SessionScreen(
 
     val item = day.items.getOrNull(itemIndex)
     val info = item?.let { library.find(it.exerciseId) }
+    // Deload weeks actually take half the sets (see Science.setsForWeek).
+    val effectiveSets = item?.let {
+        if (it.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
+            Science.setsForWeek(it.sets, week, profile.experience)
+        } else it.sets
+    } ?: 0
 
     // A new movement starts with sensible numbers again.
     LaunchedEffect(itemIndex) {
@@ -125,7 +131,7 @@ fun SessionScreen(
             current.rir <= 2 -> 1
             else -> 0
         }
-        weight = suggestWeight(state, exercise, current, profile)
+        weight = suggestWeight(state, exercise, current, profile, week)
     }
 
     LaunchedEffect(resting) {
@@ -159,7 +165,7 @@ fun SessionScreen(
             1 -> 2
             else -> 0
         })
-        if (setIndex < current.sets) {
+        if (setIndex < effectiveSets) {
             setIndex += 1
             restLeft = current.restSec
             resting = true
@@ -274,7 +280,7 @@ fun SessionScreen(
                     color = Palette.text,
                 )
                 Text(
-                    strings.prescription(item, info.isometric) + " · " + strings.restOf(item.restSec),
+                    strings.prescription(item.copy(sets = effectiveSets), info.isometric) + " · " + strings.restOf(item.restSec),
                     style = MaterialTheme.typography.bodySmall,
                     color = Palette.textSoft,
                 )
@@ -312,7 +318,7 @@ fun SessionScreen(
                 done.forEach { entry ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                         Text(
-                            strings.setOf(entry.setIndex, item.sets),
+                            strings.setOf(entry.setIndex, effectiveSets),
                             style = MaterialTheme.typography.labelSmall,
                             color = Palette.textQuiet,
                         )
@@ -348,7 +354,7 @@ fun SessionScreen(
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        strings.setOf(setIndex, item.sets),
+                        strings.setOf(setIndex, effectiveSets),
                         style = MaterialTheme.typography.titleMedium,
                         color = Palette.text,
                     )
@@ -580,24 +586,32 @@ private fun stepFor(info: ExerciseInfo): Float = when {
     else -> 2.5f
 }
 
-/** The number the first set starts on: last time's weight, or an estimate. */
+/**
+ * The number the first set starts on: double progression from the last
+ * session (see Science.nextWeight), then calibration, then the formula
+ * estimate. Deload weeks suggest 80% of the result.
+ */
 private fun suggestWeight(
     state: AppState,
     info: ExerciseInfo,
     item: ProgramItem,
     profile: app.yal.fit.data.UserProfile,
+    week: Int,
 ): Float {
     val start = Science.startingLoad(info, profile, item.repLow, item.rir)
     if (start.bodyweight) return 0f
-    val previous = state.data.workouts.asReversed()
-        .flatMap { it.sets.asReversed() }
-        .firstOrNull { it.exerciseId == info.id && it.weightKg > 0f }
-    if (previous != null) {
-        return if (previous.reps >= item.repHigh) previous.weightKg + stepFor(info) else previous.weightKg
-    }
+    val deload = Science.isDeload(week, profile.experience)
+    val step = stepFor(info)
+    val lastSession = state.data.workouts.asReversed()
+        .firstOrNull { log -> log.sets.any { it.exerciseId == info.id && it.weightKg > 0f } }
+        ?.sets?.filter { it.exerciseId == info.id } ?: emptyList()
+    val progressed = Science.nextWeight(lastSession, item.repLow, item.repHigh, item.rir, step, deload)
+    if (progressed != null) return progressed
     val calibrated = state.calibrationFor(info.id)
-    if (calibrated != null && calibrated.weightKg > 0f) return calibrated.weightKg
-    return start.kg
+    if (calibrated != null && calibrated.weightKg > 0f) {
+        return if (deload) (calibrated.weightKg * 0.8f / step).roundToInt() * step else calibrated.weightKg
+    }
+    return if (deload) (start.kg * 0.8f / step).roundToInt() * step else start.kg
 }
 
 @Composable
