@@ -272,6 +272,78 @@ class ScienceTest {
     }
 
     @Test
+    fun coachingNotesPutDeloadFirstWithItsSignals() {
+        val infos = mapOf(
+            "ex-a" to exercise("ex-a", muscles = listOf(MuscleShare("Quads", 1f))),
+            "ex-b" to exercise("ex-b", muscles = listOf(MuscleShare("Chest", 1f))),
+        )
+        val fatigued = twoExerciseHistory(listOf(65f, 60f, 55f, 50f), listOf(2, 2, 0, 0))
+        val notes = Science.coachingNotes(
+            fatigued, emptyList(), Experience.BEGINNER, 5,
+            { infos[it] }, LocalDate.of(2026, 1, 26),
+        )
+        assertEquals(Science.CoachNoteKind.DELOAD, notes.first().kind)
+        assertEquals(
+            setOf(Science.FatigueSignal.DECLINING_PERFORMANCE, Science.FatigueSignal.STRUGGLING_SETS),
+            notes.first().signals.toSet(),
+        )
+    }
+
+    @Test
+    fun coachingNotesStaySilentOnCleanTargetHistory() {
+        val bench = exercise("bench", muscles = listOf(MuscleShare("Chest", 1f)))
+        val infos = mapOf("bench" to bench)
+        val today = LocalDate.of(2026, 1, 26)
+        val logs = listOf("2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26")
+            .map { date -> volumeLog(date, "bench", 9) }
+        val notes = Science.coachingNotes(
+            logs, emptyList(), Experience.BEGINNER, 5, { infos[it] }, today,
+        )
+        assertTrue(notes.isEmpty())
+        assertTrue(
+            Science.coachingNotes(
+                emptyList(), emptyList(), Experience.BEGINNER, 1, { null }, today,
+            ).isEmpty(),
+        )
+    }
+
+    @Test
+    fun coachingNotesFlagLowAndHighVolumeInOrder() {
+        val squat = exercise("squat", muscles = listOf(MuscleShare("Quads", 1f)))
+        val bench = exercise("bench", muscles = listOf(MuscleShare("Chest", 1f)))
+        val infos = mapOf("squat" to squat, "bench" to bench)
+        val today = LocalDate.of(2026, 1, 28)
+        val dates = listOf("2026-01-07", "2026-01-14", "2026-01-21", "2026-01-28")
+        val logs = dates.flatMap { date ->
+            listOf(volumeLog(date, "squat", 20), volumeLog(date, "bench", 1))
+        }
+        val notes = Science.coachingNotes(
+            logs, emptyList(), Experience.BEGINNER, 1, { infos[it] }, today,
+        )
+        assertEquals(
+            listOf(Science.CoachNoteKind.VOLUME_LOW, Science.CoachNoteKind.VOLUME_HIGH),
+            notes.map { it.kind },
+        )
+        assertEquals("Chest", notes[0].muscle)
+        assertEquals("Quads", notes[1].muscle)
+    }
+
+    @Test
+    fun coachingNotesSurfaceLoadSpike() {
+        val today = LocalDate.of(2026, 1, 26)
+        val logs = listOf(
+            workoutLog("2026-01-05", 20),
+            workoutLog("2026-01-12", 20),
+            workoutLog("2026-01-19", 20),
+            workoutLog("2026-01-26", 40),
+        )
+        val notes = Science.coachingNotes(
+            logs, emptyList(), Experience.BEGINNER, 1, { null }, today,
+        )
+        assertEquals(listOf(Science.CoachNoteKind.LOAD_SPIKE), notes.map { it.kind })
+    }
+
+    @Test
     fun rollingVolumeAveragesFullWindowAndIgnoresOutsideSets() {
         val squat = exercise(
             "squat",

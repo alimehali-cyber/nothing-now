@@ -94,6 +94,13 @@ fun TodayScreen(
     val latestWeight = state.data.weights.lastOrNull()?.kg ?: profile.weightKg
     val setsThisWeek = weekLogs.sumOf { log -> log.sets.size }
     val deload = Schedule.isDeloadWeek(program, week, state.data.workouts, state.data.skippedSessions)
+    // Deterministic coaching feedback (deload signals, training load,
+    // per-muscle volume bands) — see Science.coachingNotes. Empty is fine:
+    // no note is better than filler.
+    val coachNotes = Science.coachingNotes(
+        state.data.workouts, skips, profile.experience, week,
+        { id -> library.find(id) }, today,
+    )
 
     Column(
         Modifier
@@ -125,6 +132,50 @@ fun TodayScreen(
         }
 
         WeekStrip(state = state, today = today)
+
+        // --- coaching feedback, only when the engine has something to say
+        if (coachNotes.isNotEmpty()) {
+            GlassCard {
+                Text(strings.coachTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                Spacer(Modifier.height(10.dp))
+                coachNotes.forEachIndexed { index, note ->
+                    if (index > 0) Spacer(Modifier.height(10.dp))
+                    val muscleName = note.muscle?.let { library.muscleName(it, strings.lang) } ?: ""
+                    val (body, color) = when (note.kind) {
+                        Science.CoachNoteKind.DELOAD -> {
+                            val signals = note.signals.joinToString(
+                                if (strings.isRtl) "، " else ", ",
+                            ) { signal ->
+                                when (signal) {
+                                    Science.FatigueSignal.DECLINING_PERFORMANCE -> strings.coachSignalPerformance
+                                    Science.FatigueSignal.STRUGGLING_SETS -> strings.coachSignalStruggling
+                                    Science.FatigueSignal.LOW_COMPLETION -> strings.coachSignalPartial
+                                    Science.FatigueSignal.FREQUENT_MISSES -> strings.coachSignalSkips
+                                }
+                            }
+                            strings.coachDeloadBody(signals) to Palette.amber
+                        }
+                        Science.CoachNoteKind.LOAD_SPIKE -> strings.loadSpike to Palette.coral
+                        Science.CoachNoteKind.LOAD_CAUTION -> strings.loadCaution to Palette.amber
+                        Science.CoachNoteKind.VOLUME_LOW -> strings.coachVolumeLowBody(muscleName) to Palette.azure
+                        Science.CoachNoteKind.VOLUME_HIGH -> strings.coachVolumeHighBody(muscleName) to Palette.lilac
+                    }
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(
+                            Modifier.padding(top = 6.dp).size(7.dp)
+                                .background(color, CircleShape),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            body,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Palette.textSoft,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
 
         // --- unfinished workout (survives navigation and process death)
         val activeDraft = state.data.activeSession

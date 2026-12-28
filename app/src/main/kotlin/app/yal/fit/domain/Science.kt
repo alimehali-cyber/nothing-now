@@ -325,6 +325,62 @@ object Science {
         }.sortedByDescending { it.effectiveSetsPerWeek }
     }
 
+    // ------------------------------------------------------- coaching feedback
+
+    /** Kinds of deterministic coaching feedback (see [coachingNotes]). */
+    enum class CoachNoteKind { DELOAD, LOAD_SPIKE, LOAD_CAUTION, VOLUME_LOW, VOLUME_HIGH }
+
+    /**
+     * One coaching note: a kind, the muscle it concerns when volume-related,
+     * and the fatigue signals behind a deload note. Pure data — wording
+     * lives in the i18n layer.
+     */
+    data class CoachNote(
+        val kind: CoachNoteKind,
+        val muscle: String? = null,
+        val signals: List<FatigueSignal> = emptyList(),
+    )
+
+    /**
+     * Deterministic coaching feedback from already-computed signals, in
+     * priority order and capped at three notes: a recommended deload first
+     * (with its fatigue signals), then a training-load spike/caution, then
+     * the lowest-volume muscle below its minimum and the highest above its
+     * useful maximum. Empty when nothing needs saying — silence is better
+     * than filler. These are coaching signals from logged history, not
+     * medical advice.
+     */
+    fun coachingNotes(
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        experience: Experience,
+        week: Int,
+        exerciseInfo: (String) -> ExerciseInfo?,
+        today: LocalDate = LocalDate.now(),
+    ): List<CoachNote> {
+        val notes = mutableListOf<CoachNote>()
+        val deload = assessDeload(workouts, skippedSessions, experience, week, today)
+        if (deload.recommendDeload) {
+            notes += CoachNote(CoachNoteKind.DELOAD, signals = deload.signals)
+        }
+        when (trainingLoad(workouts, today)?.band) {
+            LoadBand.SPIKE -> notes += CoachNote(CoachNoteKind.LOAD_SPIKE)
+            LoadBand.CAUTION -> notes += CoachNote(CoachNoteKind.LOAD_CAUTION)
+            else -> Unit
+        }
+        val volume = rollingMuscleVolume(workouts, exerciseInfo, experience, today)
+        volume
+            .filter { it.band == VolumeBand.BELOW_MINIMUM }
+            .sortedBy { it.effectiveSetsPerWeek }
+            .take(2)
+            .forEach { notes += CoachNote(CoachNoteKind.VOLUME_LOW, muscle = it.muscle) }
+        volume
+            .filter { it.band == VolumeBand.ABOVE_MAXIMUM }
+            .maxByOrNull { it.effectiveSetsPerWeek }
+            ?.let { notes += CoachNote(CoachNoteKind.VOLUME_HIGH, muscle = it.muscle) }
+        return notes.take(3)
+    }
+
     // ---------------------------------------------------------------- cardio
 
     fun cardio(profile: UserProfile, cardioClips: List<ExerciseInfo>): CardioPlan {

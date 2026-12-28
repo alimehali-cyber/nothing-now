@@ -472,6 +472,21 @@ class EnStrings : Strings {
     override val loadSweet = "In the sweet spot; load is progressing steadily."
     override val loadCaution = "Above the ideal range; build a little slower."
     override val loadSpike = "A load spike versus recent weeks; keep this week lighter."
+    override val coachTitle = "Coach note"
+    override fun coachDeloadBody(signals: String) =
+        if (signals.isBlank()) {
+            "This is a light week: half the sets, same movements. Recovery is part of the plan."
+        } else {
+            "Recovery signals: $signals. Keep this week light — half the sets, same movements."
+        }
+    override fun coachVolumeLowBody(muscle: String) =
+        "“$muscle” has been below the minimum useful volume over the last 4 weeks; add a set or two if it fits."
+    override fun coachVolumeHighBody(muscle: String) =
+        "“$muscle” is past the maximum useful volume; extra sets buy little — hold it or trim a little."
+    override val coachSignalPerformance = "declining performance"
+    override val coachSignalStruggling = "sets taken to failure"
+    override val coachSignalPartial = "partial sessions"
+    override val coachSignalSkips = "frequent skips"
     override val foodTitle = "Food"
     override val foodNameLabel = "Food name"
     override val foodKcalLabel = "Calories"

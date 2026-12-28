@@ -345,6 +345,14 @@ interface Strings {
     val loadSweet: String
     val loadCaution: String
     val loadSpike: String
+    val coachTitle: String
+    fun coachDeloadBody(signals: String): String
+    fun coachVolumeLowBody(muscle: String): String
+    fun coachVolumeHighBody(muscle: String): String
+    val coachSignalPerformance: String
+    val coachSignalStruggling: String
+    val coachSignalPartial: String
+    val coachSignalSkips: String
     val foodTitle: String
     val foodNameLabel: String
     val foodKcalLabel: String
@@ -881,6 +889,21 @@ class FaStrings : Strings {
     override val loadSweet = "در محدوده‌ی مطلوب؛ بار با ثبات در حال پیشرفت است."
     override val loadCaution = "بالاتر از محدوده‌ی ایده‌آل؛ کمی آرام‌تر پیش برو."
     override val loadSpike = "جهش بار نسبت به هفته‌های قبل؛ این هفته را سبک‌تر نگه دار."
+    override val coachTitle = "یادداشت مربی"
+    override fun coachDeloadBody(signals: String) =
+        if (signals.isBlank()) {
+            "این هفته، هفته‌ی سبک است: نصف ست‌ها، همان حرکت‌ها. ریکاوری بخشی از برنامه است."
+        } else {
+            "نشانه‌های خستگی: $signals. این هفته سبک‌تر بزن: نصف ست‌ها، همان حرکت‌ها."
+        }
+    override fun coachVolumeLowBody(muscle: String) =
+        "«$muscle» در چهار هفته‌ی گذشته زیر حداقل حجم مفید بوده است؛ اگر جا دارد یک یا دو ست اضافه کن."
+    override fun coachVolumeHighBody(muscle: String) =
+        "«$muscle» از بیشترین حجم مفید گذشته است؛ ست‌های اضافه سود کمی دارند، نگهش دار یا کمی کمش کن."
+    override val coachSignalPerformance = "افت عملکرد"
+    override val coachSignalStruggling = "ست‌های برده‌شده تا ناتوانی"
+    override val coachSignalPartial = "نیمه‌تمام ماندن جلسه‌ها"
+    override val coachSignalSkips = "غیبت‌های مکرر"
     override val foodTitle = "غذا"
     override val foodNameLabel = "نام غذا"
     override val foodKcalLabel = "کالری"
