@@ -131,8 +131,12 @@ programmed to failure — the evidence shows similar hypertrophy a rep or two sh
 of it, with less fatigue and better technique, and the app would rather you came
 back on Thursday.
 
-**Weekly volume.** Sets per muscle per week, counting a movement as a full set for
-its primary muscle and half a set for muscles with a 25–50 % share:
+**Weekly volume.** Sets per muscle per week, split into direct and indirect sets.
+The strongest muscle of a movement receives the full set as direct volume; every
+other involved muscle receives an indirect contribution capped at half a set per
+set, scaled by its share relative to the strongest muscle (so a 0.85 synergist
+counts 0.425 sets). The same accounting is used for the planned volume in the plan
+and for logged volume averaged over a rolling four-week window in Progress:
 
 | Experience | Minimum | Target | Upper useful |
 |---|---|---|---|

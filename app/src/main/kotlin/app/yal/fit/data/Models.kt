@@ -195,7 +195,17 @@ data class DayPlan(
 )
 
 @Serializable
-data class VolumeRow(val muscle: String, val sets: Float, val minRecommended: Float, val maxUseful: Float)
+data class VolumeRow(
+    val muscle: String,
+    /** Effective weekly sets: direct sets plus capped indirect contributions. */
+    val sets: Float,
+    val minRecommended: Float,
+    val maxUseful: Float,
+    /** Direct weekly sets in the direct/indirect accounting (see Science.volumeContributions). */
+    val directSets: Float = 0f,
+    /** Indirect weekly sets, already capped at half a set per logged/planned set. */
+    val indirectSets: Float = 0f,
+)
 
 @Serializable
 enum class Metric { WEIGHT_DOWN, WEIGHT_UP, MUSCLE_UP, STRENGTH_UP, ENDURANCE_UP, HEALTH_UP }

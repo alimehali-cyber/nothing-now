@@ -1,7 +1,15 @@
 package app.yal.fit
 
+import app.yal.fit.data.Bi
+import app.yal.fit.data.BiList
+import app.yal.fit.data.Equip
+import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Experience
 import app.yal.fit.data.Goal
+import app.yal.fit.data.Kind
+import app.yal.fit.data.Level
+import app.yal.fit.data.MuscleShare
+import app.yal.fit.data.Pattern
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.SetEntry
 import app.yal.fit.data.UserProfile
@@ -34,6 +42,34 @@ class ScienceTest {
             WeightEntry(start.plusDays(i.toLong()).toString(), startKg + i * dailyDelta)
         }
     }
+
+    private fun exercise(
+        id: String,
+        kind: Kind = Kind.STRENGTH,
+        muscles: List<MuscleShare>,
+    ) = ExerciseInfo(
+        id = id,
+        name = Bi(id, id),
+        pattern = Pattern.SQUAT,
+        level = Level.BEGINNER,
+        kind = kind,
+        equipment = listOf(Equip.BODYWEIGHT),
+        tempo = Bi("2-0-2", "2-0-2"),
+        cues = BiList(listOf("cue"), listOf("cue")),
+        frames = 10,
+        fps = 10,
+        muscles = muscles,
+        mistakes = emptyList(),
+    )
+
+    private fun volumeLog(dateIso: String, exerciseId: String, setCount: Int, reps: Int = 10) = WorkoutLog(
+        id = "$dateIso-$exerciseId-$setCount-$reps",
+        dateIso = dateIso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 1800,
+        sets = (0 until setCount).map { SetEntry(exerciseId, it, reps, 50f, 2) },
+    )
 
     @Test
     fun e1rmUsesEpleyAndIgnoresEmptySets() {
@@ -72,6 +108,113 @@ class ScienceTest {
         assertEquals(1, Science.setsForWeek(1, 6, Experience.BEGINNER))
         assertEquals(4, Science.setsForWeek(4, 5, Experience.BEGINNER))
         assertEquals(2, Science.setsForWeek(4, 4, Experience.ADVANCED))
+    }
+
+    @Test
+    fun volumeContributionsSplitDirectAndCappedIndirect() {
+        val squat = exercise(
+            "squat",
+            muscles = listOf(
+                MuscleShare("Quads", 1f),
+                MuscleShare("Glutes", 0.85f),
+                MuscleShare("Hamstrings", 0.3f),
+            ),
+        )
+        val byMuscle = Science.volumeContributions(squat, 4f).associateBy { it.muscle }
+        // Strongest muscle: full direct sets.
+        assertEquals(4f, byMuscle.getValue("Quads").directSets, 0.01f)
+        assertEquals(0f, byMuscle.getValue("Quads").indirectSets, 0.01f)
+        // Close synergist: capped at half a set, scaled by relative share.
+        assertEquals(0f, byMuscle.getValue("Glutes").directSets, 0.01f)
+        assertEquals(1.7f, byMuscle.getValue("Glutes").indirectSets, 0.01f)
+        // Minor muscle: a small indirect fraction, never a full set.
+        assertEquals(0.6f, byMuscle.getValue("Hamstrings").effectiveSets, 0.01f)
+        assertTrue(Science.volumeContributions(squat, 0f).isEmpty())
+    }
+
+    @Test
+    fun volumeBandFollowsExperienceLandmarks() {
+        assertEquals(Science.VolumeBand.BELOW_MINIMUM, Science.volumeBand(3.9f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.BUILDING, Science.volumeBand(4f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.TARGET, Science.volumeBand(8f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.TARGET, Science.volumeBand(12f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.HIGH, Science.volumeBand(12.1f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.HIGH, Science.volumeBand(16f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.ABOVE_MAXIMUM, Science.volumeBand(16.1f, Experience.BEGINNER))
+        assertEquals(Science.VolumeBand.TARGET, Science.volumeBand(18f, Experience.INTERMEDIATE))
+        assertEquals(Science.VolumeBand.ABOVE_MAXIMUM, Science.volumeBand(22.1f, Experience.INTERMEDIATE))
+    }
+
+    @Test
+    fun rollingVolumeAveragesFullWindowAndIgnoresOutsideSets() {
+        val squat = exercise(
+            "squat",
+            muscles = listOf(
+                MuscleShare("Quads", 1f),
+                MuscleShare("Glutes", 0.85f),
+                MuscleShare("Hamstrings", 0.3f),
+            ),
+        )
+        val today = LocalDate.of(2026, 1, 28)
+        val lastDay = volumeLog("2026-01-28", "squat", 4).copy(
+            sets = volumeLog("2026-01-28", "squat", 4).sets + SetEntry("squat", 4, 0, 50f, 2),
+        )
+        val logs = listOf(
+            volumeLog("2025-12-31", "squat", 40), // before the window: excluded, but proves older history
+            volumeLog("2026-01-07", "squat", 4),
+            volumeLog("2026-01-14", "squat", 4),
+            volumeLog("2026-01-21", "squat", 4),
+            lastDay, // the extra zero-rep set must not count
+            volumeLog("2026-01-29", "squat", 40), // future: excluded
+        )
+        val byMuscle = Science.rollingMuscleVolume(logs, { id -> if (id == "squat") squat else null }, Experience.BEGINNER, today)
+            .associateBy { it.muscle }
+
+        val quads = byMuscle.getValue("Quads")
+        assertEquals(4f, quads.directSetsPerWeek, 0.01f) // 16 direct sets / 4 weeks
+        assertEquals(4f, quads.effectiveSetsPerWeek, 0.01f)
+        assertEquals(4, quads.sessions)
+        assertEquals(Science.VolumeBand.BUILDING, quads.band)
+
+        val glutes = byMuscle.getValue("Glutes")
+        assertEquals(0f, glutes.directSetsPerWeek, 0.01f)
+        assertEquals(1.7f, glutes.indirectSetsPerWeek, 0.01f)
+        assertEquals(Science.VolumeBand.BELOW_MINIMUM, glutes.band)
+        assertEquals(0.6f, byMuscle.getValue("Hamstrings").effectiveSetsPerWeek, 0.01f)
+    }
+
+    @Test
+    fun rollingVolumeNewHistoryAveragesOverCoveredSpan() {
+        val bench = exercise(
+            "bench",
+            muscles = listOf(MuscleShare("Chest", 1f), MuscleShare("Triceps", 0.5f)),
+        )
+        val stretch = exercise(
+            "stretch",
+            kind = Kind.MOBILITY,
+            muscles = listOf(MuscleShare("Core", 1f)),
+        )
+        val infos = mapOf("bench" to bench, "stretch" to stretch)
+        val today = LocalDate.of(2026, 1, 28)
+        val logs = listOf(
+            volumeLog("2026-01-22", "bench", 4),
+            volumeLog("2026-01-28", "bench", 4),
+            volumeLog("2026-01-28", "stretch", 6),
+            volumeLog("2026-01-28", "ghost", 6),
+        )
+        val byMuscle = Science.rollingMuscleVolume(logs, { infos[it] }, Experience.BEGINNER, today)
+            .associateBy { it.muscle }
+
+        // First logged session was 7 days ago, so the average is over one
+        // covered week, not diluted across four pre-start weeks.
+        val chest = byMuscle.getValue("Chest")
+        assertEquals(8f, chest.directSetsPerWeek, 0.01f)
+        assertEquals(8f, chest.effectiveSetsPerWeek, 0.01f)
+        assertEquals(2, chest.sessions)
+        assertEquals(Science.VolumeBand.TARGET, chest.band)
+        assertEquals(2f, byMuscle.getValue("Triceps").effectiveSetsPerWeek, 0.01f)
+        assertNull(byMuscle["Core"]) // mobility sets never enter muscle volume
+        assertNull(byMuscle["Ghost"]) // unknown exercises are skipped, not guessed
     }
 
     @Test

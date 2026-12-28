@@ -321,6 +321,10 @@ interface Strings {
     val weeklyVolume: String
     val weeklyVolumeEmpty: String
     val totalVolumeLabel: String
+    val actualVolumeTitle: String
+    val actualVolumeBody: String
+    val directSetsLabel: String
+    val indirectSetsLabel: String
     val adherence: String
     val progressNote: String
     val streakLabel: String
@@ -849,6 +853,10 @@ class FaStrings : Strings {
     override val weeklyVolume = "ست‌ها در هفته"
     override val weeklyVolumeEmpty = "بعد از چند جلسه، این نمودار پر می‌شود."
     override val totalVolumeLabel = "حجم کل"
+    override val actualVolumeTitle = "حجم واقعی هر عضله"
+    override val actualVolumeBody = "میانگین هفتگی ست‌ها در ۴ هفته‌ی گذشته، از روی تمرین‌های ثبت‌شده. ست مستقیم بخش اصلی ستون است و ست غیرمستقیم حداکثر نیم‌ست حساب می‌شود؛ نوار روشن محدوده‌ی مفید بر اساس سطح تجربه‌ی شماست."
+    override val directSetsLabel = "ست مستقیم"
+    override val indirectSetsLabel = "ست غیرمستقیم"
     override val adherence = "پیوستگی"
     override val progressNote = "روند مهم‌تر از عدد یک روز است. هفته‌ای یک بار، صبح، با همان ترازو وزن کن."
     override val streakLabel = "هفته‌های پیوسته"

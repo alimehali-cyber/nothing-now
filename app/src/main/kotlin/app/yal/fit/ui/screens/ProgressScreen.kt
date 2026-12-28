@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import android.Manifest
 import android.content.pm.PackageManager
 import app.yal.fit.AppState
+import app.yal.fit.data.VolumeRow
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.domain.FoodHit
@@ -64,6 +65,7 @@ import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
+import app.yal.fit.ui.components.VolumeBar
 import app.yal.fit.ui.components.WeeklyBars
 import app.yal.fit.ui.components.WeightChart
 import app.yal.fit.ui.theme.Palette
@@ -118,6 +120,14 @@ fun ProgressScreen(state: AppState) {
         }.sumOf { it.sets.size }
     }
     val weekLabels = weeks.map { ws -> strings.n(Schedule.weekNumber(program, ws.plusDays(3))) }
+
+    // Actual per-muscle volume: the same direct/indirect accounting the
+    // planner uses for the plan chart, applied to logged sets over a
+    // rolling four-week window (see Science.rollingMuscleVolume).
+    val volumeLandmarks = Science.landmarks(profile.experience)
+    val actualVolume = library?.let { lib ->
+        Science.rollingMuscleVolume(workouts, { id -> lib.find(id) }, profile.experience, today)
+    } ?: emptyList()
 
     Column(
         Modifier
@@ -280,6 +290,39 @@ fun ProgressScreen(state: AppState) {
                     style = MaterialTheme.typography.labelSmall,
                     color = Palette.textQuiet,
                 )
+            } else {
+                Quiet(strings.weeklyVolumeEmpty)
+            }
+        }
+
+        // --- actual per-muscle volume vs landmarks
+        GlassCard {
+            SectionTitle(strings.actualVolumeTitle)
+            Spacer(Modifier.height(6.dp))
+            Quiet(strings.actualVolumeBody)
+            Spacer(Modifier.height(12.dp))
+            if (actualVolume.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    actualVolume.take(8).forEach { volume ->
+                        VolumeBar(
+                            row = VolumeRow(
+                                muscle = volume.muscle,
+                                sets = volume.effectiveSetsPerWeek,
+                                minRecommended = volumeLandmarks.minimum,
+                                maxUseful = volumeLandmarks.maximum,
+                                directSets = volume.directSetsPerWeek,
+                                indirectSets = volume.indirectSetsPerWeek,
+                            ),
+                            name = library?.muscleName(volume.muscle, strings.lang) ?: volume.muscle,
+                            strings = strings,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    LegendDot(Palette.mint, strings.directSetsLabel)
+                    LegendDot(Palette.azure, strings.indirectSetsLabel)
+                }
             } else {
                 Quiet(strings.weeklyVolumeEmpty)
             }

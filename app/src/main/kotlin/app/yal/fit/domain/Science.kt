@@ -147,6 +147,143 @@ object Science {
         Experience.ADVANCED -> VolumeLandmarks(8f, 14f, 20f, 26f)
     }
 
+    /** Where an effective weekly volume sits against [landmarks]. */
+    enum class VolumeBand { BELOW_MINIMUM, BUILDING, TARGET, HIGH, ABOVE_MAXIMUM }
+
+    /** One exercise's volume split for one muscle: direct sets and capped indirect sets. */
+    data class VolumeContribution(
+        val muscle: String,
+        val directSets: Float,
+        val indirectSets: Float,
+    ) {
+        val effectiveSets: Float get() = directSets + indirectSets
+    }
+
+    /** Weekly-average logged volume for one muscle over a rolling window. */
+    data class MuscleVolume(
+        val muscle: String,
+        val directSetsPerWeek: Float,
+        val indirectSetsPerWeek: Float,
+        val effectiveSetsPerWeek: Float,
+        val band: VolumeBand,
+        /** Distinct logged workouts in the window that contributed to this muscle. */
+        val sessions: Int,
+    )
+
+    /**
+     * Splits [sets] sets of [info] into direct and indirect volume.
+     *
+     * The library's muscle shares are involvement weights relative to the
+     * exercise's strongest muscle, not fractions that sum to one. The
+     * strongest muscle(s) receive the full set as direct volume. Every other
+     * involved muscle receives an indirect contribution capped at half a set
+     * per set, scaled by its relative involvement (share / strongest share):
+     * a close synergist at 0.85 therefore counts 0.425 sets, a minor one at
+     * 0.30 counts 0.15 sets. The half-set cap is the conventional fractional
+     * counting compromise — indirect work is real stimulus, but it is not a
+     * direct set for that muscle, and uncapped shares would credit a squat
+     * as a full direct set for glutes, adductors and hamstrings at once.
+     */
+    fun volumeContributions(info: ExerciseInfo, sets: Float): List<VolumeContribution> {
+        if (sets <= 0f) return emptyList()
+        val counted = info.muscles.filter { it.share > 0f }
+        val strongest = counted.maxOfOrNull { it.share } ?: return emptyList()
+        if (strongest <= 0f) return emptyList()
+        return counted.map { muscle ->
+            val relative = (muscle.share / strongest).coerceIn(0f, 1f)
+            if (relative >= 0.999f) {
+                VolumeContribution(muscle.name, directSets = sets, indirectSets = 0f)
+            } else {
+                VolumeContribution(muscle.name, directSets = 0f, indirectSets = sets * 0.5f * relative)
+            }
+        }
+    }
+
+    /** Classifies an effective weekly volume against the experience landmarks. */
+    fun volumeBand(effectiveSetsPerWeek: Float, experience: Experience): VolumeBand {
+        val landmarks = landmarks(experience)
+        return when {
+            effectiveSetsPerWeek < landmarks.minimum -> VolumeBand.BELOW_MINIMUM
+            effectiveSetsPerWeek < landmarks.targetLow -> VolumeBand.BUILDING
+            effectiveSetsPerWeek <= landmarks.targetHigh -> VolumeBand.TARGET
+            effectiveSetsPerWeek <= landmarks.maximum -> VolumeBand.HIGH
+            else -> VolumeBand.ABOVE_MAXIMUM
+        }
+    }
+
+    /**
+     * Rolling logged volume per muscle, as a weekly average over the last
+     * [windowDays] days (default four weeks). Only strength and conditioning
+     * sets with reps logged count; unknown exercises are skipped rather than
+     * guessed. The denominator is the covered span: a long training history
+     * is averaged over the full window, while a newer history is averaged
+     * over the days since its first logged session (at least one week), so a
+     * beginner's first fortnight is not diluted by weeks before they started.
+     * Muscles under half an effective set per week are omitted as noise.
+     */
+    fun rollingMuscleVolume(
+        workouts: List<WorkoutLog>,
+        exerciseInfo: (String) -> ExerciseInfo?,
+        experience: Experience,
+        today: LocalDate = LocalDate.now(),
+        windowDays: Int = 28,
+    ): List<MuscleVolume> {
+        if (windowDays <= 0) return emptyList()
+        val windowStart = today.minusDays(windowDays - 1L)
+        val dated = workouts.mapNotNull { log -> Schedule.parse(log.dateIso)?.let { it to log } }
+        val earliestOverall = dated.minByOrNull { it.first }?.first
+
+        val direct = HashMap<String, Float>()
+        val indirect = HashMap<String, Float>()
+        val sessions = HashMap<String, MutableSet<String>>()
+        var earliestInWindow: LocalDate? = null
+
+        for ((date, log) in dated) {
+            if (date.isBefore(windowStart) || date.isAfter(today)) continue
+            if (earliestInWindow == null || date.isBefore(earliestInWindow)) earliestInWindow = date
+            val sessionKey = log.id.ifBlank { "$date-${log.dayIndex}" }
+            val byExercise = log.sets.filter { it.reps > 0 }.groupBy { it.exerciseId }
+            for ((exerciseId, loggedSets) in byExercise) {
+                val info = exerciseInfo(exerciseId) ?: continue
+                if (info.kind != Kind.STRENGTH && info.kind != Kind.CONDITIONING) continue
+                for (contribution in volumeContributions(info, loggedSets.size.toFloat())) {
+                    direct[contribution.muscle] = (direct[contribution.muscle] ?: 0f) + contribution.directSets
+                    indirect[contribution.muscle] = (indirect[contribution.muscle] ?: 0f) + contribution.indirectSets
+                    sessions.getOrPut(contribution.muscle) { mutableSetOf() } += sessionKey
+                }
+            }
+        }
+        if (direct.isEmpty() && indirect.isEmpty()) return emptyList()
+
+        val coveredDays = when {
+            earliestOverall != null && earliestOverall.isBefore(windowStart) -> windowDays
+            else -> {
+                val first = earliestInWindow ?: return emptyList()
+                val span = ChronoUnit.DAYS.between(first, today).toInt() + 1
+                max(7, min(span, windowDays))
+            }
+        }
+        val weeks = coveredDays / 7f
+        val muscles = (direct.keys + indirect.keys).toSet()
+        return muscles.mapNotNull { muscle ->
+            val directPerWeek = (direct[muscle] ?: 0f) / weeks
+            val indirectPerWeek = (indirect[muscle] ?: 0f) / weeks
+            val effective = directPerWeek + indirectPerWeek
+            if (effective < 0.5f) {
+                null
+            } else {
+                MuscleVolume(
+                    muscle = muscle,
+                    directSetsPerWeek = directPerWeek,
+                    indirectSetsPerWeek = indirectPerWeek,
+                    effectiveSetsPerWeek = effective,
+                    band = volumeBand(effective, experience),
+                    sessions = sessions[muscle]?.size ?: 0,
+                )
+            }
+        }.sortedByDescending { it.effectiveSetsPerWeek }
+    }
+
     // ---------------------------------------------------------------- cardio
 
     fun cardio(profile: UserProfile, cardioClips: List<ExerciseInfo>): CardioPlan {

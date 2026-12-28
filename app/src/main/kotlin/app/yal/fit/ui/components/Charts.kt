@@ -61,12 +61,27 @@ fun VolumeBar(row: VolumeRow, name: String, strings: Strings, modifier: Modifier
                 size = Size((bandEnd - bandStart).coerceAtLeast(2f), h),
                 cornerRadius = radius,
             )
-            val filled = (row.sets / ceiling).coerceIn(0f, 1f) * size.width
+            // Direct sets are solid; indirect sets (rows saved before the
+            // split existed report zero of both and fall back to all-direct)
+            // extend the bar in a lighter tone so the split stays readable.
+            val accounted = row.directSets + row.indirectSets
+            val directSets = if (accounted > 0f) row.directSets else row.sets
+            val indirectSets = if (accounted > 0f) row.indirectSets else 0f
+            val directWidth = (directSets / ceiling).coerceIn(0f, 1f) * size.width
+            val indirectWidth = (indirectSets / ceiling).coerceIn(0f, 1f) * size.width
             drawRoundRect(
                 Palette.mint,
-                size = Size(filled.coerceAtLeast(3f), h),
+                size = Size(directWidth.coerceAtLeast(3f), h),
                 cornerRadius = radius,
             )
+            if (indirectWidth > 0f) {
+                drawRoundRect(
+                    Palette.azure.copy(alpha = 0.55f),
+                    topLeft = Offset(directWidth, 0f),
+                    size = Size(indirectWidth, h),
+                    cornerRadius = radius,
+                )
+            }
         }
         Spacer(Modifier.width(8.dp))
         Text(

@@ -514,24 +514,39 @@ class Planner(private val library: Library) {
 
     private fun volume(profile: UserProfile, days: List<DayPlan>): List<VolumeRow> {
         val landmarks = Science.landmarks(profile.experience)
-        val sets = HashMap<String, Float>()
+        // Planned volume uses the same direct/indirect accounting as logged
+        // volume (Science.volumeContributions), so the plan chart and the
+        // progress chart are comparable instead of two different currencies.
+        val direct = HashMap<String, Float>()
+        val indirect = HashMap<String, Float>()
         for (day in days) for (item in day.items) {
             if (item.role == ItemRole.WARMUP || item.role == ItemRole.COOLDOWN) continue
             if (item.role == ItemRole.CARDIO) continue
             val info = library.find(item.exerciseId) ?: continue
-            for (muscle in info.muscles) {
-                val weight = when {
-                    muscle.share >= 0.5f -> 1f
-                    muscle.share >= 0.25f -> 0.5f
-                    else -> 0f
-                }
-                if (weight > 0f) sets[muscle.name] = (sets[muscle.name] ?: 0f) + item.sets * weight
+            if (info.kind != Kind.STRENGTH && info.kind != Kind.CONDITIONING) continue
+            for (contribution in Science.volumeContributions(info, item.sets.toFloat())) {
+                direct[contribution.muscle] = (direct[contribution.muscle] ?: 0f) + contribution.directSets
+                indirect[contribution.muscle] = (indirect[contribution.muscle] ?: 0f) + contribution.indirectSets
             }
         }
-        return sets.entries
-            .filter { it.value >= 2f }
-            .sortedByDescending { it.value }
-            .map { VolumeRow(it.key, it.value, landmarks.minimum, landmarks.maximum) }
+        val muscles = (direct.keys + indirect.keys).toSet()
+        return muscles.mapNotNull { muscle ->
+            val directSets = direct[muscle] ?: 0f
+            val indirectSets = indirect[muscle] ?: 0f
+            val effective = directSets + indirectSets
+            if (effective < 2f) {
+                null
+            } else {
+                VolumeRow(
+                    muscle = muscle,
+                    sets = effective,
+                    minRecommended = landmarks.minimum,
+                    maxUseful = landmarks.maximum,
+                    directSets = directSets,
+                    indirectSets = indirectSets,
+                )
+            }
+        }.sortedByDescending { it.sets }
     }
 
     /**
