@@ -60,6 +60,8 @@ data class WorkoutEntity(
     val note: String,
     val skippedExerciseIds: List<String>,
     val partial: Boolean,
+    /** Programme focus snapshotted at log time (null on pre-focus logs). */
+    val focus: Focus?,
 )
 
 /**

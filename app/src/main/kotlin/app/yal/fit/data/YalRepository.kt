@@ -36,6 +36,7 @@ internal fun assembleWorkouts(
             note = workout.note,
             skippedExerciseIds = workout.skippedExerciseIds,
             partial = workout.partial,
+            focus = workout.focus,
         )
     }
 }
@@ -358,7 +359,13 @@ class YalRepository(private val db: YalDatabase) {
      */
     suspend fun replaceAll(data: AppData) {
         db.withTransaction {
+            // Once Room holds the authoritative snapshot the JSON migration
+            // is done for good; preserve its provenance across the meta
+            // clear so a stale yal.json can never be re-imported over Room.
+            val migratedFrom = metaDao.getValue(META_JSON_MIGRATION_FROM_VERSION)
             metaDao.clearAll()
+            putMeta(META_JSON_MIGRATION_DONE, "true")
+            if (migratedFrom != null) putMeta(META_JSON_MIGRATION_FROM_VERSION, migratedFrom)
             putMeta(META_LANG, data.lang.name)
             putMeta(META_BODY_MODEL, data.bodyModel.name)
             putMeta(META_ONBOARDED, data.onboarded.toString())
@@ -401,6 +408,7 @@ private fun WorkoutLog.toEntity(): WorkoutEntity = WorkoutEntity(
     note = note,
     skippedExerciseIds = skippedExerciseIds,
     partial = partial,
+    focus = focus,
 )
 
 /** Maps domain sets to rows; the list position becomes the row's [SetEntryEntity.ordinal]. */

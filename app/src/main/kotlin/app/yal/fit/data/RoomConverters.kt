@@ -44,6 +44,12 @@ class RoomConverters {
     fun stringToGoal(value: String): Goal = Goal.valueOf(value)
 
     @TypeConverter
+    fun focusToString(value: Focus?): String? = value?.name
+
+    @TypeConverter
+    fun stringToFocus(value: String?): Focus? = value?.let { Focus.valueOf(it) }
+
+    @TypeConverter
     fun equipmentToString(value: EquipmentAccess): String = value.name
 
     @TypeConverter

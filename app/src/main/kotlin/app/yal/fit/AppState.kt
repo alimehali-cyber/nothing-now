@@ -4,20 +4,23 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.room.Room
 import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.AppData
 import app.yal.fit.data.Calibration
 import app.yal.fit.data.DecodeOutcome
 import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.JsonStore
+import app.yal.fit.data.JsonToRoomMigrator
 import app.yal.fit.data.Lang
 import app.yal.fit.data.Library
-import app.yal.fit.data.SCHEMA_VERSION
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
+import app.yal.fit.data.YalDatabase
+import app.yal.fit.data.YalRepository
 import app.yal.fit.data.decodeAppData
 import app.yal.fit.data.normalizedAfterDeath
 import app.yal.fit.data.yalJson
@@ -33,7 +36,10 @@ import app.talktofit.exerciseplayer.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -69,8 +75,20 @@ sealed interface LibraryState {
  */
 class AppState(context: Context) {
     private val app = context.applicationContext
-    private val store = JsonStore(File(app.filesDir, "yal.json"))
+
+    // Room is the primary store (Phase 1 cutover). The JSON store object is
+    // kept only for its quarantine-copy load path during boot/recovery; the
+    // original yal.json is consumed once by JsonToRoomMigrator and archived.
+    private val jsonFile = File(app.filesDir, "yal.json")
+    private val store = JsonStore(jsonFile)
+    private val database = Room.databaseBuilder(app, YalDatabase::class.java, YalDatabase.DATABASE_NAME).build()
+    private val repository = YalRepository(database)
+    private val migrator = JsonToRoomMigrator(database, repository)
     private val saveSeq = AtomicLong(0)
+    private val saveMutex = Mutex()
+
+    @Volatile
+    private var lastSavedSeq: Long = -1L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -104,32 +122,26 @@ class AppState(context: Context) {
 
     init {
         io.launch {
-            val outcome = store.load()
+            val loaded = runCatching { loadMigratedData() }
             val result = runCatching { Library.load(app) }
             withContext(Dispatchers.Main) {
-                when (outcome) {
-                    is JsonStore.LoadOutcome.Ok -> {
-                        data = outcome.data
-                        // Stamp the migrated schema version back to disk.
-                        if (outcome.fromVersion < SCHEMA_VERSION) persistNow(outcome.data)
-                    }
-                    JsonStore.LoadOutcome.Empty -> Unit
-                    is JsonStore.LoadOutcome.Corrupt -> {
-                        // Never silently start over: an empty in-memory
-                        // default is held, writes stay blocked, and the
-                        // recovery dialog offers retry / copy / fresh start.
-                        corruption = CorruptionInfo(
-                            outcome.quarantine.absolutePath,
-                            outcome.newerVersion,
-                        )
-                        // Best effort: keep the recovery dialog in the
-                        // language the damaged file was saved with.
-                        val preserved = runCatching { outcome.quarantine.readText() }.getOrNull().orEmpty()
-                        if (Regex("\"lang\"\\s*:\\s*\"EN\"").containsMatchIn(preserved)) {
-                            data = AppData(lang = Lang.EN)
+                loaded.fold(
+                    onSuccess = { attempt ->
+                        if (attempt.corruption != null) {
+                            // Never silently start over: the in-memory
+                            // default is held, writes stay blocked, and the
+                            // recovery dialog offers retry / copy / fresh.
+                            corruption = attempt.corruption
+                            data = attempt.data
+                        } else {
+                            data = attempt.data
                         }
-                    }
-                }
+                    },
+                    onFailure = {
+                        corruption = CorruptionInfo(jsonFile.absolutePath, newerVersion = false)
+                        saveFailed = true
+                    },
+                )
                 // A draft whose timer was still running when the process
                 // died is banked only up to its last saved change, so time
                 // away from the app never counts as training time.
@@ -147,6 +159,37 @@ class AppState(context: Context) {
             }
         }
     }
+
+    private class LoadAttempt(val data: AppData, val corruption: CorruptionInfo?)
+
+    /**
+     * Boot/retry load path: run the JSON -> Room migration first (a no-op
+     * once Room holds the data), then read the Room snapshot. An unreadable
+     * or newer JSON file short-circuits into the existing quarantine
+     * recovery flow with writes blocked and Room untouched.
+     */
+    private suspend fun loadMigratedData(): LoadAttempt =
+        when (migrator.migrate(jsonFile)) {
+            JsonToRoomMigrator.Outcome.UnreadablePreserved -> corruptAttempt(newerVersion = false)
+            JsonToRoomMigrator.Outcome.NewerVersionPreserved -> corruptAttempt(newerVersion = true)
+            else -> LoadAttempt(repository.observeSnapshot().first(), corruption = null)
+        }
+
+    private fun corruptAttempt(newerVersion: Boolean): LoadAttempt =
+        when (val outcome = store.load()) {
+            is JsonStore.LoadOutcome.Corrupt -> {
+                // Best effort: keep the recovery dialog in the language the
+                // damaged file was saved with.
+                val preserved = runCatching { outcome.quarantine.readText() }.getOrNull().orEmpty()
+                val lang = if (Regex("\"lang\"\\s*:\\s*\"EN\"").containsMatchIn(preserved)) Lang.EN else Lang.FA
+                LoadAttempt(
+                    data = AppData(lang = lang),
+                    corruption = CorruptionInfo(outcome.quarantine.absolutePath, outcome.newerVersion),
+                )
+            }
+            is JsonStore.LoadOutcome.Ok -> LoadAttempt(outcome.data, corruption = null)
+            JsonStore.LoadOutcome.Empty -> LoadAttempt(AppData(), corruption = null)
+        }
 
     /** Tries again when the library failed to load, for example after a reboot. */
     fun reload() {
@@ -172,19 +215,27 @@ class AppState(context: Context) {
     }
 
     /**
-     * Serialized, ordered saving: every update takes the next sequence
-     * number and the store writes under a mutex, ignoring any snapshot
-     * older than the last one written — rapid successive changes can no
-     * longer race or resurrect stale data. While a corrupted save file is
-     * unresolved, writes are blocked so the original is never overwritten
-     * before the user has had the choice. Failures surface via [saveFailed]
-     * instead of being swallowed.
+     * Serialized, ordered saving to Room: every update takes the next
+     * sequence number and writes run under a mutex via one whole-snapshot
+     * transaction (`replaceAll`), ignoring any snapshot older than the last
+     * one landed — rapid successive changes can no longer race or resurrect
+     * stale data. While a corrupted save file is unresolved, writes are
+     * blocked so the original is never overwritten before the user has had
+     * the choice. Failures surface via [saveFailed] instead of being
+     * swallowed.
      */
     private fun persistNow(snapshot: AppData) {
         if (corruption != null) return
         val seq = saveSeq.incrementAndGet()
         io.launch {
-            val result = store.save(snapshot, seq)
+            val result = runCatching {
+                saveMutex.withLock {
+                    if (seq > lastSavedSeq) {
+                        repository.replaceAll(snapshot)
+                        lastSavedSeq = seq
+                    }
+                }
+            }
             withContext(Dispatchers.Main) {
                 if (result.isFailure) {
                     saveFailed = true
@@ -197,30 +248,48 @@ class AppState(context: Context) {
 
     /** Waits for queued saves to finish; called when the app pauses. */
     suspend fun flushSaves() {
-        store.flush()
+        saveMutex.withLock { }
     }
 
     /** Text of the preserved corrupted file, for the recovery dialog's "copy" action. */
     fun corruptedText(): String =
         corruption?.let { runCatching { File(it.quarantinePath).readText() }.getOrNull() } ?: ""
 
-    /** Re-reads the save file after a corruption report (e.g. it was repaired externally). */
+    /**
+     * Re-runs migration + Room load after a corruption report (e.g. the
+     * JSON file was repaired externally). A successful migration clears the
+     * block; still-corrupt input re-enters the recovery flow untouched.
+     */
     fun retryLoad() {
         io.launch {
-            when (val outcome = store.load()) {
-                is JsonStore.LoadOutcome.Ok -> withContext(Dispatchers.Main) {
-                    corruption = null
-                    data = outcome.data
-                    if (outcome.fromVersion < SCHEMA_VERSION) persistNow(outcome.data)
-                }
-                is JsonStore.LoadOutcome.Corrupt -> withContext(Dispatchers.Main) {
-                    corruption = CorruptionInfo(
-                        outcome.quarantine.absolutePath,
-                        outcome.newerVersion,
-                    )
-                }
-                JsonStore.LoadOutcome.Empty -> withContext(Dispatchers.Main) {
-                    corruption = null
+            val loaded = runCatching { loadMigratedData() }
+            withContext(Dispatchers.Main) {
+                loaded.fold(
+                    onSuccess = { attempt ->
+                        corruption = attempt.corruption
+                        if (attempt.corruption == null) data = attempt.data
+                    },
+                    onFailure = {
+                        corruption = CorruptionInfo(jsonFile.absolutePath, newerVersion = false)
+                        saveFailed = true
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * Moves a leftover `yal.json` aside (bytes preserved) so it can never be
+     * re-imported over Room data the user has since chosen (fresh start or
+     * backup restore). Room's migration marker is the second line of defence.
+     */
+    private fun shelveJsonFile() {
+        runCatching {
+            if (jsonFile.exists()) {
+                val dest = File(jsonFile.parentFile, "yal.json.shelved-${System.currentTimeMillis()}.json")
+                if (!jsonFile.renameTo(dest)) {
+                    jsonFile.copyTo(dest, overwrite = false)
+                    jsonFile.delete()
                 }
             }
         }
@@ -233,6 +302,7 @@ class AppState(context: Context) {
      */
     fun startFreshAfterCorruption() {
         val fresh = AppData(lang = data.lang)
+        shelveJsonFile()
         corruption = null
         data = fresh
         persistNow(fresh)
@@ -406,6 +476,9 @@ class AppState(context: Context) {
         if (restored.profile == null || restored.program == null) return false
         // A deliberate restore also resolves any corruption block: the
         // imported data replaces the unreadable file by the user's choice.
+        // Shelve any leftover JSON first so it can never re-migrate over
+        // the restored Room data on the next launch.
+        shelveJsonFile()
         corruption = null
         update { restored }
         return true

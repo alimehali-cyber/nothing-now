@@ -101,6 +101,7 @@ class JsonToRoomMigratorTest {
                 note = "ok",
                 skippedExerciseIds = listOf("ex-b"),
                 partial = true,
+                focus = Focus.FULL_BODY,
             ),
         ),
         skippedSessions = listOf(SessionSkip("2026-01-08", 1)),

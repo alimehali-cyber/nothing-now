@@ -346,6 +346,7 @@ fun SessionScreen(
                                 note = note,
                                 skippedExerciseIds = skippedExercises.toList(),
                                 partial = partialNow,
+                                focus = day.focus,
                             ),
                         )
                     }

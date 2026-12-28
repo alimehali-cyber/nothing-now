@@ -281,6 +281,13 @@ data class WorkoutLog(
     val skippedExerciseIds: List<String> = emptyList(),
     /** True when prescribed sets were skipped or exercises were dropped early. */
     val partial: Boolean = false,
+    /**
+     * The programme day's focus at the time this workout was logged,
+     * snapshotted so history labels stay correct after the programme is
+     * regenerated with a different split. Null on logs written before this
+     * field existed (history then falls back to the current programme).
+     */
+    val focus: Focus? = null,
 )
 
 /**

@@ -150,6 +150,7 @@ class RoomPersistenceTest {
         note = "felt strong",
         skippedExerciseIds = listOf("ex-c"),
         partial = true,
+        focus = Focus.FULL_BODY,
     )
 
     private fun sampleDraft() = ActiveSession(

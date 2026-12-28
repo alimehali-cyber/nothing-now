@@ -328,7 +328,12 @@ fun ProgressScreen(state: AppState) {
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
-                                day?.let { strings.focusName(it.focus) } ?: strings.todayTitle,
+                                // Prefer the focus snapshotted at log time;
+                                // the current programme is only a fallback
+                                // for logs written before that field existed.
+                                log.focus?.let { strings.focusName(it) }
+                                    ?: day?.let { strings.focusName(it.focus) }
+                                    ?: strings.todayTitle,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Palette.text,
                             )
