@@ -9,7 +9,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putAll
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -60,7 +59,7 @@ private fun migrateJsonObject(root: JsonObject, fromVersion: Int): JsonObject {
         // carry defaults, so every existing key carries over untouched and
         // the migrated tree only needs the new version stamped on it.
         current = buildJsonObject {
-            putAll(current)
+            current.forEach { (key, value) -> put(key, value) }
             put("schemaVersion", SCHEMA_VERSION)
         }
     }

@@ -418,7 +418,6 @@ private fun RestCard(state: AppState) {
     }
 }
 
-@Composable
 /**
  * An unfinished workout is one tap from where it stopped. Resuming opens
  * the session screen on the draft's day (sets, skips and substitutes are
@@ -479,6 +478,7 @@ private fun ResumeWorkoutCard(state: AppState, draft: ActiveSession, onResume: (
     }
 }
 
+@Composable
 private fun NextSessionCard(state: AppState, today: LocalDate, onStart: (Int) -> Unit) {
     val strings = state.strings
     val program = state.data.program ?: return
