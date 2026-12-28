@@ -1246,7 +1246,7 @@ object Science {
                 topWeightKg = sets.maxOfOrNull { it.weightKg } ?: 0f,
                 bestE1rmKg = sets.maxOfOrNull { e1RM(it.weightKg, it.reps) } ?: 0f,
                 totalReps = sets.sumOf { it.reps },
-                sessionVolumeKg = sets.sumOf { it.weightKg * it.reps },
+                sessionVolumeKg = sets.fold(0f) { acc, set -> acc + set.weightKg * set.reps },
             )
         }
     }
