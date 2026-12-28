@@ -142,7 +142,7 @@ class ScienceTest {
             sets(60f, 10, rir = 0),
             sets(60f, 12, rir = 2),
         )
-        assertEquals(62.5f, Science.nextWeight(brokeThrough, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
+        assertEquals(62.5f, Science.nextWeightFromSessions(brokeThrough, 8, 12, 2, 2.5f, false, prescribedSets = 3)!!, 0.01f)
     }
 
     @Test

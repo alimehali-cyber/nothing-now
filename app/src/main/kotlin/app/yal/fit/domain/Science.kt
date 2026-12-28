@@ -681,7 +681,7 @@ object Science {
      * not a plateau, and a changed load breaks the window. Deload weeks keep
      * the single-session scaling untouched.
      */
-    fun nextWeight(
+    fun nextWeightFromSessions(
         sessions: List<List<SetEntry>>,
         repLow: Int,
         repHigh: Int,

@@ -846,7 +846,7 @@ private fun suggestWeight(
                 .takeIf { it.isNotEmpty() }
         }
         .takeLast(3)
-    val progressed = Science.nextWeight(
+    val progressed = Science.nextWeightFromSessions(
         sessionsForExercise, item.repLow, item.repHigh, item.rir, step, deload,
         prescribedSets = item.sets,
     )
