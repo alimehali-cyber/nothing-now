@@ -33,6 +33,7 @@ import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
 import app.yal.fit.data.YalDatabase
 import app.yal.fit.data.YalRepository
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -453,7 +454,7 @@ class RoomPersistenceTest {
         val initial = withTimeout(10_000) { repo.observeSnapshot().first() }
         assertTrue(initial.weights.isEmpty())
 
-        val updated = kotlinx.coroutines.async {
+        val updated = async {
             withTimeout(10_000) {
                 repo.observeSnapshot().first { snap -> snap.weights.any { it.dateIso == "2026-02-01" } }
             }
