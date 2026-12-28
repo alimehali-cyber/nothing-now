@@ -2,6 +2,7 @@ package app.yal.fit.domain
 
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.Program
+import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WorkoutLog
 import java.time.DayOfWeek
@@ -91,6 +92,91 @@ object Schedule {
     fun timeMinutesForDay(program: Program, dayIndex: Int): Int {
         val offset = trainingOffsets(program).getOrNull(dayIndex) ?: return DEFAULT_TIME_MINUTES
         return timeMinutesFor(program, offset)
+    }
+
+    // ------------------------------------------------------------ rotation
+    //
+    // The chosen weekdays say *when* a person intends to train; they do not
+    // hard-assign a focus to a weekday forever. Sessions rotate in order:
+    // every finished or explicitly skipped session advances the pointer by
+    // one. That is the model mature program apps converge on (wger's routine
+    // advance / "needs logs to advance", openGym's rotation mode): miss a
+    // day and the missed session is simply next, instead of vanishing from
+    // the week while the calendar moves on. Skipping explicitly ("not
+    // today") resolves the occurrence and moves on — the focus returns next
+    // cycle, with no debt and no doubling up. For low-frequency plans (1–3
+    // days) this is exactly the shift-the-week-forward advice in the
+    // missed-workout literature; for higher-frequency plans the explicit
+    // skip is the one-tap way to carry on with the next scheduled focus.
+
+    /** How many scheduled occurrences have been resolved (trained or explicitly skipped). */
+    fun resolvedCount(workouts: List<WorkoutLog>, skips: List<SessionSkip>): Int =
+        workouts.size + skips.size
+
+    /** Index (into [Program.days]) of the next session in the rotation. */
+    fun nextDayIndex(program: Program, workouts: List<WorkoutLog>, skips: List<SessionSkip>): Int {
+        if (program.days.isEmpty()) return 0
+        // Use the sessions' own positions, not list order: days are stored
+        // 0..n-1, and the pointer is positional in that same order.
+        val ordered = program.days.sortedBy { it.index }
+        val pointer = resolvedCount(workouts, skips) % ordered.size
+        return ordered[pointer].index
+    }
+
+    /** The next session in the rotation, whatever weekday it falls on. */
+    fun nextDueDay(program: Program, workouts: List<WorkoutLog>, skips: List<SessionSkip>): DayPlan? =
+        program.days.firstOrNull { it.index == nextDayIndex(program, workouts, skips) }
+
+    /**
+     * Training weeks actually completed: a "week" of the block/deload rhythm
+     * is [Program.days].size finished sessions, not seven calendar days since
+     * the start date — and deliberately skipped sessions do not count either,
+     * because a deload should follow training that actually happened. Someone
+     * who missed two weeks in month two is in training week 5, not calendar
+     * week 9 — and the deload arrives after the work it is meant to relieve.
+     */
+    fun effectiveWeekNumber(program: Program, workouts: List<WorkoutLog>): Int {
+        if (program.days.isEmpty()) return 1
+        return (workouts.size / program.days.size) + 1
+    }
+
+    /** Scheduled training dates from the program start up to and including [to]. */
+    fun scheduledDates(program: Program, to: LocalDate = today()): List<LocalDate> {
+        val start = parse(program.startDateIso) ?: return emptyList()
+        if (to.isBefore(start)) return emptyList()
+        val offsets = trainingOffsets(program).toSet()
+        val result = mutableListOf<LocalDate>()
+        var cursor = start
+        var guard = 0
+        while (!cursor.isAfter(to) && guard < 5000) {
+            if (weekdayOffset(cursor) in offsets) result += cursor
+            cursor = cursor.plusDays(1)
+            guard += 1
+        }
+        return result
+    }
+
+    /** Number of scheduled occurrences up to and including [to]. */
+    fun scheduledOccurrences(program: Program, to: LocalDate = today()): Int =
+        scheduledDates(program, to).size
+
+    /**
+     * The calendar date the next session in the rotation is expected on:
+     * the (resolvedCount)-th scheduled occurrence since the start. In the
+     * past means the session is overdue and is offered as a catch-up today;
+     * in the future means the person is ahead of the calendar (e.g. they
+     * trained on a rest day) and the weekdays re-align naturally.
+     */
+    fun dueDate(program: Program, workouts: List<WorkoutLog>, skips: List<SessionSkip>): LocalDate? {
+        val start = parse(program.startDateIso) ?: return null
+        val horizon = maxOf(today(), start).plusDays(366)
+        return scheduledDates(program, horizon).getOrNull(resolvedCount(workouts, skips))
+    }
+
+    /** True when the next session in the rotation was expected before [date] and has not happened. */
+    fun isOverdue(program: Program, workouts: List<WorkoutLog>, skips: List<SessionSkip>, date: LocalDate = today()): Boolean {
+        val due = dueDate(program, workouts, skips) ?: return false
+        return due.isBefore(date)
     }
 
     /** The next training day, today included. */

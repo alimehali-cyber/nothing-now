@@ -54,6 +54,48 @@ interface Strings {
     val play: String
     val resume: String
 
+    // --- health screening (original questions; general structure follows
+    // established pre-participation screening practice, e.g. PAR-Q+)
+    val screeningTitle: String
+    val screeningIntro: String
+    val screeningQHeart: String
+    val screeningQChest: String
+    val screeningQDizzy: String
+    val screeningQJoints: String
+    val screeningQMeds: String
+    val screeningQOther: String
+    val screeningYes: String
+    val screeningNo: String
+    val screeningUnsure: String
+    val screeningReadyNote: String
+    val screeningAdviceNote: String
+    val screeningOutcomeReady: String
+    val screeningOutcomeAdvice: String
+    val screeningPromptTitle: String
+    val screeningPromptBody: String
+    val screeningPromptButton: String
+    val screeningGentleNote: String
+
+    // --- unfinished workout draft
+    val resumeWorkoutTitle: String
+    fun resumeWorkoutBody(focus: String, sets: Int): String
+    val abandonWorkout: String
+    val abandonConfirmTitle: String
+    val abandonConfirmBody: String
+    val conflictTitle: String
+    fun conflictBody(focus: String): String
+    val conflictResumeDraft: String
+    val conflictAbandonStart: String
+
+    // --- data safety
+    val corruptTitle: String
+    val corruptBody: String
+    val corruptNewerBody: String
+    val corruptRetry: String
+    val corruptStartFresh: String
+    val corruptCopy: String
+    val saveFailedNote: String
+
     // --- units and formats
     fun n(value: Int): String
     fun n(value: Float, decimals: Int = 1): String
@@ -190,6 +232,12 @@ interface Strings {
     val todayCompletedBody: String
     val startGuided: String
     val activeWeek: String
+    val skipSession: String
+    val skippedTodayTitle: String
+    val skippedTodayBody: String
+    val undoSkip: String
+    val rolledForwardBody: String
+    fun layoffBody(days: Int): String
 
     // --- session
     val warmup: String
@@ -235,6 +283,14 @@ interface Strings {
     val calibrateHeavy: String
     val calibrateResult: String
     val calibrateHint: String
+    val skipExercise: String
+    val skipRemainingSets: String
+    val undoLastSet: String
+    val swapExercise: String
+    val swapTitle: String
+    val swapBody: String
+    val swapEmpty: String
+    val partialWorkoutBody: String
 
     // --- exercise
     val mistakeHint: String
@@ -389,6 +445,59 @@ class FaStrings : Strings {
     override val pause = "توقف"
     override val play = "پخش"
     override val resume = "ادامه"
+
+    override val screeningTitle = "سلامت و آمادگی"
+    override val screeningIntro =
+        "چند سؤال کوتاه دربارهٔ سلامتتان. پاسخ‌ها تشخیص پزشکی نیستند؛ فقط مشخص می‌کنند آیا بهتر است پیش از شروع تمرین جدی با پزشک یا فیزیوتراپ صحبت کنید. صادقانه پاسخ دهید."
+    override val screeningQHeart = "آیا پزشک تاکنون گفته است که بیماری قلبی دارید؟"
+    override val screeningQChest =
+        "آیا هنگام فعالیت — یا حتی در حالت استراحت — درد، فشار یا ناراحتی در قفسهٔ سینه داشته‌اید؟"
+    override val screeningQDizzy = "آیا سرگیجه، احساس غش یا اختلال تعادل داشته‌اید؟"
+    override val screeningQJoints =
+        "آیا مشکل استخوان، مفصل یا عضله‌ای دارید که فعالیت بدنی آن را بدتر کند؟"
+    override val screeningQMeds =
+        "آیا برای قلب، فشار خون یا بیماری دیگری که بر توانایی فعالیتتان اثر می‌گذارد دارو مصرف می‌کنید؟"
+    override val screeningQOther =
+        "آیا — به هر دلیل دیگری — فکر می‌کنید باید پیش از ورزش با یک متخصص مشورت کنید؟"
+    override val screeningYes = "بله"
+    override val screeningNo = "خیر"
+    override val screeningUnsure = "مطمئن نیستم"
+    override val screeningReadyNote =
+        "بر اساس پاسخ‌هایتان مانعی برای شروع دیده نمی‌شود. کم‌کم و تدریجی شروع کنید؛ این پاسخ‌ها جای مشاورهٔ پزشکی را نمی‌گیرند. اگر هنگام تمرین دچار درد قفسهٔ سینه، سرگیجه یا تنگی نفس شدید، تمرین را متوقف کنید و به پزشک مراجعه کنید."
+    override val screeningAdviceNote =
+        "یک یا چند پاسخ شما نشان می‌دهد بهتر است پیش از تمرین سنگین با پزشک یا فیزیوتراپ مشورت کنید. برنامه بر این اساس در ملایم‌ترین سطح شروع می‌شود و تا وقتی این پاسخ‌ها برقرار است وزنه‌ها افزایش نمی‌یابند؛ اما شروع ملایم مجوز پزشکی نیست و جای مشاورهٔ متخصص را نمی‌گیرد. اگر پاسخ‌هایتان شامل درد قفسهٔ سینه، غش یا سرگیجهٔ شدید بوده است، سریعاً به پزشک مراجعه کنید و تا زمان بررسی، ورزش نکنید."
+    override val screeningOutcomeReady = "بدون علامت هشدار در پاسخ‌ها"
+    override val screeningOutcomeAdvice = "مشورت با متخصص پیش از تمرین شدید توصیه می‌شود"
+    override val screeningPromptTitle = "پرسشنامهٔ کوتاه سلامت"
+    override val screeningPromptBody =
+        "برای اینکه برنامه متناسب با وضعیت سلامتیتان باشد، چند سؤال کوتاه را پاسخ دهید. کمتر از یک دقیقه طول می‌کشد."
+    override val screeningPromptButton = "پاسخ‌دادن به پرسشنامه"
+    override val screeningGentleNote =
+        "بر اساس پاسخ‌های پرسشنامهٔ سلامت، برنامهٔ شما در ملایم‌ترین سطح شروع شده و افزایش وزنه متوقف است. این مجوز پزشکی نیست؛ پیش از تمرین سنگین با پزشک یا فیزیوتراپ مشورت کنید."
+
+    override val resumeWorkoutTitle = "تمرین ناتمام"
+    override fun resumeWorkoutBody(focus: String, sets: Int): String =
+        "تمرین «$focus» ناتمام مانده است؛ ${n(sets)} ست ثبت شده و منتظر ادامهٔ شماست."
+    override val abandonWorkout = "رها کردن تمرین"
+    override val abandonConfirmTitle = "این تمرین ناتمام رها شود؟"
+    override val abandonConfirmBody =
+        "ست‌های ثبت‌شدهٔ این جلسه حذف می‌شوند و در تاریخچه ذخیره نخواهند شد. این کار قابل بازگشت نیست."
+    override val conflictTitle = "تمرین ناتمامی در جریان است"
+    override fun conflictBody(focus: String): String =
+        "یک تمرین ناتمام («$focus») در جریان است. ابتدا آن را ادامه دهید، یا رهایش کنید و تمرین تازه را شروع کنید."
+    override val conflictResumeDraft = "ادامهٔ تمرین ناتمام"
+    override val conflictAbandonStart = "رها و شروع تمرین تازه"
+
+    override val corruptTitle = "داده‌های ذخیره‌شده خوانا نیستند"
+    override val corruptBody =
+        "فایل ذخیرهٔ برنامه خراب شده است و نمی‌توان آن را خواند. برای از دست نرفتن اطلاعات، یک نسخهٔ پشتیبان از فایل اصلی نگه داشته شده است. می‌توانید آن را کپی کنید، دوباره تلاش کنید، یا با حذف دادهٔ خراب از نو شروع کنید."
+    override val corruptNewerBody =
+        "این داده‌ها با نسخهٔ جدیدتری از برنامه ذخیره شده‌اند و این نسخه نمی‌تواند آن‌ها را بخواند. برای از دست نرفتن اطلاعات، یک نسخهٔ پشتیبان نگه داشته شده است. برنامه را به‌روز کنید، یا با حذف داده‌ها از نو شروع کنید."
+    override val corruptRetry = "تلاش دوباره"
+    override val corruptStartFresh = "شروع از نو"
+    override val corruptCopy = "کپی فایل خراب"
+    override val saveFailedNote =
+        "ذخیرهٔ تغییرات ناموفق بود. لطفاً برنامه را باز نگه دارید و یک نسخهٔ پشتیبان بگیرید."
 
     override fun n(value: Int) = localize(value.toString())
     override fun n(value: Float, decimals: Int): String {
@@ -616,6 +725,13 @@ class FaStrings : Strings {
     override val todayCompletedBody = "کار خوبی کردی. غذا و خواب هم بخشی از برنامه‌اند."
     override val startGuided = "شروع جلسه"
     override val activeWeek = "هفته‌ی جاری"
+    override val skipSession = "این جلسه را رد کن"
+    override val skippedTodayTitle = "جلسه‌ی امروز رد شد"
+    override val skippedTodayBody = "اشکالی ندارد؛ جلسه‌ی بعدی جلو آمد و این تمرکز در چرخه‌ی بعد برمی‌گردد. لازم نیست چیزی را جبران کنی."
+    override val undoSkip = "برگرداندن"
+    override val rolledForwardBody = "این جلسه، جلسه‌ی بعدی چرخه‌ی توست و چون جلسه‌ی قبلی انجام نشد یا رد شد، جلو آمده است. همان را بزن؛ لازم نیست دو جلسه را پشت سر هم انجام دهی."
+    override fun layoffBody(days: Int): String =
+        "${n(days)} روز از آخرین تمرینت گذشته است. وزنه‌ی امروز کمی سبک‌تر پیشنهاد می‌شود تا ریتم برگردد؛ از جلسه‌ی بعد، ست‌هایی که ثبت می‌کنی سرعت برگشت را تعیین می‌کنند."
 
     override val warmup = "گرم کردن"
     override val cooldown = "سرد کردن"
@@ -673,6 +789,14 @@ class FaStrings : Strings {
     override val calibrateHeavy = "سنگین بود"
     override val calibrateResult = "وزن کاری"
     override val calibrateHint = "این عدد نقطه شروع است. از جلسه بعد، برنامه با کاری که خودت ثبت می‌کنی جلو می‌رود."
+    override val skipExercise = "رد کردن این حرکت"
+    override val skipRemainingSets = "باقی ست‌ها را رد کن"
+    override val undoLastSet = "آخرین ست را برگردان"
+    override val swapExercise = "حرکت جایگزین"
+    override val swapTitle = "جایگزین کردن حرکت"
+    override val swapBody = "حرکتی با همان الگو و عضله‌های اصلی، با وسایلی که داری. برای امروز است؛ برنامه‌ی ثابت دست نمی‌خورد و وزنه از سابقه‌ی همان حرکت می‌آید."
+    override val swapEmpty = "جایگزین مناسبی برای این حرکت در کتابخانه‌ات پیدا نشد."
+    override val partialWorkoutBody = "این جلسه کامل نشد. ست‌هایی که زدی ذخیره می‌شوند؛ حرکت‌های ردشده در چرخه‌ی بعد برمی‌گردند و وزنه بر اساس ست‌های کامل جلو می‌رود، نه حدس."
 
     override val mistakeHint = "روی هر اشتباه بزن؛ دوربین همان ناحیه را نشان می‌دهد."
     override val goodForm = "فرم درست"

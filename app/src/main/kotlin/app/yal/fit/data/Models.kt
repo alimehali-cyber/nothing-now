@@ -47,6 +47,27 @@ enum class EquipmentAccess { BODYWEIGHT, HOME, GYM }
 @Serializable
 enum class Limitation { KNEE, LOW_BACK, SHOULDER, WRIST, ANKLE, HIP }
 
+/**
+ * One answer to the pre-exercise health questionnaire. NOT_SURE is treated
+ * as cautiously as YES (see ScreeningLogic in domain/Screening.kt).
+ */
+@Serializable
+enum class ScreeningAnswer { NO, NOT_SURE, YES }
+
+/**
+ * Answers to the short health questionnaire asked at onboarding (original
+ * wording, following the general structure of established pre-participation
+ * screening such as PAR-Q+: general questions first, professional advice
+ * when any answer is not a clear "no"). Keys are the stable question ids
+ * in domain/Screening.kt. This records self-reported answers only; it is
+ * not a diagnosis and never implies medical clearance.
+ */
+@Serializable
+data class Screening(
+    val answers: Map<String, ScreeningAnswer> = emptyMap(),
+    val completedAtIso: String = "",
+)
+
 @Serializable
 data class UserProfile(
     val name: String = "",
@@ -71,6 +92,8 @@ data class UserProfile(
     val equipment: EquipmentAccess = EquipmentAccess.GYM,
     val limitations: List<Limitation> = emptyList(),
     val createdAt: Long = 0L,
+    /** Health questionnaire answers; null for profiles created before screening existed. */
+    val screening: Screening? = null,
 )
 
 // ---------------------------------------------------------------------------
@@ -249,6 +272,29 @@ data class WorkoutLog(
     val seconds: Int,
     val sets: List<SetEntry>,
     val note: String = "",
+    /**
+     * Exercises the person deliberately skipped in this session (equipment
+     * busy, a joint complaining, no time). Recorded so a partial session is
+     * never mistaken for a complete one by the progression maths: logged sets
+     * still count, skipped exercises simply contribute nothing this time.
+     */
+    val skippedExerciseIds: List<String> = emptyList(),
+    /** True when prescribed sets were skipped or exercises were dropped early. */
+    val partial: Boolean = false,
+)
+
+/**
+ * One scheduled session the person explicitly skipped ("not today").
+ * A skip resolves that occurrence in the rotation: the plan moves on to the
+ * next session instead of stacking a debt of missed workouts, and the
+ * skipped focus returns the following cycle. A session that is simply
+ * missed (never opened, no record) does the opposite by design — the
+ * rotation rolls it forward to the next training opportunity.
+ */
+@Serializable
+data class SessionSkip(
+    val dateIso: String,
+    val dayIndex: Int,
 )
 
 @Serializable
@@ -273,9 +319,60 @@ data class Calibration(
     val dateIso: String,
 )
 
+/**
+ * An unfinished workout, persisted on every change so the session survives
+ * navigation, activity recreation and process death. Logged sets always
+ * win: finishing turns this into a [WorkoutLog] (or a session skip when no
+ * set was logged); abandoning discards it without touching history.
+ *
+ * Timing: [bankedMs] holds active segments already banked (the screen was
+ * left), [segmentStartEpochMs] is when the current running segment began
+ * (null while paused). Time away from the session screen never counts as
+ * training time.
+ */
+@Serializable
+data class ActiveSession(
+    val dayIndex: Int,
+    val entries: List<SetEntry> = emptyList(),
+    val skippedExerciseIds: List<String> = emptyList(),
+    /** itemIndex -> substitute exercise id, this session only. */
+    val swapOverrides: Map<Int, String> = emptyMap(),
+    val itemIndex: Int = 0,
+    val note: String = "",
+    val startedAtEpochMs: Long = 0L,
+    val bankedMs: Long = 0L,
+    val segmentStartEpochMs: Long? = null,
+    val updatedAtEpochMs: Long = 0L,
+)
+
+/** Active milliseconds of a draft: banked segments plus the running one. */
+fun draftDurationMs(draft: ActiveSession, nowMs: Long): Long {
+    val running = draft.segmentStartEpochMs?.let { (nowMs - it).coerceAtLeast(0L) } ?: 0L
+    return draft.bankedMs + running
+}
+
+/**
+ * After process death a still-running segment is banked only up to the last
+ * saved change ([ActiveSession.updatedAtEpochMs]): the gap while the app was
+ * dead is unknown time, and unknown time must never become training time.
+ */
+fun ActiveSession.normalizedAfterDeath(): ActiveSession {
+    val start = segmentStartEpochMs ?: return this
+    val extra = (updatedAtEpochMs - start).coerceAtLeast(0L)
+    return copy(bankedMs = bankedMs + extra, segmentStartEpochMs = null)
+}
+
 // ---------------------------------------------------------------------------
 // Everything that is saved on the device
 // ---------------------------------------------------------------------------
+
+/**
+ * Current on-disk schema version. Version 1 is every file written before
+ * versioning existed (no `schemaVersion` field at all); loading migrates
+ * v1 -> v2 explicitly (see data/Store.kt) and stamps the new version, so
+ * existing user data and old backups keep working unchanged.
+ */
+const val SCHEMA_VERSION: Int = 2
 
 @Serializable
 data class AppData(
@@ -283,6 +380,8 @@ data class AppData(
     val profile: UserProfile? = null,
     val program: Program? = null,
     val workouts: List<WorkoutLog> = emptyList(),
+    /** Scheduled sessions the person deliberately skipped; each one advances the rotation. */
+    val skippedSessions: List<SessionSkip> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
     val foodEntries: List<FoodEntry> = emptyList(),
     /** One-way Health Connect sync of workouts and weight; off until granted. */
@@ -293,4 +392,8 @@ data class AppData(
     val onboarded: Boolean = false,
     /** Bumped when the program is regenerated. */
     val planVersion: Int = 1,
+    /** On-disk schema version; see [SCHEMA_VERSION]. */
+    val schemaVersion: Int = SCHEMA_VERSION,
+    /** Unfinished workout in progress; null when no session is open. */
+    val activeSession: ActiveSession? = null,
 )

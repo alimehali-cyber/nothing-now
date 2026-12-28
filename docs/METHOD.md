@@ -347,6 +347,64 @@ full-body days (with 2-3 training days) squeeze recovery. The person can
 ignore both; the splits already alternate focus so consecutive days never
 hammer the same muscles twice in the common configurations.
 
+## 12. Missed days, skipped sets, and coming back (the rotation)
+
+**Sessions rotate; weekdays intend.** Chosen weekdays say when training is
+meant to happen, but the *next* session is always the next one in the
+sequence (`Schedule.nextDueDay`): every finished or deliberately skipped
+session advances the pointer by one, in day order. This is the model wger
+("needs logs to advance") and openGym's rotation mode converge on, and it
+matches the missed-workout literature: a single missed session is
+physiologically negligible — strength is largely preserved for roughly
+four weeks (Bosquet et al. 2013) — so the app never stacks a debt, never
+asks for a double session, and never deletes a focus from the week.
+
+- **Missed silently** (later-than-planned, no record): the focus rolls
+  forward and is offered at the next training opportunity — on a rest day
+  too, once its expected date has passed (overdue catch-up). This is the
+  shift-the-week-forward remedy, best at 1–3 days/week.
+- **Skipped deliberately** ("Skip this session" on Today): the occurrence
+  is resolved (`AppData.skippedSessions`), the rotation moves on, the
+  focus returns next cycle, and the skip is excused in adherence. This is
+  the carry-on remedy, best at 4+ days/week. One tap each way; a same-day
+  skip can be undone.
+- **Training off-schedule works too**: finishing any session advances the
+  pointer, so tomorrow offers the following focus instead of a repeat.
+
+**Inside a session, today can be adapted without rewriting the plan.**
+Skipping an exercise (station busy, joint complaining) or stopping it
+early records what was skipped (`WorkoutLog.skippedExerciseIds`,
+`partial`) and moves on; logged sets stand. A mistyped set can be undone
+with its numbers restored. An exercise can be substituted for today only
+(`Science.swapCandidates`): same pattern or its planned fallback, main
+muscle match, equipment actually available, limitations respected —
+different-kit and previously-trained substitutes rank first, because a
+busy station is the usual reason. Saving a session with no sets at all
+records a skip, not a completed workout. Partial sessions earn no
+progression credit they didn't prove: `Science.nextWeight` now requires
+at least two sets (all but one of a long prescription) before adding a
+plate — gated progression with no back-filling, as in wger's rules.
+
+**Weeks count training, not calendar.** The block/deload rhythm uses
+training weeks completed (`Schedule.effectiveWeekNumber`: finished
+sessions ÷ sessions-per-week). A holiday no longer burns the build phase
+or triggers a deload after three real weeks; skipped sessions don't count
+toward it either.
+
+**Coming back after a layoff.** Suggested loads for the return session are
+scaled by `Science.layoffFactor`: unchanged up to 21 days away, then
+0.92 (22–35 d), 0.85 (36–70 d), 0.75 (71 d+), with a further −0.05 over 65,
+where detraining losses are roughly twice as fast (Bosquet et al. 2013).
+These are deliberately mild coaching judgements for the return session —
+the regain literature suggests strength returns in about half the layoff
+time — and the factor applies once, to that session's suggestion only.
+From the next session, the sets actually logged (double progression) set
+the pace back up; missed increments are never back-filled.
+
+Details and the remaining roadmap (readiness check-in, learned exercise
+preferences, actual per-muscle volume) are in
+[docs/ADAPTIVE.md](ADAPTIVE.md).
+
 ## Sources
 
 1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly
@@ -385,3 +443,13 @@ hammer the same muscles twice in the common configurations.
     training smarter and harder? *Br J Sports Med.* 2016;50(5):273-280.
 14. Impellizzeri FM, et al. Acute:chronic workload ratio: conceptual issues
     and fundamental pitfalls. *Int J Sports Physiol Perform.* 2020.
+15. Bosquet L, Montcourt C, Arprimé G, et al. Effect of resistance training
+    cessation on muscular performance: a meta-analysis. *Scand J Med Sci
+    Sports.* 2013;23(5):e1-e10.
+16. Mujika I, Padilla S. Detraining: loss of training-induced physiological
+    adaptations and its determinants. *Sports Med.* 2000;30(2):79-87.
+17. Mann JB, Thyfault JP, et al. The effect of autoregulatory progressive
+    resistance exercise vs. linear periodization. *J Strength Cond Res.*
+    2010;24(7):1718-1723.
+18. Milkman KL, Gromet D, et al. Megastudy interventions increase exercise
+    adherence among gym members. *Nature.* 2021.

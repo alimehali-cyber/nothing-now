@@ -17,6 +17,9 @@ import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
+import app.yal.fit.data.fallbacks
+import app.yal.fit.data.fits
+import app.yal.fit.data.has
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.max
@@ -301,14 +304,13 @@ object Science {
         return profile.weightKg / (m * m)
     }
 
-    /** True when the person should talk to a doctor before starting. */
     /**
-     * When it is worth asking a doctor before starting. Three or more painful
-     * joints, an age where a check-up is sensible anyway, or a BMI well into the
-     * range where hard training is worth a five minute conversation.
+     * Health screening used to live here as an age/BMI/joint-count heuristic
+     * (`needsClearance`) that was never called from any screen. It was
+     * replaced by the questionnaire-driven ScreeningLogic in
+     * domain/Screening.kt, which onboarding actually asks and generation
+     * actually follows.
      */
-    fun needsClearance(profile: UserProfile): Boolean =
-        profile.age >= 65 || profile.limitations.size >= 3 || bmi(profile) >= 35f
 
     /** Length of one training block: build weeks, then one lighter week. */
     fun blockWeeks(experience: Experience): Int = when (experience) {
@@ -387,6 +389,7 @@ object Science {
         targetRir: Int,
         stepKg: Float,
         deload: Boolean,
+        prescribedSets: Int = 0,
     ): Float? {
         val usable = lastSessionSets.filter { it.weightKg > 0f && it.reps > 0 }
         if (usable.isEmpty()) return null
@@ -396,9 +399,16 @@ object Science {
         val avgRir = if (rirs.isEmpty()) null else rirs.sum() / rirs.size.toFloat()
         val allHitTop = usable.all { it.reps >= repHigh }
         val tooHard = avgRir != null && avgRir < (targetRir - 1).coerceAtLeast(0).toFloat()
+        // Gated progression: one good set out of a prescribed four proves very
+        // little, so a plate is only added when at least two sets — and for a
+        // long prescription, all but one of them — were actually done. A
+        // partial session therefore holds the load instead of advancing it,
+        // and no missed weeks are ever "back-filled" with extra increments.
+        val requiredSets = if (prescribedSets > 0) maxOf(2, prescribedSets - 1) else 2
+        val enoughSets = usable.size >= requiredSets
         var next = when {
             avgReps < repLow && base > stepKg -> base - stepKg
-            allHitTop && !tooHard -> base + stepKg
+            allHitTop && enoughSets && !tooHard -> base + stepKg
             else -> base
         }
         if (deload) next *= 0.8f
@@ -589,5 +599,99 @@ object Science {
         if (currentKg <= 0f || stepKg <= 0f) return currentKg
         val groundOut = (rir ?: 2) <= 0
         return if (groundOut && reps < repLow) max(stepKg, currentKg - stepKg) else currentKg
+    }
+
+    // ---------------------------------------------------------------- layoff
+
+    /**
+     * Suggested-load factor for the first session back after a layoff.
+     *
+     * The detraining literature (Bosquet et al. 2013, 103 studies; Mujika &
+     * Padilla's reviews) finds maximal strength is largely preserved for
+     * roughly the first four weeks without training, losses accelerate after
+     * ~28 days, and adults over 65 lose about twice as much. Regaining is
+     * typically about twice as fast as losing. These bands are therefore
+     * deliberately mild — a coaching judgement for the *return* session, not
+     * a measured percentage: up to three weeks back at the same load, then
+     * roughly 8–25% off so the first sessions rebuild rhythm, with slightly
+     * more off over 65. After the return session, the logged sets themselves
+     * (double progression) decide how fast the load climbs back — the factor
+     * is never compounded forward, and missed progressions are not back-filled.
+     */
+    fun layoffFactor(daysSinceLastTraining: Int, age: Int): Float {
+        var factor = when {
+            daysSinceLastTraining <= 21 -> 1f
+            daysSinceLastTraining <= 35 -> 0.92f
+            daysSinceLastTraining <= 70 -> 0.85f
+            else -> 0.75f
+        }
+        if (age >= 65 && daysSinceLastTraining > 21) factor -= 0.05f
+        return factor.coerceAtLeast(0.6f)
+    }
+
+    /** Days since the person last trained [exerciseId] (or trained at all), or null with no history. */
+    fun daysSinceLastTraining(
+        workouts: List<WorkoutLog>,
+        today: LocalDate = LocalDate.now(),
+        exerciseId: String? = null,
+    ): Int? {
+        val relevant = if (exerciseId == null) workouts else workouts.filter { log ->
+            log.sets.any { it.exerciseId == exerciseId }
+        }
+        val last = (if (relevant.isEmpty()) workouts else relevant)
+            .mapNotNull { runCatching { LocalDate.parse(it.dateIso) }.getOrNull() }
+            .maxOrNull() ?: return null
+        val days = ChronoUnit.DAYS.between(last, today).toInt()
+        return days.coerceAtLeast(0)
+    }
+
+    // ---------------------------------------------------------------- swap
+
+    /**
+     * Sensible in-session substitutes for [original], best first: same movement
+     * pattern (or its planned fallback), same primary muscle where possible,
+     * equipment the person actually has, no clash with their limitations, and
+     * nothing already in today's session. Alternatives that need *different*
+     * equipment rank higher — the usual reason to swap mid-workout is that a
+     * bench, rack or machine is taken — followed by movements the person has
+     * trained before, whose loads are already known. Pure function; the
+     * session screen owns the UI.
+     */
+    fun swapCandidates(
+        original: ExerciseInfo,
+        pool: List<ExerciseInfo>,
+        profile: UserProfile,
+        alreadyInSession: Set<String>,
+        historyIds: Set<String>,
+    ): List<ExerciseInfo> {
+        val expectedLevel = when (profile.experience) {
+            Experience.BEGINNER -> 0
+            Experience.INTERMEDIATE -> 1
+            Experience.ADVANCED -> 2
+        }
+        val primary = original.primaryMuscle
+        val wantedPatterns = listOf(original.pattern) + original.pattern.fallbacks
+        return pool
+            .filter { info ->
+                info.id != original.id &&
+                    info.id !in alreadyInSession &&
+                    (info.kind == Kind.STRENGTH || info.kind == Kind.CONDITIONING) &&
+                    info.pattern in wantedPatterns &&
+                    profile.equipment.has(info.equipment) &&
+                    info.fits(profile.limitations) &&
+                    !(profile.experience == Experience.BEGINNER && info.level.ordinal > 1)
+            }
+            .sortedByDescending { info ->
+                var score = 0f
+                if (info.pattern == original.pattern) score += 4f
+                if (info.primaryMuscle == primary && primary.isNotBlank()) score += 3f
+                if (info.equipment.toSet() != original.equipment.toSet()) score += 2f
+                if (info.id in historyIds) score += 2f
+                if (info.compound == original.compound) score += 1f
+                if (info.level.ordinal == expectedLevel) score += 1f
+                // Stable jitter, as in the planner, so ties break the same way every time.
+                score + (((info.id.hashCode() * 17) and 0x7fffffff) % 100) / 400f
+            }
+            .take(5)
     }
 }

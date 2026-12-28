@@ -30,6 +30,17 @@ The app suggests a starting load from body weight and training age, offers a sho
 guided calibration for anyone who would rather not guess, then follows your own
 numbers instead. Rest timers, a session summary and a history follow from that.
 
+**Adapts when life intervenes.** Sessions rotate in order rather than being
+hard-bound to weekdays: miss a day and that focus rolls forward to the next
+opportunity instead of vanishing from the week; skip it deliberately and the
+plan moves on with no debt. Inside a session you can skip an exercise or its
+remaining sets, undo a mistyped set, or swap a busy exercise for a same-pattern
+substitute — partial work is recorded honestly and earns progression only for
+sets actually done. Deloads count training weeks completed, and the first
+session back after weeks away starts a little lighter, then rebuilds from your
+logged sets. See [docs/ADAPTIVE.md](docs/ADAPTIVE.md) for the full audit
+against leading trainer apps and the studies behind these rules.
+
 **Gives direction, not a calorie count.** The plan says "a small deficit",
 "maintenance" or "a small surplus" and a protein range, because a number derived
 from an equation is not a measurement. The full energy model is documented for the

@@ -40,6 +40,59 @@ class EnStrings : Strings {
     override val play = "Play"
     override val resume = "Resume"
 
+    override val screeningTitle = "Health & readiness"
+    override val screeningIntro =
+        "A few short questions about your health. Your answers are not a medical diagnosis; they only show whether it is wise to talk to a doctor or physiotherapist before starting serious training. Please answer honestly."
+    override val screeningQHeart = "Has a doctor ever told you that you have a heart condition?"
+    override val screeningQChest =
+        "Have you had pain, pressure or discomfort in your chest during activity — or even at rest?"
+    override val screeningQDizzy = "Have you felt dizzy, faint, or unsteady?"
+    override val screeningQJoints =
+        "Do you have a bone, joint or muscle problem that physical activity could make worse?"
+    override val screeningQMeds =
+        "Do you take medication for your heart, blood pressure, or another condition that affects your ability to be active?"
+    override val screeningQOther =
+        "For any other reason, do you think you should consult a professional before exercising?"
+    override val screeningYes = "Yes"
+    override val screeningNo = "No"
+    override val screeningUnsure = "Not sure"
+    override val screeningReadyNote =
+        "Based on your answers, nothing stands in the way of starting. Begin gently and build up gradually; these answers are not a substitute for medical advice. If you feel chest pain, dizziness or severe breathlessness while training, stop and see a doctor."
+    override val screeningAdviceNote =
+        "One or more of your answers suggests talking to a doctor or physiotherapist before hard training. Your program will therefore start at the gentlest level and loads will not increase while these answers stand — but starting gently is not medical clearance and does not replace professional advice. If your answers included chest pain, fainting or severe breathlessness, get medical advice promptly and avoid exercise until you have been reviewed."
+    override val screeningOutcomeReady = "No warning signs in answers"
+    override val screeningOutcomeAdvice = "Professional advice before hard training is recommended"
+    override val screeningPromptTitle = "Quick health check"
+    override val screeningPromptBody =
+        "Answer a few short questions so your program fits your health. It takes less than a minute."
+    override val screeningPromptButton = "Answer the health check"
+    override val screeningGentleNote =
+        "Based on your health-check answers, your program starts at the gentlest level and load increases are paused. This is not medical clearance — talk to a doctor or physiotherapist before training hard."
+
+    override val resumeWorkoutTitle = "Unfinished workout"
+    override fun resumeWorkoutBody(focus: String, sets: Int): String =
+        "The “$focus” workout is unfinished — ${n(sets)} sets logged and waiting for you."
+    override val abandonWorkout = "Abandon workout"
+    override val abandonConfirmTitle = "Abandon this unfinished workout?"
+    override val abandonConfirmBody =
+        "The sets logged in this session will be deleted and will not be saved to your history. This cannot be undone."
+    override val conflictTitle = "An unfinished workout is in progress"
+    override fun conflictBody(focus: String): String =
+        "An unfinished workout (“$focus”) is in progress. Resume it first, or abandon it and start the new workout."
+    override val conflictResumeDraft = "Resume unfinished workout"
+    override val conflictAbandonStart = "Abandon it and start new"
+
+    override val corruptTitle = "Saved data can't be read"
+    override val corruptBody =
+        "The app's saved data file is damaged and cannot be read. To avoid losing information, a preserved copy of the original file has been kept. You can copy it, try reading again, or remove the damaged data and start over."
+    override val corruptNewerBody =
+        "This data was saved by a newer version of the app, and this version cannot read it. To avoid losing information, a preserved copy has been kept. Update the app, or remove the data and start over."
+    override val corruptRetry = "Try again"
+    override val corruptStartFresh = "Start over"
+    override val corruptCopy = "Copy damaged file"
+    override val saveFailedNote =
+        "Saving your changes failed. Please keep the app open and take a backup."
+
     override fun n(value: Int) = value.toString()
     override fun n(value: Float, decimals: Int): String {
         val rounded = if (decimals == 0) value.roundToInt().toString() else {
@@ -270,6 +323,13 @@ class EnStrings : Strings {
     override val todayCompletedBody = "Good work. Food and sleep are part of the programme too."
     override val startGuided = "Start session"
     override val activeWeek = "Current week"
+    override val skipSession = "Skip this session"
+    override val skippedTodayTitle = "Today's session skipped"
+    override val skippedTodayBody = "That's fine; the next session moved up and this focus returns next cycle. Nothing to make up."
+    override val undoSkip = "Undo"
+    override val rolledForwardBody = "This is the next session in your rotation, moved forward because the previous one was missed or skipped. Do this one; there is no need to double up."
+    override fun layoffBody(days: Int): String =
+        "It has been $days days since your last workout. Today's weights are suggested a little lighter to get the rhythm back; from the next session, the sets you log decide how fast the load returns."
 
     override val warmup = "Warm-up"
     override val cooldown = "Cool-down"
@@ -327,6 +387,14 @@ class EnStrings : Strings {
     override val calibrateHeavy = "Too heavy"
     override val calibrateResult = "Working weight"
     override val calibrateHint = "This is a starting point. From the next session the plan follows what you actually log."
+    override val skipExercise = "Skip this exercise"
+    override val skipRemainingSets = "Skip remaining sets"
+    override val undoLastSet = "Undo last set"
+    override val swapExercise = "Swap exercise"
+    override val swapTitle = "Substitute exercise"
+    override val swapBody = "Same pattern and main muscles, with kit you actually have. For today only; your fixed plan is untouched and the weight comes from your history of the substitute."
+    override val swapEmpty = "No suitable substitute for this exercise in your library."
+    override val partialWorkoutBody = "This session was partial. Sets you did are saved; skipped exercises return next cycle, and progression follows your completed sets, not a guess."
 
     override val mistakeHint = "Tap a mistake; the camera turns to that part of the body."
     override val goodForm = "Good form"

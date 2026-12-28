@@ -13,18 +13,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,6 +43,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.AppState
@@ -54,6 +60,7 @@ import app.yal.fit.ui.screens.OnboardingScreen
 import app.yal.fit.ui.screens.PlanScreen
 import app.yal.fit.ui.screens.ProfileScreen
 import app.yal.fit.ui.screens.ProgressScreen
+import app.yal.fit.ui.screens.STEP_SCREENING
 import app.yal.fit.ui.screens.SessionScreen
 import app.yal.fit.ui.screens.TodayScreen
 import app.yal.fit.ui.theme.Palette
@@ -65,27 +72,96 @@ sealed interface Route {
     data class Exercise(val id: String, val dayIndex: Int? = null) : Route
     data class Calibration(val exerciseId: String, val returnTo: Route) : Route
     data object Method : Route
-    data object EditProfile : Route
+    data class EditProfile(val startStep: Int? = null) : Route
 }
 
 @Composable
 fun AppRoot(state: AppState) {
     val strings = state.strings
-    when {
-        !state.ready -> BootScreen("", null)
-        state.libraryState is LibraryState.Failed -> BootScreen(
-            message = strings.loadError,
-            retry = { state.reload() },
-        )
-        !state.data.onboarded || state.data.program == null -> AuroraBackground {
-            OnboardingScreen(
-                state = state,
-                initial = state.data.profile,
-                editing = false,
-                onDone = { profile -> state.finishOnboarding(profile) },
+    Box(Modifier.fillMaxSize()) {
+        when {
+            !state.ready -> BootScreen("", null)
+            state.libraryState is LibraryState.Failed -> BootScreen(
+                message = strings.loadError,
+                retry = { state.reload() },
+            )
+            !state.data.onboarded || state.data.program == null -> AuroraBackground {
+                OnboardingScreen(
+                    state = state,
+                    initial = state.data.profile,
+                    editing = false,
+                    onDone = { profile -> state.finishOnboarding(profile) },
+                )
+            }
+            else -> HomeShell(state)
+        }
+
+        // A failed save is surfaced, never swallowed: the in-memory state is
+        // still intact, and the next successful write clears this banner.
+        if (state.saveFailed) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(top = 10.dp, start = 20.dp, end = 20.dp),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Palette.amber.copy(alpha = 0.16f))
+                        .border(1.dp, Palette.amber.copy(alpha = 0.45f), RoundedCornerShape(50))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Palette.amber))
+                    Text(
+                        strings.saveFailedNote,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Palette.amber,
+                    )
+                }
+            }
+        }
+
+        // Corrupted save file: the original is preserved untouched and
+        // writes are blocked until the user picks a recovery path. There is
+        // no dismiss-without-choosing, because any save would overwrite the
+        // only copy of the data.
+        val corruption = state.corruption
+        if (corruption != null) {
+            val clipboard = LocalClipboardManager.current
+            AlertDialog(
+                onDismissRequest = {},
+                containerColor = Palette.deep,
+                titleContentColor = Palette.text,
+                textContentColor = Palette.textSoft,
+                title = { Text(strings.corruptTitle) },
+                text = {
+                    Quiet(
+                        if (corruption.newerVersion) strings.corruptNewerBody else strings.corruptBody,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { state.retryLoad() }) {
+                        Text(strings.corruptRetry, color = Palette.mint)
+                    }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(
+                            onClick = { clipboard.setText(AnnotatedString(state.corruptedText())) },
+                        ) {
+                            Text(strings.corruptCopy, color = Palette.textSoft)
+                        }
+                        TextButton(onClick = { state.startFreshAfterCorruption() }) {
+                            Text(strings.corruptStartFresh, color = Palette.amber)
+                        }
+                    }
+                },
             )
         }
-        else -> HomeShell(state)
     }
 }
 
@@ -94,6 +170,19 @@ private fun HomeShell(state: AppState) {
     var route by remember { mutableStateOf<Route>(Route.Home) }
     var tab by remember { mutableIntStateOf(0) }
     val strings = state.strings
+
+    // Starting a different day while an unfinished workout draft exists for
+    // another day asks first (see the dialog below), so a live session is
+    // never silently overwritten by a new one.
+    var pendingSessionDay by remember { mutableStateOf<Int?>(null) }
+    fun openSession(day: Int) {
+        val draft = state.data.activeSession
+        if (draft != null && draft.dayIndex != day) {
+            pendingSessionDay = day
+        } else {
+            route = Route.Session(day)
+        }
+    }
 
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
 
@@ -106,19 +195,20 @@ private fun HomeShell(state: AppState) {
                             when (tab) {
                                 0 -> TodayScreen(
                                     state = state,
-                                    onStart = { day -> route = Route.Session(day) },
+                                    onStart = { day -> openSession(day) },
                                     onOpenExercise = { id -> route = Route.Exercise(id) },
+                                    onOpenScreening = { route = Route.EditProfile(STEP_SCREENING) },
                                 )
                                 1 -> PlanScreen(
                                     state = state,
-                                    onStart = { day -> route = Route.Session(day) },
+                                    onStart = { day -> openSession(day) },
                                     onOpenExercise = { id -> route = Route.Exercise(id) },
                                     onOpenMethod = { route = Route.Method },
                                 )
                                 2 -> ProgressScreen(state)
                                 else -> ProfileScreen(
                                     state = state,
-                                    onEdit = { route = Route.EditProfile },
+                                    onEdit = { route = Route.EditProfile() },
                                     onMethod = { route = Route.Method },
                                 )
                             }
@@ -151,12 +241,46 @@ private fun HomeShell(state: AppState) {
                     onCalibrate = { id -> route = Route.Calibration(id, current) },
                 )
                 Route.Method -> MethodScreen(state = state, onClose = { route = Route.Home })
-                Route.EditProfile -> EditProfileScreen(
+                is Route.EditProfile -> EditProfileScreen(
                     state = state,
+                    startStep = current.startStep,
                     onDone = { route = Route.Home },
                     onCancel = { route = Route.Home },
                 )
             }
+        }
+
+        val pendingDay = pendingSessionDay
+        val liveDraft = state.data.activeSession
+        if (pendingDay != null && liveDraft != null) {
+            val focus = state.data.program?.days?.firstOrNull { it.index == liveDraft.dayIndex }
+                ?.let { strings.focusName(it.focus) } ?: strings.todayTitle
+            AlertDialog(
+                onDismissRequest = { pendingSessionDay = null },
+                containerColor = Palette.deep,
+                titleContentColor = Palette.text,
+                textContentColor = Palette.textSoft,
+                title = { Text(strings.conflictTitle) },
+                text = { Quiet(strings.conflictBody(focus)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingSessionDay = null
+                        route = Route.Session(liveDraft.dayIndex)
+                    }) { Text(strings.conflictResumeDraft, color = Palette.mint) }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = {
+                            pendingSessionDay = null
+                            state.clearActiveSession()
+                            route = Route.Session(pendingDay)
+                        }) { Text(strings.conflictAbandonStart, color = Palette.amber) }
+                        TextButton(onClick = { pendingSessionDay = null }) {
+                            Text(strings.cancel, color = Palette.textSoft)
+                        }
+                    }
+                },
+            )
         }
     }
 }

@@ -67,7 +67,8 @@ fun PlanScreen(
     val program = state.data.program ?: return
     val library = state.library ?: return
     val profile = state.data.profile ?: return
-    val week = Schedule.weekNumber(program)
+    val week = Schedule.effectiveWeekNumber(program, state.data.workouts)
+    val nextIdx = Schedule.nextDayIndex(program, state.data.workouts, state.data.skippedSessions)
     val deload = Schedule.isDeloadWeek(program, week)
     // Trend-adjusted nutrition: two weeks of weight data refine the estimate.
     val nutrition = Science.adjustedNutrition(profile, state.data.weights)
@@ -125,6 +126,9 @@ fun PlanScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = Palette.textSoft,
                         )
+                    }
+                    if (day.index == nextIdx) {
+                        Tag(strings.upcoming, Palette.mint)
                     }
                     Icon(
                         Icons.Rounded.ChevronRight,

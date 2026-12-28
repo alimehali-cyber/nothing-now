@@ -8,10 +8,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.yal.fit.ui.AppRoot
 import app.yal.fit.ui.theme.YalTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var state: AppState
+    private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,5 +32,11 @@ class MainActivity : ComponentActivity() {
                 AppRoot(state)
             }
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Let queued saves land before the process can be reclaimed.
+        flushScope.launch { state.flushSaves() }
     }
 }

@@ -52,6 +52,8 @@ import app.yal.fit.data.Experience
 import app.yal.fit.data.Goal
 import app.yal.fit.data.Lang
 import app.yal.fit.data.Limitation
+import app.yal.fit.data.Screening
+import app.yal.fit.data.ScreeningAnswer
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.ui.components.ChoiceTile
@@ -62,6 +64,8 @@ import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.RoundIconButton
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.ScreeningLogic
+import app.yal.fit.domain.ScreeningOutcome
 import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.ui.components.ScheduleEditor
 import app.yal.fit.ui.components.SecondaryButton
@@ -75,21 +79,24 @@ private const val STEP_HISTORY = 4
 private const val STEP_GOAL = 5
 private const val STEP_TIME = 6
 private const val STEP_LIMITS = 7
-private const val STEP_REVIEW = 8
+// Public on purpose: AppRoot deep-links here for the health-check prompt.
+const val STEP_SCREENING = 8
+private const val STEP_REVIEW = 9
 
 @Composable
 fun OnboardingScreen(
     state: AppState,
     initial: UserProfile?,
     editing: Boolean,
+    initialStep: Int? = null,
     onDone: (UserProfile) -> Unit,
     onCancel: () -> Unit = {},
 ) {
     val strings = state.strings
     val firstStep = if (editing) STEP_ABOUT else STEP_INTRO
-    val lastStep = if (editing) STEP_LIMITS else STEP_REVIEW
+    val lastStep = if (editing) STEP_SCREENING else STEP_REVIEW
 
-    var step by remember { mutableIntStateOf(firstStep) }
+    var step by remember { mutableIntStateOf((initialStep ?: firstStep).coerceIn(firstStep, lastStep)) }
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var age by remember { mutableIntStateOf(initial?.age ?: 30) }
     var sex by remember { mutableStateOf(initial?.sex ?: Sex.MALE) }
@@ -104,6 +111,9 @@ fun OnboardingScreen(
     var equipment by remember { mutableStateOf(initial?.equipment ?: EquipmentAccess.GYM) }
     var limitations by remember { mutableStateOf(initial?.limitations ?: emptyList()) }
     var accepted by remember { mutableStateOf(editing) }
+    var screeningAnswers by remember {
+        mutableStateOf(initial?.screening?.answers ?: emptyMap<String, ScreeningAnswer>())
+    }
 
     fun profile() = UserProfile(
         name = name.trim(),
@@ -121,6 +131,7 @@ fun OnboardingScreen(
         equipment = equipment,
         limitations = limitations,
         createdAt = initial?.createdAt ?: 0L,
+        screening = Screening(screeningAnswers, Schedule.iso(Schedule.today())),
     )
 
     fun goNext() {
@@ -321,6 +332,52 @@ fun OnboardingScreen(
                     NoteBox(strings.safetyBody, accent = Palette.azure)
                 }
 
+                STEP_SCREENING -> {
+                    StepHeader(strings.screeningTitle, strings.screeningIntro)
+                    // Original questions in this app's own words, following the
+                    // general structure of established pre-participation
+                    // screening: general health questions, and any answer
+                    // other than a clear "no" points to professional advice
+                    // before hard training (never to a diagnosis).
+                    val questionTexts = listOf(
+                        strings.screeningQHeart,
+                        strings.screeningQChest,
+                        strings.screeningQDizzy,
+                        strings.screeningQJoints,
+                        strings.screeningQMeds,
+                        strings.screeningQOther,
+                    )
+                    ScreeningLogic.questionIds.forEachIndexed { index, id ->
+                        GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+                            Text(
+                                questionTexts[index],
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Palette.textSoft,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val answer = screeningAnswers[id]
+                                Pill(strings.screeningNo, answer == ScreeningAnswer.NO) {
+                                    screeningAnswers = screeningAnswers + (id to ScreeningAnswer.NO)
+                                }
+                                Pill(strings.screeningUnsure, answer == ScreeningAnswer.NOT_SURE) {
+                                    screeningAnswers = screeningAnswers + (id to ScreeningAnswer.NOT_SURE)
+                                }
+                                Pill(strings.screeningYes, answer == ScreeningAnswer.YES) {
+                                    screeningAnswers = screeningAnswers + (id to ScreeningAnswer.YES)
+                                }
+                            }
+                        }
+                    }
+                    when (ScreeningLogic.outcome(Screening(screeningAnswers))) {
+                        ScreeningOutcome.SEEK_ADVICE ->
+                            NoteBox(strings.screeningAdviceNote, accent = Palette.amber)
+                        ScreeningOutcome.READY ->
+                            NoteBox(strings.screeningReadyNote, accent = Palette.azure)
+                        ScreeningOutcome.NOT_COMPLETED -> Unit
+                    }
+                }
+
                 STEP_REVIEW -> {
                     StepHeader(strings.reviewTitle, strings.reviewBody)
                     GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
@@ -341,6 +398,14 @@ fun OnboardingScreen(
                         )
                         ReviewRow(strings.minutesLabel, strings.minutes(minutes))
                         ReviewRow(strings.equipmentLabel, strings.equipmentName(equipment))
+                        ReviewRow(
+                            strings.screeningTitle,
+                            if (ScreeningLogic.outcome(Screening(screeningAnswers)) == ScreeningOutcome.SEEK_ADVICE) {
+                                strings.screeningOutcomeAdvice
+                            } else {
+                                strings.screeningOutcomeReady
+                            },
+                        )
                         ReviewRow(
                             strings.limitsTitle,
                             if (limitations.isEmpty()) strings.noneLabel
@@ -404,7 +469,11 @@ fun OnboardingScreen(
                     else -> strings.next
                 },
                 modifier = Modifier.weight(1f),
-                enabled = !(step >= lastStep && !accepted),
+                enabled = if (step == STEP_SCREENING) {
+                    ScreeningLogic.isComplete(Screening(screeningAnswers))
+                } else {
+                    !(step >= lastStep && !accepted)
+                },
                 onClick = { goNext() },
             )
         }
@@ -547,11 +616,12 @@ private fun Float.round2(): Float = kotlin.math.round(this * 2f) / 2f
 private fun Modifier.toggle(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
 
 @Composable
-fun EditProfileScreen(state: AppState, onDone: () -> Unit, onCancel: () -> Unit) {
+fun EditProfileScreen(state: AppState, onDone: () -> Unit, onCancel: () -> Unit, startStep: Int? = null) {
     OnboardingScreen(
         state = state,
         initial = state.data.profile,
         editing = true,
+        initialStep = startStep,
         onDone = { profile ->
             state.updateProfile(profile)
             onDone()

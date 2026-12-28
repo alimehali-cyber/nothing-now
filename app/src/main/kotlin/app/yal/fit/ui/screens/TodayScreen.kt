@@ -21,11 +21,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,11 +38,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.AppState
+import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.ItemRole
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.Science
+import app.yal.fit.domain.ScreeningLogic
+import app.yal.fit.domain.ScreeningOutcome
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
+import app.yal.fit.ui.components.NoteBox
 import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.SecondaryButton
@@ -52,6 +62,7 @@ fun TodayScreen(
     state: AppState,
     onStart: (Int) -> Unit,
     onOpenExercise: (String) -> Unit,
+    onOpenScreening: () -> Unit = {},
 ) {
     val strings = state.strings
     val program = state.data.program ?: return
@@ -59,9 +70,25 @@ fun TodayScreen(
     val library = state.library ?: return
 
     val today = Schedule.today()
-    val week = Schedule.weekNumber(program, today)
-    val session = Schedule.sessionFor(program, today)
-    val doneToday = Schedule.doneToday(state.data.workouts, today)
+    val skips = state.data.skippedSessions
+    // Training week (blocks/deloads) counts completed sessions; the hero
+    // session is the next one in the rotation, which rolls forward past a
+    // missed day instead of the missed focus silently vanishing.
+    val week = Schedule.effectiveWeekNumber(program, state.data.workouts)
+    val scheduled = Schedule.sessionFor(program, today)
+    val due = Schedule.nextDueDay(program, state.data.workouts, skips)
+    val todayIso = Schedule.iso(today)
+    val todaysLogs = state.data.workouts.filter { it.dateIso == todayIso }
+    val doneToday = todaysLogs.isNotEmpty()
+    val skippedToday = skips.any { it.dateIso == todayIso }
+    val heroDay = todaysLogs.lastOrNull()
+        ?.let { log -> program.days.firstOrNull { it.index == log.dayIndex } }
+        ?: due
+    val overdue = !doneToday && !skippedToday &&
+        Schedule.isOverdue(program, state.data.workouts, skips, today)
+    val rolledForward = !doneToday && !skippedToday && scheduled != null && due != null &&
+        due.index != scheduled.index
+    val layoffDays = Science.daysSinceLastTraining(state.data.workouts, today)
     val weekLogs = Schedule.workoutsThisWeek(state.data.workouts, today)
     val streak = Schedule.streak(state.data.workouts, today)
     val latestWeight = state.data.weights.lastOrNull()?.kg ?: profile.weightKg
@@ -99,19 +126,60 @@ fun TodayScreen(
 
         WeekStrip(state = state, today = today)
 
+        // --- unfinished workout (survives navigation and process death)
+        val activeDraft = state.data.activeSession
+        if (activeDraft != null) {
+            ResumeWorkoutCard(
+                state = state,
+                draft = activeDraft,
+                onResume = { onStart(activeDraft.dayIndex) },
+            )
+        }
+
         // --- today
-        if (session != null) {
+        if (skippedToday && !doneToday) {
+            SkippedTodayCard(state = state, onUndo = { state.removeSkip(todayIso) })
+        } else if (heroDay != null && (scheduled != null || overdue || doneToday)) {
+            if (rolledForward || (overdue && scheduled == null)) {
+                NoteBox(strings.rolledForwardBody, accent = Palette.amber)
+            }
             SessionHero(
                 state = state,
-                day = session,
+                day = heroDay,
                 done = doneToday,
                 deload = deload,
-                timeMinutes = Schedule.timeMinutesForDay(program, session.index),
-                onStart = { onStart(session.index) },
+                timeMinutes = Schedule.timeMinutesForDay(program, heroDay.index),
+                onStart = { onStart(heroDay.index) },
                 onOpenExercise = onOpenExercise,
+                onSkip = if (doneToday) null else ({ state.skipSession(heroDay.index, todayIso) }),
             )
         } else {
             RestCard(state = state)
+        }
+
+        if (layoffDays != null && layoffDays > 21 && !doneToday && !skippedToday) {
+            NoteBox(strings.layoffBody(layoffDays), accent = Palette.azure)
+        }
+
+        // --- health screening status
+        when (ScreeningLogic.outcome(profile.screening)) {
+            ScreeningOutcome.NOT_COMPLETED -> {
+                GlassCard {
+                    Text(
+                        strings.screeningPromptTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Palette.text,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Quiet(strings.screeningPromptBody)
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton(strings.screeningPromptButton) { onOpenScreening() }
+                }
+            }
+            ScreeningOutcome.SEEK_ADVICE -> {
+                NoteBox(strings.screeningGentleNote, accent = Palette.amber)
+            }
+            ScreeningOutcome.READY -> Unit
         }
 
         // --- this week
@@ -154,7 +222,7 @@ fun TodayScreen(
             }
         }
 
-        if (session == null) {
+        if (scheduled == null && !overdue) {
             NextSessionCard(state = state, today = today, onStart = onStart)
         }
 
@@ -167,6 +235,7 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
     val strings = state.strings
     val program = state.data.program ?: return
     val dates = remember(today) { Schedule.weekDates(today) }
+    val skippedDates = state.data.skippedSessions.map { it.dateIso }.toSet()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         dates.forEachIndexed { index, date ->
             val iso = Schedule.iso(date)
@@ -204,6 +273,7 @@ private fun WeekStrip(state: AppState, today: LocalDate) {
                     Modifier.size(6.dp).clip(CircleShape).background(
                         when {
                             done -> Palette.mint
+                            iso in skippedDates -> Palette.amber
                             training != null -> Palette.azure.copy(alpha = 0.85f)
                             else -> Color.White.copy(alpha = 0.12f)
                         },
@@ -223,6 +293,7 @@ private fun SessionHero(
     timeMinutes: Int,
     onStart: () -> Unit,
     onOpenExercise: (String) -> Unit,
+    onSkip: (() -> Unit)? = null,
 ) {
     val strings = state.strings
     val library = state.library ?: return
@@ -311,8 +382,26 @@ private fun SessionHero(
                 SecondaryButton(strings.startWorkout, modifier = Modifier.fillMaxWidth(), onClick = onStart)
             } else {
                 PrimaryButton(strings.startWorkout, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.PlayArrow, onClick = onStart)
+                if (onSkip != null) {
+                    SecondaryButton(strings.skipSession, modifier = Modifier.fillMaxWidth(), onClick = onSkip)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun SkippedTodayCard(state: AppState, onUndo: () -> Unit) {
+    val strings = state.strings
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(Palette.amber))
+            Text(strings.skippedTodayTitle, style = MaterialTheme.typography.titleLarge, color = Palette.text)
+        }
+        Spacer(Modifier.height(8.dp))
+        Quiet(strings.skippedTodayBody)
+        Spacer(Modifier.height(12.dp))
+        SecondaryButton(strings.undoSkip, modifier = Modifier.fillMaxWidth(), onClick = onUndo)
     }
 }
 
@@ -330,6 +419,66 @@ private fun RestCard(state: AppState) {
 }
 
 @Composable
+/**
+ * An unfinished workout is one tap from where it stopped. Resuming opens
+ * the session screen on the draft's day (sets, skips and substitutes are
+ * restored from disk); abandoning is a deliberate, confirmed choice that
+ * discards the draft without writing any history.
+ */
+@Composable
+private fun ResumeWorkoutCard(state: AppState, draft: ActiveSession, onResume: () -> Unit) {
+    val strings = state.strings
+    var confirmAbandon by remember { mutableStateOf(false) }
+    val focus = state.data.program?.days?.firstOrNull { it.index == draft.dayIndex }
+        ?.let { strings.focusName(it.focus) } ?: strings.todayTitle
+    GlassCard {
+        Text(
+            strings.resumeWorkoutTitle,
+            style = MaterialTheme.typography.titleMedium,
+            color = Palette.amber,
+        )
+        Spacer(Modifier.height(4.dp))
+        Quiet(strings.resumeWorkoutBody(focus, draft.entries.size))
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(
+                strings.resume,
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.PlayArrow,
+                onClick = onResume,
+            )
+            SecondaryButton(strings.abandonWorkout, modifier = Modifier.weight(1f)) {
+                confirmAbandon = true
+            }
+        }
+    }
+    if (confirmAbandon) {
+        AlertDialog(
+            onDismissRequest = { confirmAbandon = false },
+            containerColor = Palette.deep,
+            titleContentColor = Palette.text,
+            textContentColor = Palette.textSoft,
+            title = { Text(strings.abandonConfirmTitle) },
+            text = { Quiet(strings.abandonConfirmBody) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmAbandon = false
+                        state.clearActiveSession()
+                    },
+                ) {
+                    Text(strings.abandonWorkout, color = Palette.amber)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmAbandon = false }) {
+                    Text(strings.cancel, color = Palette.textSoft)
+                }
+            },
+        )
+    }
+}
+
 private fun NextSessionCard(state: AppState, today: LocalDate, onStart: (Int) -> Unit) {
     val strings = state.strings
     val program = state.data.program ?: return

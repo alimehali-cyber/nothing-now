@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
 import app.yal.fit.domain.Science
+import app.yal.fit.domain.forPlanning
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.NoteBox
@@ -71,7 +72,7 @@ fun CalibrationScreen(
     val library = state.library ?: return
     val profile = state.data.profile ?: return
     val info = library.find(exerciseId) ?: return
-    val start = Science.startingLoad(info, profile, 8, 2)
+    val start = Science.startingLoad(info, profile.forPlanning(), 8, 2)
 
     var playing by remember(exerciseId) { mutableStateOf(true) }
     var weight by remember(exerciseId) {

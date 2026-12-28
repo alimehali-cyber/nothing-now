@@ -82,11 +82,12 @@ fun ProgressScreen(state: AppState) {
     val weights = state.data.weights.sortedBy { it.dateIso }
     val workouts = state.data.workouts.sortedBy { it.dateIso }
 
-    val start = Schedule.parse(program.startDateIso)
-    val expected = start?.let {
-        val elapsedWeeks = (Schedule.weekStart(today).toEpochDay() - Schedule.weekStart(it).toEpochDay()) / 7
-        ((elapsedWeeks + 1) * program.days.size).toInt().coerceAtLeast(1)
-    } ?: program.days.size
+    // Adherence over scheduled occurrences, with deliberately skipped
+    // sessions excused: a skip is a decision the app offered, not a failure
+    // to count against the person forever.
+    val scheduledCount = Schedule.scheduledOccurrences(program, today)
+    val excused = minOf(state.data.skippedSessions.size, scheduledCount)
+    val expected = (scheduledCount - excused).coerceAtLeast(1)
     val adherence = ((workouts.size.toFloat() / expected) * 100f).roundToInt().coerceIn(0, 100)
 
     val change = if (weights.size >= 2) weights.last().kg - weights.first().kg else 0f
@@ -321,7 +322,10 @@ fun ProgressScreen(state: AppState) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(Palette.mint))
+                        Box(
+                            Modifier.size(7.dp).clip(CircleShape)
+                                .background(if (log.partial) Palette.amber else Palette.mint),
+                        )
                         Column(Modifier.weight(1f)) {
                             Text(
                                 day?.let { strings.focusName(it.focus) } ?: strings.todayTitle,
