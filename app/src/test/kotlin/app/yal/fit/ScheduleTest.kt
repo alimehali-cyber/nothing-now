@@ -74,8 +74,8 @@ class ScheduleTest {
 
     @Test
     fun chosenWeekdaysAndTimesDriveTheSchedule() {
-        // Sunday (offset 1) and Thursday (offset 4), 08:00 on Sunday only.
-        val p = program(2, trainDays = listOf(1, 4), times = mapOf(1 to 480))
+        // Sunday (offset 1) and Thursday (offset 5), 08:00 on Sunday only.
+        val p = program(2, trainDays = listOf(1, 5), times = mapOf(1 to 480))
         val sunday = LocalDate.of(2026, 1, 4)
         val thursday = LocalDate.of(2026, 1, 8)
         assertEquals(0, Schedule.sessionFor(p, sunday)?.index)

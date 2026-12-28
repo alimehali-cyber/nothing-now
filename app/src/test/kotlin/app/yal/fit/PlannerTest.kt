@@ -87,12 +87,12 @@ class PlannerTest {
     fun chosenWeekdaysDriveSplitDaysAndTimes() {
         // daysPerWeek says 3, but the person chose Sat/Sun/Thu/Fri at 07:00 on Saturday.
         val program = Planner(library()).plan(
-            profile(3, trainDays = listOf(0, 1, 4, 5), times = mapOf(0 to 420)),
+            profile(3, trainDays = listOf(0, 1, 5, 6), times = mapOf(0 to 420)),
             "2026-01-05",
         )
         assertEquals(Split.UPPER_LOWER, program.split)
         assertEquals(4, program.days.size)
-        assertEquals(listOf(0, 1, 4, 5), program.trainingDays)
+        assertEquals(listOf(0, 1, 5, 6), program.trainingDays)
         assertEquals(420, program.sessionTimes[0])
         assertEquals(17 * 60, program.sessionTimes[1]) // unset days get the default
         assertEquals(0, program.weeks) // open-ended
