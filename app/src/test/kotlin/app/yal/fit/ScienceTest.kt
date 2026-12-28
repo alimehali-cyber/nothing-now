@@ -34,7 +34,8 @@ class ScienceTest {
 
     @Test
     fun e1rmUsesEpleyAndIgnoresEmptySets() {
-        assertEquals(100f, Science.e1RM(100f, 0), 0.01f)
+        // A zero-rep set has no meaningful 1RM estimate.
+        assertEquals(0f, Science.e1RM(100f, 0), 0.01f)
         assertEquals(130f, Science.e1RM(100f, 9), 0.01f)
         assertEquals(0f, Science.e1RM(0f, 10), 0.01f)
         assertEquals(0f, Science.bestE1RM(emptyList()), 0.01f)
