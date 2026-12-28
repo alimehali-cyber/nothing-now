@@ -12,6 +12,31 @@ class Library(val file: LibraryFile) {
 
     fun find(id: String): ExerciseInfo? = byId[id]
 
+    /**
+     * Library browser filtering (Phase 7). Pure and order-stable (file
+     * order preserved): free-text search matches Persian *and* English
+     * names case-insensitively, the muscle filter matches any listed
+     * contributor muscle, "available" applies the person's equipment via
+     * the same [EquipmentAccess.has] rule the planner uses, and favorites
+     * reads the bookmark set. Empty criteria match everything.
+     */
+    fun filter(
+        filter: LibraryFilter,
+        profile: UserProfile?,
+        favoriteIds: Set<String>,
+    ): List<ExerciseInfo> {
+        val query = filter.query.trim().lowercase()
+        return all.filter { info ->
+            (query.isEmpty() ||
+                info.name.fa.lowercase().contains(query) ||
+                info.name.en.lowercase().contains(query)) &&
+                (filter.kind == null || info.kind == filter.kind) &&
+                (filter.muscle == null || info.muscles.any { it.name == filter.muscle }) &&
+                (!filter.availableOnly || (profile != null && profile.equipment.has(info.equipment))) &&
+                (!filter.favoritesOnly || info.id in favoriteIds)
+        }
+    }
+
     /** Persian name of a muscle group, falling back to the English one. */
     fun muscleName(name: String, lang: Lang): String =
         if (lang == Lang.FA) file.muscles[name] ?: name else name
@@ -35,6 +60,15 @@ class Library(val file: LibraryFile) {
         }
     }
 }
+
+/** One library-browser query; see [Library.filter]. Null fields are unset. */
+data class LibraryFilter(
+    val query: String = "",
+    val kind: Kind? = null,
+    val muscle: String? = null,
+    val favoritesOnly: Boolean = false,
+    val availableOnly: Boolean = false,
+)
 
 /** Which equipment a place has. */
 val EquipmentAccess.allowed: Set<Equip>

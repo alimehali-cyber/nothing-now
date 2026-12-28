@@ -12,6 +12,7 @@ private const val META_BODY_MODEL = "bodyModel"
 private const val META_ONBOARDED = "onboarded"
 private const val META_HEALTH_CONNECT_ENABLED = "healthConnectEnabled"
 private const val META_REMINDERS_ENABLED = "remindersEnabled"
+private const val META_FAVORITE_EXERCISES = "favoriteExerciseIds"
 private const val META_PLAN_VERSION = "planVersion"
 private const val META_SCHEMA_VERSION = "schemaVersion"
 
@@ -140,6 +141,7 @@ internal fun assembleAppData(
         readinessEntries = decodeReadinessOrEmpty(flags[META_READINESS_ENTRIES]),
         cardioEntries = decodeCardioOrEmpty(flags[META_CARDIO_ENTRIES]),
         remindersEnabled = flags[META_REMINDERS_ENABLED]?.toBooleanStrictOrNull() ?: false,
+        favoriteExerciseIds = decodeStringListOrEmpty(flags[META_FAVORITE_EXERCISES]),
         healthConnectEnabled = flags[META_HEALTH_CONNECT_ENABLED]?.toBooleanStrictOrNull() ?: false,
         calibrations = calibrations.map { entity ->
             Calibration(
@@ -427,6 +429,10 @@ class YalRepository(private val db: YalDatabase) {
             putMeta(META_ONBOARDED, data.onboarded.toString())
             putMeta(META_HEALTH_CONNECT_ENABLED, data.healthConnectEnabled.toString())
             putMeta(META_REMINDERS_ENABLED, data.remindersEnabled.toString())
+            putMeta(
+                META_FAVORITE_EXERCISES,
+                yalJson.encodeToString(ListSerializer(String.serializer()), data.favoriteExerciseIds),
+            )
             putMeta(META_PLAN_VERSION, data.planVersion.toString())
             putMeta(META_SCHEMA_VERSION, data.schemaVersion.toString())
             putMeta(

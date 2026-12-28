@@ -640,6 +640,13 @@ class AppState(context: Context) {
 
     fun setHealthConnectEnabled(on: Boolean) = update { it.copy(healthConnectEnabled = on) }
 
+    /** Bookmark/unbookmark a library exercise (Phase 7 favorites). */
+    fun toggleFavoriteExercise(exerciseId: String) = update { current ->
+        val ids = current.favoriteExerciseIds
+        val next = if (exerciseId in ids) ids - exerciseId else ids + exerciseId
+        current.copy(favoriteExerciseIds = next)
+    }
+
     /** Training-time reminders on/off (Phase 6). Alarms rebuild immediately. */
     fun setRemindersEnabled(on: Boolean) {
         update { it.copy(remindersEnabled = on) }

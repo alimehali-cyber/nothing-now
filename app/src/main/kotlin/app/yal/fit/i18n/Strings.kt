@@ -423,6 +423,19 @@ interface Strings {
     fun reminderTitle(focusName: String): String
     val reminderBody: String
     val remindersDeniedNote: String
+    val tabLibrary: String
+    val allLabel: String
+    val libraryTitle: String
+    val librarySearchHint: String
+    val libraryFavorites: String
+    val libraryMyEquipment: String
+    val libraryNoResults: String
+    fun libraryAllMuscles(): String
+    fun kindName(value: app.yal.fit.data.Kind): String
+    fun levelName(value: app.yal.fit.data.Level): String
+    val similarTitle: String
+    val exerciseFavoriteAdd: String
+    val exerciseFavoriteRemove: String
     val foodAddLabel: String
     val foodNameHint: String
     val kcalLabel: String
@@ -814,6 +827,28 @@ class FaStrings : Strings {
     override val warmup = "گرم کردن"
     override val cooldown = "سرد کردن"
     override val cardioBlock = "کاردیو"
+    override val tabLibrary = "حرکت‌ها"
+    override val allLabel = "همه"
+    override val libraryTitle = "کتابخانه‌ی حرکت‌ها"
+    override val librarySearchHint = "جست‌وجو با نام…"
+    override val libraryFavorites = "علاقه‌مندی‌ها"
+    override val libraryMyEquipment = "وسایل من"
+    override val libraryNoResults = "چیزی پیدا نشد. فیلترها را پاک کن."
+    override fun libraryAllMuscles() = "همه‌ی عضله‌ها"
+    override fun kindName(value: app.yal.fit.data.Kind) = when (value) {
+        app.yal.fit.data.Kind.STRENGTH -> "قدرتی"
+        app.yal.fit.data.Kind.MOBILITY -> "تحرکی"
+        app.yal.fit.data.Kind.CONDITIONING -> "آمادگی"
+        app.yal.fit.data.Kind.CARDIO -> "هوازی"
+    }
+    override fun levelName(value: app.yal.fit.data.Level) = when (value) {
+        app.yal.fit.data.Level.BEGINNER -> "مبتدی"
+        app.yal.fit.data.Level.INTERMEDIATE -> "متوسط"
+        app.yal.fit.data.Level.ADVANCED -> "پیشرفته"
+    }
+    override val similarTitle = "حرکت‌های مشابه"
+    override val exerciseFavoriteAdd = "به علاقه‌مندی‌ها اضافه شد"
+    override val exerciseFavoriteRemove = "از علاقه‌مندی‌ها حذف شد"
     override fun roleName(value: ItemRole) = when (value) {
         ItemRole.WARMUP -> "گرم کردن"
         ItemRole.MAIN -> "حرکت اصلی"

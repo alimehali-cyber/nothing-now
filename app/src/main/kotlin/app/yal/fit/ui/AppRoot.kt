@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.AlertDialog
@@ -60,6 +61,7 @@ import app.yal.fit.ui.screens.OnboardingScreen
 import app.yal.fit.ui.screens.PlanScreen
 import app.yal.fit.ui.screens.ProfileScreen
 import app.yal.fit.ui.screens.ProgressScreen
+import app.yal.fit.ui.screens.LibraryScreen
 import app.yal.fit.ui.screens.STEP_SCREENING
 import app.yal.fit.ui.screens.SessionScreen
 import app.yal.fit.ui.screens.TodayScreen
@@ -205,7 +207,11 @@ private fun HomeShell(state: AppState) {
                                     onOpenExercise = { id -> route = Route.Exercise(id) },
                                     onOpenMethod = { route = Route.Method },
                                 )
-                                2 -> ProgressScreen(state)
+                                2 -> LibraryScreen(
+                                    state = state,
+                                    onOpenExercise = { id -> route = Route.Exercise(id) },
+                                )
+                                3 -> ProgressScreen(state)
                                 else -> ProfileScreen(
                                     state = state,
                                     onEdit = { route = Route.EditProfile() },
@@ -216,7 +222,7 @@ private fun HomeShell(state: AppState) {
                         Dock(
                             tab = tab,
                             onTab = { tab = it },
-                            labels = listOf(strings.tabToday, strings.tabPlan, strings.tabProgress, strings.tabMe),
+                            labels = listOf(strings.tabToday, strings.tabPlan, strings.tabLibrary, strings.tabProgress, strings.tabMe),
                         )
                     }
                 }
@@ -239,6 +245,7 @@ private fun HomeShell(state: AppState) {
                         route = current.dayIndex?.let { Route.Session(it) } ?: Route.Home
                     },
                     onCalibrate = { id -> route = Route.Calibration(id, current) },
+                    onOpenExercise = { id -> route = Route.Exercise(id, current.dayIndex) },
                 )
                 Route.Method -> MethodScreen(state = state, onClose = { route = Route.Home })
                 is Route.EditProfile -> EditProfileScreen(
@@ -287,7 +294,7 @@ private fun HomeShell(state: AppState) {
 
 @Composable
 private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
-    val icons: List<ImageVector> = listOf(Icons.Rounded.Home, Icons.Rounded.CalendarMonth, Icons.Rounded.Insights, Icons.Rounded.Person)
+    val icons: List<ImageVector> = listOf(Icons.Rounded.Home, Icons.Rounded.CalendarMonth, Icons.Rounded.FitnessCenter, Icons.Rounded.Insights, Icons.Rounded.Person)
     Box(
         Modifier
             .fillMaxWidth()
@@ -315,7 +322,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                         .clip(RoundedCornerShape(percent = 50))
                         .background(capsule)
                         .clickable(role = Role.Button) { onTab(index) }
-                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                        .padding(horizontal = if (labels.size > 4) 12.dp else 16.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {

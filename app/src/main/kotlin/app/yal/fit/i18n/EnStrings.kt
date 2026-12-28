@@ -573,6 +573,28 @@ class EnStrings : Strings {
     override fun reminderTitle(focusName: String) = "Time to train: $focusName"
     override val reminderBody = "Your session is ready when you are."
     override val remindersDeniedNote = "Notifications are off for YAL — enable them in Android settings to hear the reminder."
+    override val tabLibrary = "Exercises"
+    override val allLabel = "All"
+    override val libraryTitle = "Exercise Library"
+    override val librarySearchHint = "Search by name…"
+    override val libraryFavorites = "Favorites"
+    override val libraryMyEquipment = "My equipment"
+    override val libraryNoResults = "Nothing matches. Clear the filters."
+    override fun libraryAllMuscles() = "All muscles"
+    override fun kindName(value: app.yal.fit.data.Kind) = when (value) {
+        app.yal.fit.data.Kind.STRENGTH -> "Strength"
+        app.yal.fit.data.Kind.MOBILITY -> "Mobility"
+        app.yal.fit.data.Kind.CONDITIONING -> "Conditioning"
+        app.yal.fit.data.Kind.CARDIO -> "Cardio"
+    }
+    override fun levelName(value: app.yal.fit.data.Level) = when (value) {
+        app.yal.fit.data.Level.BEGINNER -> "Beginner"
+        app.yal.fit.data.Level.INTERMEDIATE -> "Intermediate"
+        app.yal.fit.data.Level.ADVANCED -> "Advanced"
+    }
+    override val similarTitle = "Similar exercises"
+    override val exerciseFavoriteAdd = "Saved to favorites"
+    override val exerciseFavoriteRemove = "Removed from favorites"
     override val foodAddLabel = "Add food"
     override val foodNameHint = "Food name…"
     override val kcalLabel = "kcal"

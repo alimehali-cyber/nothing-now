@@ -160,7 +160,12 @@ data class ExerciseInfo(
     val muscles: List<MuscleShare>,
     val mistakes: List<MistakeInfo>,
 ) {
-    val primaryMuscle: String get() = muscles.firstOrNull()?.name ?: ""
+    /**
+     * The strongest-worked muscle, by share — not merely the first listed,
+     * so an out-of-order muscle list can never mislabel the exercise (the
+     * planner's volume accounting and weak-point top-up key off this).
+     */
+    val primaryMuscle: String get() = muscles.maxByOrNull { it.share }?.name ?: ""
 }
 
 @Serializable
@@ -449,6 +454,8 @@ data class AppData(
     val readinessEntries: List<ReadinessEntry> = emptyList(),
     /** Logged cardio bouts (meta-backed; see YalRepository). */
     val cardioEntries: List<CardioEntry> = emptyList(),
+    /** Bookmarked library exercises (meta-backed; see YalRepository). */
+    val favoriteExerciseIds: List<String> = emptyList(),
     /** One-way Health Connect sync of workouts and weight; off until granted. */
     val healthConnectEnabled: Boolean = false,
     /** Training-time reminder notifications (Phase 6); off until turned on. */

@@ -6243,6 +6243,10 @@
    "fps": 30,
    "muscles": [
     {
+     "name": "Calves",
+     "share": 0.9
+    },
+    {
      "name": "Quads",
      "share": 0.8
     },
@@ -6253,10 +6257,6 @@
     {
      "name": "Hamstrings",
      "share": 0.7
-    },
-    {
-     "name": "Calves",
-     "share": 0.9
     }
    ],
    "mistakes": [
@@ -22230,7 +22230,7 @@
   {
    "id": "cable-bench-press",
    "name": {
-    "fa": "پرس سینه سیم‌کش",
+    "fa": "پرس سینه سیم‌کش روی نیمکت",
     "en": "Cable Bench Press"
    },
    "pattern": "H_PUSH",
@@ -37869,12 +37869,12 @@
    "fps": 30,
    "muscles": [
     {
-     "name": "Traps",
-     "share": 0.8
-    },
-    {
      "name": "Upper Back",
      "share": 1.0
+    },
+    {
+     "name": "Traps",
+     "share": 0.8
     },
     {
      "name": "Lats",
@@ -44538,7 +44538,7 @@
   {
    "id": "single-leg-hop",
    "name": {
-    "fa": "تک پا جهش",
+    "fa": "جهش تک‌پا درجا",
     "en": "Single Leg Hop"
    },
    "pattern": "CONDITIONING",
@@ -51267,6 +51267,10 @@
    "fps": 30,
    "muscles": [
     {
+     "name": "Calves",
+     "share": 0.9
+    },
+    {
      "name": "Quads",
      "share": 0.8
     },
@@ -51277,10 +51281,6 @@
     {
      "name": "Hamstrings",
      "share": 0.7
-    },
-    {
-     "name": "Calves",
-     "share": 0.9
     },
     {
      "name": "Triceps",
@@ -51309,7 +51309,7 @@
   {
    "id": "single-leg-bound",
    "name": {
-    "fa": "تک پا جهش",
+    "fa": "جهش تک‌پا بلند",
     "en": "Single Leg Bound"
    },
    "pattern": "CONDITIONING",

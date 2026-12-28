@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.yal.fit.AppState
 import app.yal.fit.data.Sex
+import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.domain.Science
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.WeightChart
@@ -67,6 +70,7 @@ fun ExerciseScreen(
     exerciseId: String,
     onClose: () -> Unit,
     onCalibrate: (String) -> Unit = {},
+    onOpenExercise: (String) -> Unit = {},
 ) {
     val strings = state.strings
     val library = state.library ?: return
@@ -166,7 +170,19 @@ fun ExerciseScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = Palette.textQuiet,
                     )
+                    Text(
+                        "${strings.levelName(info.level)} · ${strings.kindName(info.kind)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Palette.textQuiet,
+                    )
                 }
+                val isFavorite = info.id in state.data.favoriteExerciseIds
+                RoundIconButton(
+                    icon = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                    label = if (isFavorite) strings.exerciseFavoriteRemove else strings.exerciseFavoriteAdd,
+                    selected = isFavorite,
+                    onClick = { state.toggleFavoriteExercise(info.id) },
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (sex in listOf(Sex.MALE, Sex.FEMALE)) {
                         Box(
@@ -346,6 +362,48 @@ fun ExerciseScreen(
                             Quiet(strings.prHeaviestBody(records.heaviestKg, records.heaviestDateIso))
                             Spacer(Modifier.height(4.dp))
                             Quiet(strings.prE1rmBody(records.bestE1rmKg, records.bestE1rmDateIso))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
+            // --- similar exercises (Phase 7): same movement pattern,
+            // favorites first, then the same level; tapping opens that page.
+            val favoriteIds = state.data.favoriteExerciseIds.toSet()
+            val similar = remember(info.id, favoriteIds) {
+                library.all
+                    .filter { it.id != info.id && it.pattern == info.pattern }
+                    .sortedWith(
+                        compareByDescending<ExerciseInfo> { it.id in favoriteIds }
+                            .thenBy { it.level != info.level },
+                    )
+                    .take(6)
+            }
+            if (similar.isNotEmpty()) {
+                GlassCard {
+                    SectionTitle(strings.similarTitle)
+                    Spacer(Modifier.height(10.dp))
+                    similar.forEach { other ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenExercise(other.id) }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                other.name.of(strings.lang),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Palette.text,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                strings.levelName(other.level),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Palette.textQuiet,
+                            )
                         }
                     }
                 }

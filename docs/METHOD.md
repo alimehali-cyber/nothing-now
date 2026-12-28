@@ -491,6 +491,32 @@ Details and the remaining roadmap (readiness check-in, learned exercise
 preferences, actual per-muscle volume) are in
 [docs/ADAPTIVE.md](ADAPTIVE.md).
 
+## 13. The exercise library (added in Phase 7)
+
+The library lives in the fifth tab. It is a browser over the same 680
+exercises the planner draws from — no second catalogue to drift out of
+sync. Search matches the Persian *and* English name; filters narrow by
+kind (strength, mobility, conditioning, cardio), by any contributing
+muscle (not only the primary one), by your own bookmarks, and by whether
+your equipment (bodyweight / home / gym) can actually do the movement —
+the same equipment rule the planner uses, so what you see here is what
+you could be programmed. Tapping a row opens the same animated detail
+page used in a workout, with its cues, mistakes, progression chart and
+records.
+
+Two small data-integrity rules came with the audit. `primaryMuscle` is
+the strongest-worked muscle by share, never merely the first one listed,
+because the planner's volume accounting and weak-point top-up key off
+it; three exercises shipped with their muscle lists out of order and
+would have mislabelled themselves. And Persian names are unique in the
+catalogue (two duplicated names were disambiguated), so search results
+are never ambiguous in the person's own language.
+
+Bookmarks are just exercise ids stored with your backup; they change
+nothing in programming. The detail page's "similar exercises" list is
+the same movement pattern, favorites first, then your level — a way to
+find a cousin of what you are looking at, not a recommendation engine.
+
 ## Sources
 
 1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly
