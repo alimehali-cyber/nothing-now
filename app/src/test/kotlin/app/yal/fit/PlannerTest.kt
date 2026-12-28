@@ -140,6 +140,45 @@ class PlannerTest {
         assertEquals(baseline, mainSquatId(stale))
     }
 
+    private fun skipLog(dateIso: String, skippedId: String) = WorkoutLog(
+        id = "$dateIso-skip-$skippedId",
+        dateIso = dateIso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 1800,
+        sets = emptyList(),
+        skippedExerciseIds = listOf(skippedId),
+    )
+
+    @Test
+    fun repeatedlySkippedExerciseLosesSelection() {
+        val planner = Planner(library())
+        val today = LocalDate.of(2026, 1, 15)
+        fun mainSquatId(history: List<WorkoutLog>): String =
+            planner.plan(profile(1), "2026-01-16", history = history, today = today)
+                .days[0].items.first { it.role == ItemRole.MAIN }.exerciseId
+
+        val baseline = mainSquatId(emptyList())
+        assertEquals("ex-SQUAT-0", baseline)
+
+        // Skipped in three recent sessions: the learned penalty rotates the
+        // rebuilt plan away from it (soft exclusion — alternatives exist).
+        val recentSkips = listOf(
+            skipLog("2026-01-13", "ex-SQUAT-0"),
+            skipLog("2026-01-14", "ex-SQUAT-0"),
+            skipLog("2026-01-14", "ex-SQUAT-0"),
+        )
+        assertNotEquals(baseline, mainSquatId(recentSkips))
+
+        // Skips older than the 90-day learning window no longer penalise.
+        val staleSkips = listOf(
+            skipLog("2025-09-01", "ex-SQUAT-0"),
+            skipLog("2025-09-02", "ex-SQUAT-0"),
+            skipLog("2025-09-03", "ex-SQUAT-0"),
+        )
+        assertEquals(baseline, mainSquatId(staleSkips))
+    }
+
     @Test
     fun groundOutHistoryMakesPrescriptionMoreConservative() {
         val planner = Planner(library())

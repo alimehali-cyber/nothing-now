@@ -52,7 +52,8 @@ class Planner(private val library: Library) {
      * lower, so a rebuilt plan rotates away from movements already stressed
      * this fortnight instead of repeating the selections blindly. The seed
      * is capped at 2 sessions per exercise, so it nudges variety without
-     * ever excluding a needed movement.
+     * ever excluding a needed movement. Repeatedly skipped exercises (the
+     * 90-day skip counts below) are penalised the same way.
      */
     fun plan(
         profile: UserProfile,
@@ -71,6 +72,21 @@ class Planner(private val library: Library) {
                 used[exerciseId] = minOf(2, (used[exerciseId] ?: 0) + 1)
             }
         }
+        // Learned skips (personalisation): exercises the person keeps
+        // skipping in sessions score lower for the next plan — counted once
+        // per session over a rolling 90 days, so changing circumstances
+        // rehabilitate an exercise instead of banning it forever. This is a
+        // strong score penalty, not a hard exclusion: if it is the only
+        // option for a pattern it can still be programmed.
+        val skipWindowStart = today.minusDays(89)
+        val skipCounts = HashMap<String, Int>()
+        for (log in history) {
+            val date = Schedule.parse(log.dateIso) ?: continue
+            if (date.isBefore(skipWindowStart) || date.isAfter(today)) continue
+            for (exerciseId in log.skippedExerciseIds.distinct()) {
+                skipCounts[exerciseId] = (skipCounts[exerciseId] ?: 0) + 1
+            }
+        }
         // Exercises whose most recent logged session (within the rolling
         // 28 days) was ground out get a more conservative prescription.
         val struggling = strugglingExercises(history, today)
@@ -78,9 +94,9 @@ class Planner(private val library: Library) {
         // favour muscles that are still under-covered (see score()).
         val plannedVolume = HashMap<String, Float>()
         val days = templates.mapIndexed { index, template ->
-            buildDay(profile, pool, template, index, used, plannedVolume, struggling)
+            buildDay(profile, pool, template, index, used, plannedVolume, struggling, skipCounts)
         }
-        val topped = topUp(profile, pool, days, used, struggling)
+        val topped = topUp(profile, pool, days, used, struggling, skipCounts)
         val volume = volume(profile, topped)
         val cardioClips = library.all.filter { it.kind == Kind.CARDIO && profile.equipment.has(it.equipment) && it.fits(profile.limitations) }
         val chosenDays = profile.effectiveTrainingDays()
@@ -332,6 +348,7 @@ class Planner(private val library: Library) {
         profile: UserProfile,
         used: Map<String, Int>,
         plannedVolume: Map<String, Float> = emptyMap(),
+        skips: Map<String, Int> = emptyMap(),
     ): Float {
         var score = 0f
         val expected = when (profile.experience) {
@@ -351,6 +368,11 @@ class Planner(private val library: Library) {
         if (info.compound && slot.role == ItemRole.SECONDARY) score += 1.5f
         if (!info.compound && slot.role == ItemRole.MAIN) score -= 2f
         score -= (used[info.id] ?: 0) * 3.5f
+        // Learned skip penalty: up to −6 for repeated skips, plus a further
+        // −4 once an exercise has been skipped three or more times.
+        val skipCount = skips[info.id] ?: 0
+        score -= minOf(3, skipCount) * 2f
+        if (skipCount >= 3) score -= 4f
         score += when (profile.equipment) {
             EquipmentAccess.GYM -> when {
                 Equip.BARBELL in info.equipment -> 2f
@@ -409,10 +431,11 @@ class Planner(private val library: Library) {
         used: MutableMap<String, Int>,
         banned: Set<String>,
         plannedVolume: Map<String, Float> = emptyMap(),
+        skips: Map<String, Int> = emptyMap(),
     ): ExerciseInfo? {
         val options = candidates(slot.pattern, pool, slot.role).filter { it.id !in banned }
         if (options.isEmpty()) return null
-        val best = options.maxByOrNull { score(it, slot, profile, used, plannedVolume) } ?: return null
+        val best = options.maxByOrNull { score(it, slot, profile, used, plannedVolume, skips) } ?: return null
         used[best.id] = (used[best.id] ?: 0) + 1
         return best
     }
@@ -427,6 +450,7 @@ class Planner(private val library: Library) {
         used: MutableMap<String, Int>,
         plannedVolume: MutableMap<String, Float>,
         struggling: Set<String>,
+        skips: Map<String, Int>,
     ): DayPlan {
         val mobilityPool = mobility(profile)
         val items = mutableListOf<ProgramItem>()
@@ -456,7 +480,7 @@ class Planner(private val library: Library) {
 
         for (slot in template.slots) {
             if (estimate > budget) break
-            val pick = choose(slot, pool, profile, used, dayIds, plannedVolume) ?: continue
+            val pick = choose(slot, pool, profile, used, dayIds, plannedVolume, skips) ?: continue
             val item = prescribe(profile, pick, slot.role, struggling)
             val cost = cost(item)
             if (slot.required || estimate + cost <= budget) {
@@ -663,6 +687,7 @@ class Planner(private val library: Library) {
         days: List<DayPlan>,
         used: MutableMap<String, Int>,
         struggling: Set<String> = emptySet(),
+        skips: Map<String, Int> = emptyMap(),
     ): List<DayPlan> {
         val important = listOf("Chest", "Lats", "Upper Back", "Quads", "Glutes", "Hamstrings", "Side Delts", "Biceps", "Triceps", "Core")
         val landmarks = Science.landmarks(profile.experience)
@@ -676,7 +701,8 @@ class Planner(private val library: Library) {
                 .maxByOrNull { info ->
                     (if (info.compound) 0f else 1f) +
                         ((info.id.hashCode() and 0x7fffffff) % 100) / 200f -
-                        (used[info.id] ?: 0) * 2f
+                        (used[info.id] ?: 0) * 2f -
+                        minOf(3, skips[info.id] ?: 0) * 2f
                 } ?: return current
             val target = current
                 .filter { day -> day.items.none { it.role == ItemRole.CARDIO } }
