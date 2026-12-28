@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -83,11 +84,11 @@ private val AppTypography = Typography(
 // Continuous corners at every Material size: dialogs, menus and fields
 // inherit the same squircle family as the custom glass surfaces.
 private val AppShapes = Shapes(
-    extraSmall = SquircleShape(12.dp),
-    small = SquircleShape(16.dp),
-    medium = SquircleShape(24.dp),
-    large = SquircleShape(30.dp),
-    extraLarge = SquircleShape(36.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(30.dp),
+    extraLarge = RoundedCornerShape(36.dp),
 )
 
 private val AppColors = darkColorScheme(

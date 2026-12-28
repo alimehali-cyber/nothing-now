@@ -62,7 +62,7 @@ fun ThreeDExercise(
     var internalMuscle by remember(info.id) { mutableStateOf(muscle) }
     var failed by remember(info.id) { mutableStateOf(false) }
     val shownMuscle = if (muscle != 0) muscle else internalMuscle
-    val shape = SquircleShape(corner)
+    val shape = SquircleShape(corner) as androidx.compose.ui.graphics.Shape
 
     Box(
         modifier
