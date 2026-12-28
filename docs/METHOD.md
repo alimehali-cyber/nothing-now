@@ -359,6 +359,22 @@ own written sessions are excluded by package name, and days already logged
 by hand are never imported twice. Nothing is read in the background and
 nothing leaves the phone.
 
+**History editing and records.** Progress history now opens the logged
+session: a mistyped set can be corrected (reps, weight, effort) or deleted,
+sets renumber per exercise after a deletion, a workout left with no sets is
+removed, and a whole session can be deleted behind a two-tap confirm.
+Corrections feed the same maths as fresh logs — progression, volume and the
+planner all read the corrected history. The exercise page charts logged
+progression (best e1RM per session, or total reps for bodyweight work) with
+the heaviest set and best e1RM on record, and Progress flags an exercise
+whose latest session set a new e1RM record.
+
+**Reminders.** An opt-in notification fires around the chosen start time
+on training days. Alarms are deliberately inexact (`setAndAllowWhileIdle`):
+no exact-alarm permission is requested, so battery saver may delay a
+reminder slightly. They rebuild after schedule/profile edits and on reboot,
+and nothing is sent anywhere — notifications never leave the phone.
+
 ## 10. Training load and in-session autoregulation
 
 **Acute:chronic workload ratio (ACWR).** The Progress tab compares the last

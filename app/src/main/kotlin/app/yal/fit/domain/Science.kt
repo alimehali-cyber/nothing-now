@@ -1211,6 +1211,88 @@ object Science {
             }
     }
 
+    // ---------------------------------------------------------------- progression & records (Phase 6)
+
+    /** One logged session for one exercise, distilled for charts/records. */
+    data class ExercisePoint(
+        val dateIso: String,
+        /** Heaviest set load that session (0 for bodyweight work). */
+        val topWeightKg: Float,
+        /** Best estimated 1RM that session (0 when nothing was weighted). */
+        val bestE1rmKg: Float,
+        val totalReps: Int,
+        val sessionVolumeKg: Float,
+    )
+
+    /**
+     * Per-exercise progression: one point per logged session for
+     * [exerciseId], oldest first, future-dated logs excluded. Only sessions
+     * that actually logged sets for the exercise count.
+     */
+    fun exerciseProgression(
+        workouts: List<WorkoutLog>,
+        exerciseId: String,
+        today: LocalDate = LocalDate.now(),
+    ): List<ExercisePoint> {
+        val dated = workouts
+            .mapNotNull { log -> Schedule.parse(log.dateIso)?.let { it to log } }
+            .filter { (date, _) -> !date.isAfter(today) }
+            .sortedBy { it.first }
+        return dated.mapNotNull { (date, log) ->
+            val sets = log.sets.filter { it.exerciseId == exerciseId && it.reps > 0 }
+            if (sets.isEmpty()) return@mapNotNull null
+            ExercisePoint(
+                dateIso = Schedule.iso(date),
+                topWeightKg = sets.maxOfOrNull { it.weightKg } ?: 0f,
+                bestE1rmKg = sets.maxOfOrNull { e1RM(it.weightKg, it.reps) } ?: 0f,
+                totalReps = sets.sumOf { it.reps },
+                sessionVolumeKg = sets.sumOf { it.weightKg * it.reps },
+            )
+        }
+    }
+
+    /** All-time records for one exercise; first session achieving each max wins ties. */
+    data class PersonalRecords(
+        val heaviestKg: Float,
+        val heaviestDateIso: String,
+        val bestE1rmKg: Float,
+        val bestE1rmDateIso: String,
+    )
+
+    /** Heaviest set and best e1RM across logged history; null when nothing was ever weighted. */
+    fun personalRecords(
+        workouts: List<WorkoutLog>,
+        exerciseId: String,
+        today: LocalDate = LocalDate.now(),
+    ): PersonalRecords? {
+        val points = exerciseProgression(workouts, exerciseId, today).filter { it.topWeightKg > 0f }
+        if (points.isEmpty()) return null
+        val heaviest = points.maxByOrNull { it.topWeightKg }!!
+        val bestE1rm = points.maxByOrNull { it.bestE1rmKg }!!
+        return PersonalRecords(
+            heaviestKg = heaviest.topWeightKg,
+            heaviestDateIso = heaviest.dateIso,
+            bestE1rmKg = bestE1rm.bestE1rmKg,
+            bestE1rmDateIso = bestE1rm.dateIso,
+        )
+    }
+
+    /**
+     * True when the most recent logged session set a new best e1RM (strictly
+     * above every earlier session) — the PR flag in Progress. Needs at
+     * least two weighted sessions; bodyweight-only history never flags.
+     */
+    fun latestSessionIsRecord(
+        workouts: List<WorkoutLog>,
+        exerciseId: String,
+        today: LocalDate = LocalDate.now(),
+    ): Boolean {
+        val points = exerciseProgression(workouts, exerciseId, today).filter { it.bestE1rmKg > 0f }
+        if (points.size < 2) return false
+        val latest = points.last()
+        return points.dropLast(1).all { latest.bestE1rmKg > it.bestE1rmKg }
+    }
+
     // ---------------------------------------------------------------- training load
 
     enum class LoadBand { LOW, SWEET_SPOT, CAUTION, SPIKE }

@@ -271,6 +271,14 @@ class RoomPersistenceTest {
     }
 
     @Test
+    fun remindersEnabledSurvivesReplaceAll() = runBlocking {
+        repo.replaceAll(AppData(remindersEnabled = true))
+        assertEquals(true, repo.observeSnapshot().first().remindersEnabled)
+        repo.replaceAll(AppData(remindersEnabled = false))
+        assertEquals(false, repo.observeSnapshot().first().remindersEnabled)
+    }
+
+    @Test
     fun programCrud() = runBlocking {
         val dao = db.programDao()
         assertNull(dao.get())

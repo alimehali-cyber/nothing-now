@@ -406,6 +406,23 @@ interface Strings {
     fun cardioWeekBody(actualMinutes: Int, targetMinutes: Int): String
     val cardioImportButton: String
     fun cardioImportedBody(days: Int): String
+    val historyEditTitle: String
+    val historyDeleteWorkout: String
+    val historyDeleteConfirm: String
+    val setEditTitle: String
+    val setRirLabel: String
+    val deleteSetLabel: String
+    val progressionTitle: String
+    val progressionRepsBody: String
+    fun prHeaviestBody(kg: Float, dateIso: String): String
+    fun prE1rmBody(kg: Float, dateIso: String): String
+    val prBadge: String
+    val remindersTitle: String
+    val remindersBody: String
+    val remindersChannelName: String
+    fun reminderTitle(focusName: String): String
+    val reminderBody: String
+    val remindersDeniedNote: String
     val foodAddLabel: String
     val foodNameHint: String
     val kcalLabel: String
@@ -1013,6 +1030,25 @@ class FaStrings : Strings {
         "در ${n(7)} روز گذشته ${n(actualMinutes)} دقیقه از هدف ${n(targetMinutes)} دقیقه‌ای ثبت شده است."
     override val cardioImportButton = "وارد کردن تمرین‌های اپ‌های دیگر"
     override fun cardioImportedBody(days: Int) = "${n(days)} روز از Health Connect وارد شد."
+    override val historyEditTitle = "ویرایش جلسه"
+    override val historyDeleteWorkout = "حذف این جلسه"
+    override val historyDeleteConfirm = "برای حذف دوباره بزن"
+    override val setEditTitle = "ویرایش ست"
+    override val setRirLabel = "تلاش (RIR)"
+    override val deleteSetLabel = "حذف ست"
+    override val progressionTitle = "پیشرفت حرکت"
+    override val progressionRepsBody = "این حرکت با وزن بدن است؛ نمودار مجموع تکرارهای هر جلسه را نشان می‌دهد."
+    override fun prHeaviestBody(kg: Float, dateIso: String) =
+        "سنگین‌ترین ست: ${kg(kg)} در ${date(dateIso)}"
+    override fun prE1rmBody(kg: Float, dateIso: String) =
+        "بهترین رکورد برآوردی (e1RM): ${kg(kg)} در ${date(dateIso)}"
+    override val prBadge = "رکورد"
+    override val remindersTitle = "یادآوری تمرین"
+    override val remindersBody = "در روزهای تمرین، نزدیک ساعت شروع انتخاب‌شده‌ات اعلان می‌آید. زمان تقریبی است و سیستم ممکن است کمی دیرتر نشانش دهد؛ وقتی پرسیده شد اجازه‌ی اعلان بده."
+    override val remindersChannelName = "یادآوری تمرین"
+    override fun reminderTitle(focusName: String) = "وقت تمرین: $focusName"
+    override val reminderBody = "جلسه‌ات آماده است؛ هر وقت خواستی شروع کن."
+    override val remindersDeniedNote = "اعلان‌های یال خاموش است؛ برای شنیدن یادآوری، از تنظیمات اندروید آن را روشن کن."
     override val foodAddLabel = "افزودن غذا"
     override val foodNameHint = "نام غذا…"
     override val kcalLabel = "کالری"

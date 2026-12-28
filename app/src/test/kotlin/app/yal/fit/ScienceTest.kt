@@ -757,6 +757,84 @@ class ScienceTest {
         )
     }
 
+
+    @Test
+    fun exerciseProgressionBuildsDatedPointsAndExcludesFuture() {
+        fun session(date: String, id: String = "ex", entries: List<Pair<Float, Int>>) = WorkoutLog(
+            id = date + id,
+            dateIso = date,
+            dayIndex = 0,
+            week = 1,
+            seconds = 1800,
+            sets = entries.mapIndexed { i, (kg, reps) -> SetEntry(id, i, reps, kg) },
+        )
+        val logs = listOf(
+            session("2026-01-05", entries = listOf(100f to 5, 100f to 5)),
+            session("2026-01-12", entries = listOf(105f to 3)),
+            session("2026-01-19", entries = listOf(105f to 6)),
+            session("2026-01-26", id = "other", entries = listOf(60f to 10)),
+            session("2026-02-02", entries = listOf(200f to 1)), // future vs today below
+        )
+        val today = LocalDate.of(2026, 1, 28)
+        val points = Science.exerciseProgression(logs, "ex", today)
+        assertEquals(3, points.size)
+        assertEquals("2026-01-05", points[0].dateIso)
+        assertEquals(100f, points[0].topWeightKg, 0.01f)
+        assertEquals(116.7f, points[0].bestE1rmKg, 0.1f) // 100 kg x 5 by Epley
+        assertEquals(10, points[0].totalReps)
+        assertEquals(1000f, points[0].sessionVolumeKg, 0.1f)
+        assertEquals(126f, points[2].bestE1rmKg, 0.1f) // 105 kg x 6
+        assertTrue(Science.exerciseProgression(logs, "missing", today).isEmpty())
+    }
+
+    @Test
+    fun personalRecordsUseFirstSessionAchievingEachMax() {
+        fun session(date: String, kg: Float, reps: Int) = WorkoutLog(
+            id = date,
+            dateIso = date,
+            dayIndex = 0,
+            week = 1,
+            seconds = 1800,
+            sets = listOf(SetEntry("ex", 0, reps, kg)),
+        )
+        val logs = listOf(
+            session("2026-01-05", 100f, 5),
+            session("2026-01-12", 105f, 3), // heaviest first hit here
+            session("2026-01-19", 105f, 6), // best e1RM here
+        )
+        val today = LocalDate.of(2026, 1, 28)
+        val records = Science.personalRecords(logs, "ex", today)!!
+        assertEquals(105f, records.heaviestKg, 0.01f)
+        assertEquals("2026-01-12", records.heaviestDateIso)
+        assertEquals(126f, records.bestE1rmKg, 0.1f)
+        assertEquals("2026-01-19", records.bestE1rmDateIso)
+
+        // Bodyweight-only history has no weighted records.
+        val bodyweight = listOf(session("2026-01-05", 0f, 12))
+        assertNull(Science.personalRecords(bodyweight, "ex", today))
+    }
+
+    @Test
+    fun latestSessionIsRecordOnlyWhenItBeatsEveryEarlierSession() {
+        fun session(date: String, kg: Float, reps: Int) = WorkoutLog(
+            id = date,
+            dateIso = date,
+            dayIndex = 0,
+            week = 1,
+            seconds = 1800,
+            sets = listOf(SetEntry("ex", 0, reps, kg)),
+        )
+        val today = LocalDate.of(2026, 1, 28)
+        val record = listOf(
+            session("2026-01-05", 100f, 5), // e1RM 116.7
+            session("2026-01-12", 105f, 3), // e1RM 115.5
+            session("2026-01-19", 105f, 6), // e1RM 126 -> new record
+        )
+        assertTrue(Science.latestSessionIsRecord(record, "ex", today))
+        assertFalse(Science.latestSessionIsRecord(record.dropLast(1), "ex", today))
+        assertFalse(Science.latestSessionIsRecord(record.take(1), "ex", today))
+    }
+
     private fun workoutLog(dateIso: String, sets: Int) = WorkoutLog(
         id = "$dateIso-$sets",
         dateIso = dateIso,

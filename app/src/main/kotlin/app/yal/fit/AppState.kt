@@ -29,6 +29,7 @@ import app.yal.fit.data.yalJson
 import app.yal.fit.domain.Planner
 import app.yal.fit.domain.forPlanning
 import app.yal.fit.health.HealthConnectSync
+import app.yal.fit.reminders.ReminderScheduler
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.i18n.EnStrings
@@ -158,6 +159,8 @@ class AppState(context: Context) {
                     onFailure = { LibraryState.Failed(it.message ?: "exercises.json") },
                 )
                 ready = true
+                // Alarms may have been lost while the process was dead.
+                rescheduleReminders()
             }
         }
     }
@@ -341,6 +344,8 @@ class AppState(context: Context) {
             Planner(current).plan(normalized.forPlanning(), start, history = data.workouts)
         } else data.program
         update { it.copy(profile = normalized, program = program, bodyModel = normalized.sex) }
+        // Days/times may have moved: rebuild reminder alarms from scratch.
+        rescheduleReminders()
     }
 
     /**
@@ -416,6 +421,67 @@ class AppState(context: Context) {
     }
 
     fun removeWorkout(id: String) = update { it.copy(workouts = it.workouts.filterNot { it.id == id }) }
+
+    /**
+     * Correct one logged set by position in its workout (Phase 6 history
+     * editing). Values are clamped to sane ranges; the set keeps its
+     * exercise and set number, only reps/weight/effort change. Progression
+     * and volume maths read logs afresh, so corrections take effect at once.
+     */
+    fun updateWorkoutSet(workoutId: String, position: Int, reps: Int, weightKg: Float, rir: Int?) {
+        val cleanReps = reps.coerceIn(1, 200)
+        val cleanKg = weightKg.coerceIn(0f, 500f)
+        val cleanRir = rir?.coerceIn(0, 4)
+        update { current ->
+            current.copy(
+                workouts = current.workouts.map { log ->
+                    if (log.id != workoutId || position !in log.sets.indices) {
+                        log
+                    } else {
+                        log.copy(
+                            sets = log.sets.mapIndexed { index, set ->
+                                if (index == position) {
+                                    set.copy(reps = cleanReps, weightKg = cleanKg, rir = cleanRir)
+                                } else {
+                                    set
+                                }
+                            },
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    /**
+     * Delete one logged set by position. Remaining sets keep their order and
+     * are renumbered per exercise; a workout left with no sets is removed
+     * entirely (a zero-set log would read as training it never was).
+     */
+    fun removeWorkoutSet(workoutId: String, position: Int) {
+        update { current ->
+            current.copy(
+                workouts = current.workouts.mapNotNull { log ->
+                    if (log.id != workoutId || position !in log.sets.indices) {
+                        log
+                    } else {
+                        val kept = log.sets.filterIndexed { index, _ -> index != position }
+                        if (kept.isEmpty()) {
+                            null
+                        } else {
+                            val counters = mutableMapOf<String, Int>()
+                            val renumbered = kept.map { set ->
+                                val next = (counters[set.exerciseId] ?: 0) + 1
+                                counters[set.exerciseId] = next
+                                set.copy(setIndex = next)
+                            }
+                            log.copy(sets = renumbered)
+                        }
+                    }
+                },
+            )
+        }
+    }
 
     /**
      * "Not today": resolves today's occurrence in the rotation without
@@ -573,6 +639,17 @@ class AppState(context: Context) {
     }
 
     fun setHealthConnectEnabled(on: Boolean) = update { it.copy(healthConnectEnabled = on) }
+
+    /** Training-time reminders on/off (Phase 6). Alarms rebuild immediately. */
+    fun setRemindersEnabled(on: Boolean) {
+        update { it.copy(remindersEnabled = on) }
+        rescheduleReminders()
+    }
+
+    /** Rebuilds the next days' alarms from the current snapshot; never throws. */
+    private fun rescheduleReminders() {
+        ReminderScheduler.scheduleAll(app, data)
+    }
 
     /** After Health Connect permission is granted, send the latest weight and
      *  the most recent workout once, so the history is not missing there. */

@@ -48,6 +48,7 @@ import app.yal.fit.AppState
 import app.yal.fit.data.Sex
 import app.yal.fit.domain.Science
 import app.yal.fit.ui.components.GlassCard
+import app.yal.fit.ui.components.WeightChart
 import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.NoteBox
@@ -315,6 +316,40 @@ fun ExerciseScreen(
                         Text(next ?: strings.noNextStep, style = MaterialTheme.typography.bodySmall, color = Palette.textSoft)
                     }
                 }
+            }
+
+
+            // --- logged progression & records (Phase 6): the chart reads
+            // the same logs the planner learns from; nothing here is stored.
+            val progression = Science.exerciseProgression(state.data.workouts, info.id)
+            if (progression.size >= 2) {
+                GlassCard {
+                    SectionTitle(strings.progressionTitle)
+                    Spacer(Modifier.height(10.dp))
+                    val weighted = progression.any { it.bestE1rmKg > 0f }
+                    WeightChart(
+                        points = if (weighted) {
+                            progression.map { it.bestE1rmKg }
+                        } else {
+                            progression.map { it.totalReps.toFloat() }
+                        },
+                        labels = listOf(
+                            strings.date(progression.first().dateIso),
+                            strings.date(progression.last().dateIso),
+                        ),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    if (!weighted) {
+                        Quiet(strings.progressionRepsBody)
+                    } else {
+                        Science.personalRecords(state.data.workouts, info.id)?.let { records ->
+                            Quiet(strings.prHeaviestBody(records.heaviestKg, records.heaviestDateIso))
+                            Spacer(Modifier.height(4.dp))
+                            Quiet(strings.prE1rmBody(records.bestE1rmKg, records.bestE1rmDateIso))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
             }
 
             // --- permanent preferences: never program / always substitute.

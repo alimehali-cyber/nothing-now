@@ -41,7 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.Switch
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -210,6 +215,8 @@ fun ProfileScreen(
                 state.updateSchedule(chosen, times)
             }
         }
+
+        RemindersCard(state)
 
         // --- language and body
         GlassCard {
@@ -406,6 +413,56 @@ private fun BackupCard(state: AppState) {
         if (invalid) {
             Spacer(Modifier.height(8.dp))
             Text(strings.invalidBackup, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+        }
+    }
+}
+
+
+/** Training-time reminder toggle (Phase 6); alarms are inexact by design. */
+@Composable
+private fun RemindersCard(state: AppState) {
+    val strings = state.strings
+    val context = LocalContext.current
+    val enabled = state.data.remindersEnabled
+    var denied by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) denied = true
+    }
+    GlassCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                strings.remindersTitle,
+                style = MaterialTheme.typography.titleMedium,
+                color = Palette.text,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = enabled,
+                onCheckedChange = { on ->
+                    denied = false
+                    state.setRemindersEnabled(on)
+                    if (
+                        on && Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.POST_NOTIFICATIONS,
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.remindersBody)
+        if (denied) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                strings.remindersDeniedNote,
+                style = MaterialTheme.typography.labelMedium,
+                color = Palette.coral,
+            )
         }
     }
 }

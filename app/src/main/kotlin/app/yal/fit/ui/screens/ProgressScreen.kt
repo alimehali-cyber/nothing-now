@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,9 +24,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -50,6 +53,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import app.yal.fit.AppState
 import app.yal.fit.data.VolumeRow
+import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.domain.FoodHit
@@ -107,6 +111,8 @@ fun ProgressScreen(state: AppState) {
     val nutritionSummary = Science.nutritionSummary(profile, state.data.foodEntries, weights, today)
     val cardioWeekMinutes = Science.cardioMinutesInWindow(state.data.cardioEntries, today, windowDays = 7)
     var cardioImportNote by remember { mutableStateOf<Int?>(null) }
+    var editingLogId by remember { mutableStateOf<String?>(null) }
+    val editingLog = editingLogId?.let { id -> state.data.workouts.firstOrNull { it.id == id } }
     val library = state.library
     val trainingLoad = Science.trainingLoad(workouts, today)
     val e1rms = workouts.flatMap { it.sets }
@@ -308,6 +314,9 @@ fun ProgressScreen(state: AppState) {
                                 color = Palette.text,
                             )
                         }
+                        if (Science.latestSessionIsRecord(workouts, exerciseId, today)) {
+                            Tag(strings.prBadge, Palette.amber)
+                        }
                         Text(strings.kg(e1), style = MaterialTheme.typography.labelMedium, color = Palette.azure)
                     }
                 }
@@ -401,7 +410,10 @@ fun ProgressScreen(state: AppState) {
                 workouts.asReversed().take(12).forEach { log ->
                     val day = program.days.firstOrNull { it.index == log.dayIndex }
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = strings.historyEditTitle) { editingLogId = log.id }
+                            .padding(vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -434,6 +446,10 @@ fun ProgressScreen(state: AppState) {
                     }
                 }
             }
+        }
+
+        editingLog?.let { log ->
+            HistoryEditDialog(state = state, log = log, onClose = { editingLogId = null })
         }
 
         Quiet(strings.progressNote)
@@ -693,5 +709,144 @@ private fun FoodNumber(strings: Strings, label: String, value: Int, modifier: Mo
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner -> if (value == 0) Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
+    )
+}
+
+/**
+ * History editing (Phase 6): tap a set to correct its reps/weight/effort or
+ * delete it; delete the whole session with a two-tap confirm. The dialog
+ * re-reads the log from state on every recomposition, so edits (and the
+ * workout vanishing when its last set is deleted) close it naturally.
+ */
+@Composable
+private fun HistoryEditDialog(state: AppState, log: WorkoutLog, onClose: () -> Unit) {
+    val strings = state.strings
+    val library = state.library
+    var editingSet by remember(log.id) { mutableStateOf<Int?>(null) }
+    var confirmDelete by remember(log.id) { mutableStateOf(false) }
+    val editingEntry = editingSet?.let { position -> log.sets.getOrNull(position) }
+    var editReps by remember(log.id, editingSet) { mutableIntStateOf(editingEntry?.reps ?: 1) }
+    var editWeight by remember(log.id, editingSet) { mutableFloatStateOf(editingEntry?.weightKg ?: 0f) }
+    var editRir by remember(log.id, editingSet) { mutableIntStateOf(editingEntry?.rir ?: 2) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Palette.deep,
+        title = { Text(strings.historyEditTitle, color = Palette.text) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).heightIn(max = 420.dp)) {
+                Text(
+                    strings.date(log.dateIso) + " · " + strings.sets(log.sets.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.textQuiet,
+                )
+                Spacer(Modifier.height(10.dp))
+                if (editingEntry != null) {
+                    val position = editingSet!!
+                    Label(strings.setEditTitle)
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MiniStep(Icons.Rounded.Remove) { editReps = (editReps - 1).coerceAtLeast(1) }
+                        Text(
+                            strings.repsExact(editReps),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        MiniStep(Icons.Rounded.Add) { editReps = (editReps + 1).coerceAtMost(200) }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MiniStep(Icons.Rounded.Remove) { editWeight = (editWeight - 0.5f).coerceAtLeast(0f) }
+                        Text(
+                            strings.kg(editWeight),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        MiniStep(Icons.Rounded.Add) { editWeight = (editWeight + 0.5f).coerceAtMost(500f) }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MiniStep(Icons.Rounded.Remove) { editRir = (editRir - 1).coerceAtLeast(0) }
+                        Text(
+                            strings.setRirLabel + ": " + strings.n(editRir),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Palette.text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        MiniStep(Icons.Rounded.Add) { editRir = (editRir + 1).coerceAtMost(4) }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(strings.save, modifier = Modifier.fillMaxWidth()) {
+                        state.updateWorkoutSet(log.id, position, editReps, editWeight, editRir)
+                        editingSet = null
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                state.removeWorkoutSet(log.id, position)
+                                editingSet = null
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(strings.deleteSetLabel, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+                        }
+                        TextButton(onClick = { editingSet = null }, modifier = Modifier.weight(1f)) {
+                            Text(strings.back, style = MaterialTheme.typography.labelMedium, color = Palette.textSoft)
+                        }
+                    }
+                } else {
+                    log.sets.forEachIndexed { position, set ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { editingSet = position }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    library?.find(set.exerciseId)?.name?.of(strings.lang) ?: set.exerciseId,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Palette.text,
+                                )
+                                Text(
+                                    "${strings.n(set.setIndex)} · ${strings.repsExact(set.reps)} × ${strings.kg(set.weightKg)}" +
+                                        (set.rir?.let { " · " + strings.rir(it) } ?: ""),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Palette.textQuiet,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onClose) {
+                Text(strings.close, color = Palette.textSoft)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    if (confirmDelete) {
+                        state.removeWorkout(log.id)
+                        onClose()
+                    } else {
+                        confirmDelete = true
+                    }
+                },
+            ) {
+                Text(
+                    if (confirmDelete) strings.historyDeleteConfirm else strings.historyDeleteWorkout,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.coral,
+                )
+            }
+        },
     )
 }
