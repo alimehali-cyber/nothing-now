@@ -188,6 +188,89 @@ class ScienceTest {
         assertEquals(Science.VolumeBand.ABOVE_MAXIMUM, Science.volumeBand(22.1f, Experience.INTERMEDIATE))
     }
 
+    private fun weeklyLogs(weeks: Int, setsPerLog: Int = 1): List<WorkoutLog> {
+        val start = LocalDate.of(2026, 1, 5)
+        return (0 until weeks).map { i ->
+            volumeLog(start.plusWeeks(i.toLong()).toString(), "ex", setsPerLog)
+        }
+    }
+
+    @Test
+    fun experienceSuggestionNeedsSustainedRecentTraining() {
+        val start = LocalDate.of(2026, 1, 5)
+        // 26 distinct training weeks, trained again 3 days ago: suggest up.
+        val logs26 = weeklyLogs(26)
+        val recentToday = start.plusWeeks(25).plusDays(3)
+        assertEquals(
+            Experience.INTERMEDIATE,
+            Science.suggestedExperience(Experience.BEGINNER, logs26, recentToday),
+        )
+        // 25 weeks is not enough yet.
+        assertNull(
+            Science.suggestedExperience(
+                Experience.BEGINNER,
+                weeklyLogs(25),
+                start.plusWeeks(24).plusDays(3),
+            ),
+        )
+        // Same history, but the last session was 22 days ago: no longer
+        // currently training, so the stale suggestion stays hidden.
+        assertNull(
+            Science.suggestedExperience(
+                Experience.BEGINNER,
+                logs26,
+                start.plusWeeks(25).plusDays(22),
+            ),
+        )
+        // Interim boundary: exactly 21 days after the last session still counts.
+        assertEquals(
+            Experience.INTERMEDIATE,
+            Science.suggestedExperience(
+                Experience.BEGINNER,
+                logs26,
+                start.plusWeeks(25).plusDays(21),
+            ),
+        )
+    }
+
+    @Test
+    fun experienceSuggestionIntermediateNeedsFiftyTwoWeeks() {
+        val start = LocalDate.of(2026, 1, 5)
+        val logs52 = weeklyLogs(52)
+        assertEquals(
+            Experience.ADVANCED,
+            Science.suggestedExperience(
+                Experience.INTERMEDIATE,
+                logs52,
+                start.plusWeeks(51).plusDays(3),
+            ),
+        )
+        // 26 weeks earns a beginner the suggestion, not an intermediate.
+        assertNull(
+            Science.suggestedExperience(
+                Experience.INTERMEDIATE,
+                weeklyLogs(26),
+                start.plusWeeks(25).plusDays(3),
+            ),
+        )
+        // Advanced is the ceiling: never suggest beyond it.
+        assertNull(
+            Science.suggestedExperience(
+                Experience.ADVANCED,
+                logs52,
+                start.plusWeeks(51).plusDays(3),
+            ),
+        )
+        // Sessions without logged sets do not count as training weeks.
+        assertNull(
+            Science.suggestedExperience(
+                Experience.BEGINNER,
+                weeklyLogs(26, setsPerLog = 0),
+                start.plusWeeks(25).plusDays(3),
+            ),
+        )
+    }
+
     @Test
     fun rollingVolumeAveragesFullWindowAndIgnoresOutsideSets() {
         val squat = exercise(

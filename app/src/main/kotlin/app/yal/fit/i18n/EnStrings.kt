@@ -187,6 +187,10 @@ class EnStrings : Strings {
         Experience.INTERMEDIATE -> "I know the main lifts and have trained a few times a week"
         Experience.ADVANCED -> "The early years are behind me and I train on a plan"
     }
+    override val experienceSuggestionTitle = "Has your experience level changed?"
+    override fun experienceSuggestionBody(suggested: String) =
+        "Based on your logged training, you now look like “$suggested”. That level raises the volume landmarks and the build-block rhythm a little. Only apply it if it matches how you actually train; the plan rebuilds with the same start date and history."
+    override fun experienceSuggestionApply(suggested: String) = "Switch to: $suggested"
     override val goalTitle = "Goal"
     override val goalBody = "What should this block of training be for?"
     override fun goalName(value: Goal) = when (value) {

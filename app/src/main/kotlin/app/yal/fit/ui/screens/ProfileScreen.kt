@@ -61,6 +61,7 @@ import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
 import app.yal.fit.domain.Schedule
+import app.yal.fit.domain.Science
 import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.ui.theme.Palette
 import androidx.health.connect.client.PermissionController
@@ -74,6 +75,10 @@ fun ProfileScreen(
 ) {
     val strings = state.strings
     val profile = state.data.profile ?: return
+    // Experience goes stale: suggest the next level only after sustained,
+    // recent logged training (see Science.suggestedExperience). Applying it
+    // is the user's tap; updateProfile rebuilds with the same start date.
+    val suggestedExperience = Science.suggestedExperience(profile.experience, state.data.workouts)
     var expanded by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -129,6 +134,20 @@ fun ProfileScreen(
             }
             Spacer(Modifier.height(16.dp))
             PrimaryButton(strings.editProfile, modifier = Modifier.fillMaxWidth(), onClick = onEdit)
+        }
+
+        // --- experience self-update, suggested from logged history
+        suggestedExperience?.let { suggested ->
+            GlassCard {
+                SectionTitle(strings.experienceSuggestionTitle)
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.experienceSuggestionBody(strings.experienceName(suggested)))
+                Spacer(Modifier.height(14.dp))
+                SecondaryButton(
+                    strings.experienceSuggestionApply(strings.experienceName(suggested)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { state.updateProfile(profile.copy(experience = suggested)) }
+            }
         }
 
         // --- the weekly schedule: chosen weekdays and start times

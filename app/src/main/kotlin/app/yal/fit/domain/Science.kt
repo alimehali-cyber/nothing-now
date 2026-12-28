@@ -148,6 +148,46 @@ object Science {
         Experience.ADVANCED -> VolumeLandmarks(8f, 14f, 20f, 26f)
     }
 
+    /**
+     * Experience self-update suggestion (personalisation): after sustained
+     * logged training the onboarding answer goes stale, so suggest the next
+     * level — 26 distinct logged training weeks for a beginner to become
+     * intermediate, 52 for intermediate to become advanced. Only sessions
+     * with logged sets count, weeks are distinct 7-day periods from the
+     * first logged session, and the person must still be training (a log
+     * within the last 21 days) so a long-finished history never resurfaces
+     * as advice. Returns null when no change is suggested; applying it is
+     * always the user's tap, never automatic.
+     */
+    fun suggestedExperience(
+        current: Experience,
+        workouts: List<WorkoutLog>,
+        today: LocalDate = LocalDate.now(),
+    ): Experience? {
+        val requiredWeeks = when (current) {
+            Experience.BEGINNER -> 26
+            Experience.INTERMEDIATE -> 52
+            Experience.ADVANCED -> return null
+        }
+        val next = when (current) {
+            Experience.BEGINNER -> Experience.INTERMEDIATE
+            Experience.INTERMEDIATE -> Experience.ADVANCED
+            Experience.ADVANCED -> return null
+        }
+        val dates = workouts
+            .mapNotNull { log -> if (log.sets.isEmpty()) null else Schedule.parse(log.dateIso) }
+            .filter { !it.isAfter(today) }
+            .sorted()
+        if (dates.isEmpty()) return null
+        if (dates.last().isBefore(today.minusDays(21))) return null
+        val first = dates.first()
+        val trainingWeeks = dates
+            .map { (ChronoUnit.DAYS.between(first, it) / 7).toInt() }
+            .distinct()
+            .size
+        return if (trainingWeeks >= requiredWeeks) next else null
+    }
+
     /** Where an effective weekly volume sits against [landmarks]. */
     enum class VolumeBand { BELOW_MINIMUM, BUILDING, TARGET, HIGH, ABOVE_MAXIMUM }
 

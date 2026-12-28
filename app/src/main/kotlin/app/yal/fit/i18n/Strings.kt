@@ -149,6 +149,9 @@ interface Strings {
     val trainingBody: String
     fun experienceName(value: Experience): String
     fun experienceNote(value: Experience): String
+    val experienceSuggestionTitle: String
+    fun experienceSuggestionBody(suggested: String): String
+    fun experienceSuggestionApply(suggested: String): String
     val goalTitle: String
     val goalBody: String
     fun goalName(value: Goal): String
@@ -592,6 +595,10 @@ class FaStrings : Strings {
         Experience.INTERMEDIATE -> "فرم حرکات اصلی را می‌شناسم و هفته‌ای چند بار تمرین کرده‌ام"
         Experience.ADVANCED -> "سال‌های اول پیشرفت را پشت سر گذاشته‌ام و برنامه‌ی منظم داشته‌ام"
     }
+    override val experienceSuggestionTitle = "سطح تجربه‌ی شما عوض شده است؟"
+    override fun experienceSuggestionBody(suggested: String) =
+        "بر اساس تمرین‌های ثبت‌شده‌ی شما، به نظر می‌رسد حالا در سطح «$suggested» هستید. این سطح حجم و ریتم دوره‌ها را کمی بالاتر می‌برد. فقط اگر با شیوه‌ی واقعی تمرین‌تان می‌خواند اعمال کنید؛ برنامه با همان تاریخ شروع و سابقه‌ی شما دوباره ساخته می‌شود."
+    override fun experienceSuggestionApply(suggested: String) = "تغییر به: $suggested"
     override val goalTitle = "هدف"
     override val goalBody = "هدف اصلی این دوره چیست؟"
     override fun goalName(value: Goal) = when (value) {
