@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -55,6 +57,11 @@ android {
         compose = true
     }
 
+    // Room schema export (files are checked into the repo under schemas/).
+    room {
+        schemaDirectory("$projectDir/schemas")
+    }
+
     // The 3D assets (289 MB of clips, rigs and equipment) deflate about 3x, so
     // they are packed into the zip like everything else instead of being stored
     // raw. The player reads them with AssetManager.open(...).readBytes(), which
@@ -90,6 +97,10 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     implementation(libs.health.connect)
     implementation(libs.camera.core)
