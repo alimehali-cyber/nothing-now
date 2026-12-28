@@ -399,6 +399,10 @@ class EnStrings : Strings {
     override val foodSearchError = "Search failed; check your connection."
     override val foodPer100g = "per 100 g"
     override val searchButton = "Search"
+    override val scanBarcodeButton = "Scan barcode"
+    override val cameraDenied = "Camera permission is needed to scan a barcode."
+    override val scannerHint = "Point the camera at a barcode"
+    override val barcodeNotFound = "No food found for this barcode."
 
     override val profileTitle = "You"
     override val editProfile = "Edit details"

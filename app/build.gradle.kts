@@ -92,6 +92,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.health.connect)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.barcode)
 
     testImplementation(libs.junit)
 }

@@ -2,6 +2,7 @@ package app.yal.fit
 
 import app.yal.fit.domain.FoodSearch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,5 +50,24 @@ class FoodSearchTest {
         assertTrue(url.contains("peanut+butter"))
         assertTrue(url.contains("json=1"))
         assertTrue(url.contains("fields=code,product_name,brands,nutriments"))
+    }
+
+    @Test
+    fun parsesSingleProductByBarcode() {
+        val json = """{"status":1,"code":"737628064502","product":{"product_name":"Almond milk","brands":"Califia","nutriments":{"energy-kcal_100g":13,"proteins_100g":0.4}}}"""
+        val hit = FoodSearch.parseProduct(json)
+        assertEquals("Almond milk · Califia", hit?.name)
+        assertEquals(13, hit?.kcalPer100g)
+        assertEquals(0, hit?.proteinPer100g)
+        assertEquals("737628064502", hit?.barcode)
+        assertEquals("https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=code,product_name,brands,nutriments",
+            FoodSearch.barcodeUrl("3017620422003"))
+    }
+
+    @Test
+    fun unknownBarcodeIsNullNotCrash() {
+        assertNull(FoodSearch.parseProduct("""{"status":0,"code":"0000000000000","product":null}"""))
+        assertNull(FoodSearch.parseProduct("garbage"))
+        assertNull(FoodSearch.parseProduct("""{"status":1,"product":{"product_name":"No energy"}}"""))
     }
 }

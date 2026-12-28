@@ -6,7 +6,7 @@ scrub and study.
 
 Everything runs on the phone. There is no account and no server. Training is
 fully offline — the 3D clips ship inside the APK. The only network call is the
-food search on the Progress tab, and only when you tap its button, and the only
+food search on the Progress tab, and only when you tap its buttons, and the only
 other integration is an optional one-way sync to Health Connect that you turn
 on yourself. See Privacy below.
 
@@ -177,9 +177,12 @@ No analytics, no ads, no accounts, no trackers. Body weight, training history
 and food entries live in the app's private storage. Two things can leave the
 device, both only when you start them yourself:
 
-* **Food search.** Tapping Search on the Progress tab sends the search term to
-  Open Food Facts (world.openfoodfacts.org) and brings back per-100 g nutrition.
-  That is the app's only network call: no account, no user identifier.
+* **Food search and barcode scan.** Searching on the Progress tab sends the
+  search term to Open Food Facts (world.openfoodfacts.org) and brings back
+  per-100 g nutrition; scanning a barcode sends only the decoded number.
+  Scanning itself is on-device (ML Kit): no image ever leaves the phone, and
+  the camera permission is asked for only when you tap "Scan barcode". These
+  are the app's only network calls: no account, no user identifier.
 * **Health Connect (off by default).** Turning it on in the profile tab grants
   YAL write-only access: finished workouts and body weight are written to
   Health Connect on the same phone. Nothing is read back, syncing stops the

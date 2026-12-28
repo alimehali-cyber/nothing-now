@@ -291,6 +291,10 @@ interface Strings {
     val foodSearchError: String
     val foodPer100g: String
     val searchButton: String
+    val scanBarcodeButton: String
+    val cameraDenied: String
+    val scannerHint: String
+    val barcodeNotFound: String
 
     // --- profile
     val profileTitle: String
@@ -725,6 +729,10 @@ class FaStrings : Strings {
     override val foodSearchError = "جست‌وجو ناموفق بود؛ اتصال اینترنت را بررسی کن."
     override val foodPer100g = "در هر ۱۰۰ گرم"
     override val searchButton = "جست‌وجو"
+    override val scanBarcodeButton = "اسکن بارکد"
+    override val cameraDenied = "برای اسکن بارکد، اجازه‌ی دوربین لازم است."
+    override val scannerHint = "دوربین را به‌سمت بارکد بگیر"
+    override val barcodeNotFound = "برای این بارکد غذایی پیدا نشد."
 
     override val profileTitle = "من"
     override val editProfile = "ویرایش مشخصات"

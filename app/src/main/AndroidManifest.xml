@@ -3,11 +3,15 @@
 
     <!-- The 3D clips ship in the APK, so training is fully offline. The permissions below are for optional, user-triggered extras only. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <!-- Optional: everything works without a camera; it is only for barcode food lookup. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Optional, user-triggered extras. Training itself is fully offline:
-         INTERNET is only for the food search the user starts by hand, and the
-         two Health Connect permissions only write finished workouts/weight. -->
+         INTERNET is only for the food search / barcode lookup the user starts
+         by hand, CAMERA only decodes barcodes on-device, and the two Health
+         Connect permissions only write finished workouts/weight. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
 

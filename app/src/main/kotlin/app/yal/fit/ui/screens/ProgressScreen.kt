@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,14 +41,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
 import app.yal.fit.AppState
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.domain.FoodHit
 import app.yal.fit.domain.FoodSearch
 import app.yal.fit.i18n.Strings
+import app.yal.fit.ui.components.BarcodeScannerView
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.LegendDot
@@ -59,6 +67,7 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.WeeklyBars
 import app.yal.fit.ui.components.WeightChart
 import app.yal.fit.ui.theme.Palette
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -374,6 +383,21 @@ private fun FoodLogger(state: AppState) {
     var searchFailed by remember { mutableStateOf(false) }
     var searchedEmpty by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var showScanner by remember { mutableStateOf(false) }
+    var cameraDenied by remember { mutableStateOf(false) }
+    var barcodeMissing by remember { mutableStateOf(false) }
+    var scanFailed by remember { mutableStateOf(false) }
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            cameraDenied = false
+            showScanner = true
+        } else {
+            cameraDenied = true
+        }
+    }
     Label(strings.foodAddLabel)
     Spacer(Modifier.height(6.dp))
     BasicTextField(
@@ -404,6 +428,30 @@ private fun FoodLogger(state: AppState) {
             kcal = 0
             protein = 0
         }
+    }
+    Spacer(Modifier.height(16.dp))
+    SecondaryButton(strings.scanBarcodeButton, modifier = Modifier.fillMaxWidth()) {
+        barcodeMissing = false
+        scanFailed = false
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            showScanner = true
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+    if (cameraDenied) {
+        Spacer(Modifier.height(8.dp))
+        Text(strings.cameraDenied, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+    }
+    if (barcodeMissing) {
+        Spacer(Modifier.height(8.dp))
+        Quiet(strings.barcodeNotFound)
+    }
+    if (scanFailed) {
+        Spacer(Modifier.height(8.dp))
+        Text(strings.foodSearchError, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
     }
     Spacer(Modifier.height(16.dp))
     Label(strings.foodSearchLabel)
@@ -479,6 +527,37 @@ private fun FoodLogger(state: AppState) {
                     color = Palette.textQuiet,
                 )
             }
+        }
+    }
+    if (showScanner) {
+        Dialog(
+            onDismissRequest = { showScanner = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            BarcodeScannerView(
+                hint = strings.scannerHint,
+                closeLabel = strings.close,
+                onCode = { code ->
+                    showScanner = false
+                    scope.launch {
+                        val result = runCatching {
+                            withContext(Dispatchers.IO) { FoodSearch.byBarcode(code) }
+                        }
+                        result.onSuccess { hit ->
+                            if (hit != null) {
+                                name = hit.name
+                                kcal = hit.kcalPer100g
+                                protein = hit.proteinPer100g
+                            } else {
+                                barcodeMissing = true
+                            }
+                        }.onFailure {
+                            scanFailed = true
+                        }
+                    }
+                },
+                onClose = { showScanner = false },
+            )
         }
     }
 }
