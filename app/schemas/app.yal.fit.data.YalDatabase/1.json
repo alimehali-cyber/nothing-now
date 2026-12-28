@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a6f0aa3dd3e0e6aedf41b4f6860f1bec",
+    "identityHash": "cfb23d7e5120c3fa7127ea439656822a",
     "entities": [
       {
         "tableName": "meta",
@@ -186,7 +186,7 @@
       },
       {
         "tableName": "workout",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `dateIso` TEXT NOT NULL, `dayIndex` INTEGER NOT NULL, `week` INTEGER NOT NULL, `seconds` INTEGER NOT NULL, `note` TEXT NOT NULL, `skippedExerciseIds` TEXT NOT NULL, `partial` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `dateIso` TEXT NOT NULL, `dayIndex` INTEGER NOT NULL, `week` INTEGER NOT NULL, `seconds` INTEGER NOT NULL, `note` TEXT NOT NULL, `skippedExerciseIds` TEXT NOT NULL, `partial` INTEGER NOT NULL, `focus` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -235,6 +235,12 @@
             "columnName": "partial",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "focus",
+            "columnName": "focus",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -563,7 +569,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a6f0aa3dd3e0e6aedf41b4f6860f1bec')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cfb23d7e5120c3fa7127ea439656822a')"
     ]
   }
 }
