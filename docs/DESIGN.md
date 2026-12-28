@@ -18,7 +18,7 @@ motes) so glass always has something to refract visually.
 Apple uses continuous corners — superellipses where the curve leaves
 the straight edge gradually — and concentric radii (inner radius =
 outer radius − padding) so nested shapes stay parallel [1][3].
-`ui/theme/Squircle.kt` implements this as a `CornerBasedShape`
+`ui/theme/Squircle.kt` implements this as a Compose `Shape`
 (superellipse exponent 4), so it works in custom modifiers *and* in
 Material3 `Shapes` (dialogs, menus, fields inherit the family).
 Capsules (`SquircleCapsule`) are the same shape clamped to half-height.

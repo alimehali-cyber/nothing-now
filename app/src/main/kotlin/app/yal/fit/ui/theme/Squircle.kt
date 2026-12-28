@@ -1,7 +1,5 @@
 package app.yal.fit.ui.theme
 
-import androidx.compose.foundation.shape.CornerBasedShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -25,28 +23,20 @@ import kotlin.math.sin
  * exponent: 2 is a plain circle-cornered rounded rect, 4 is the
  * full-bodied squircle used across this app, higher runs squarer.
  *
- * Extends [CornerBasedShape] so it drops straight into Material3
- * `Shapes` (dialogs, menus, fields) as well as custom modifiers.
+ * Implements [Shape] directly (this Compose version's
+ * `CornerBasedShape` seals its outline creation), so it drops into
+ * Material3 `Shapes` (dialogs, menus, fields) as well as modifiers.
  */
 class SquircleShape(
     private val radius: Dp,
     private val smoothing: Float = DEFAULT_SMOOTHING,
-) : CornerBasedShape(CornerSize(radius), CornerSize(radius), CornerSize(radius), CornerSize(radius)) {
+) : Shape {
 
-    // CornerBasedShape.createOutline is final and delegates here. All four
-    // corners share this shape's radius, which arrives already in pixels.
-    protected override fun createRoundedRectOutline(
-        size: Size,
-        topStartRadius: Float,
-        topEndRadius: Float,
-        bottomEndRadius: Float,
-        bottomStartRadius: Float,
-        layoutDirection: LayoutDirection,
-    ): Outline {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return Outline.Rectangle(size.toRect())
-        val r = minOf(topStartRadius, w / 2f, h / 2f)
+        val r = minOf(with(density) { radius.toPx() }, w / 2f, h / 2f)
         if (r <= 0f) return Outline.Rectangle(size.toRect())
         val exponent = 2f / smoothing.coerceAtLeast(2f)
         val path = Path()
@@ -73,16 +63,6 @@ class SquircleShape(
             path.lineTo(x, y)
         }
     }
-
-    // Material shape interpolation asks for lerped corners via copy(); the
-    // squircle keeps its own radius instead of morphing (no crashes, no
-    // visible pop — nothing in this app animates shape morphs).
-    override fun copy(
-        topStart: CornerSize,
-        topEnd: CornerSize,
-        bottomEnd: CornerSize,
-        bottomStart: CornerSize,
-    ): CornerBasedShape = this
 
     override fun equals(other: Any?): Boolean =
         other is SquircleShape && radius == other.radius && smoothing == other.smoothing
