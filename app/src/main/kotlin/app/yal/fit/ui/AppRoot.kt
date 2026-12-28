@@ -516,6 +516,8 @@ private fun BootScreen(message: String, retry: (() -> Unit)?) {
             Text(strings.appName, style = MaterialTheme.typography.displayMedium, color = Palette.text)
             Box(Modifier.padding(top = 10.dp))
             Quiet(strings.tagline)
+            Box(Modifier.padding(top = 8.dp))
+            Text(strings.creatorCredit, style = MaterialTheme.typography.labelMedium, color = Palette.textQuiet)
             if (message.isNotEmpty()) {
                 Box(Modifier.padding(top = 24.dp))
                 Quiet(message)

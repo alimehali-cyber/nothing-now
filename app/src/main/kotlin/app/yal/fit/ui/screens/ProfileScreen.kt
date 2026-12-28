@@ -282,6 +282,19 @@ fun ProfileScreen(
                     Quiet(strings.disclaimerBody)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            HairLine()
+            Spacer(Modifier.height(12.dp))
+            RowRow(
+                title = strings.creditsTitle,
+                onClick = { expanded = if (expanded == "credits") null else "credits" },
+            )
+            AnimatedVisibility(visible = expanded == "credits") {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Quiet(strings.creditsBody)
+                }
+            }
         }
 
         // --- backup (local copy/paste; nothing leaves the phone automatically)

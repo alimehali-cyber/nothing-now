@@ -362,6 +362,9 @@ interface Strings {
     val themeDarkNote: String
     val themePretty: String
     val themePrettyNote: String
+    val creatorCredit: String
+    val creditsTitle: String
+    val creditsBody: String
     fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String
     fun coachInsightWeightBody(trendKgPerWeek: Float): String
     fun coachInsightProteinBody(hitDays: Int, daysLogged: Int): String
@@ -1022,6 +1025,9 @@ class FaStrings : Strings {
     override val themeDarkNote = "همان آسمان تیره‌ی همیشگی."
     override val themePretty = "پریتی"
     override val themePrettyNote = "روشن و تمیز؛ سفید، آبی یخی، سرمه‌ای و شرابی، با فضای بیشتر."
+    override val creatorCredit = "ساختهٔ علی جعفری"
+    override val creditsTitle = "سازنده"
+    override val creditsBody = "یال را علی جعفری طراحی و ساخته است؛ از علم تمرین و موتور مربی‌گری تا رابط کاربری."
     override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
         val pain = if (jointPainDays > 0) " و در ${n(jointPainDays)} روز درد مفصل هم بوده است" else ""
         return "در ${n(checkIns)} چک‌این اخیر، ${n(poorSleepDays)} شب خواب کمتر از شش ساعت و ${n(verySoreDays)} روز بی‌حالی شدید ثبت شده است$pain. یک یا دو جلسه‌ی سبک‌تر یا خواب بهتر می‌تواند ریتم را برگرداند؛ برنامه خودش را تغییر نمی‌دهد."

@@ -102,6 +102,12 @@ fun MethodScreen(state: AppState, onClose: () -> Unit) {
             style = MaterialTheme.typography.labelSmall,
             color = Palette.textQuiet,
         )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            strings.creatorCredit,
+            style = MaterialTheme.typography.labelSmall,
+            color = Palette.textQuiet,
+        )
         Spacer(Modifier.height(16.dp))
     }
 }

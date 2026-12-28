@@ -212,6 +212,7 @@ fun OnboardingScreen(
                         }
                     }
                     NoteBox(strings.disclaimerBody, accent = Palette.azure)
+                    Text(strings.creatorCredit, style = MaterialTheme.typography.labelSmall, color = Palette.textQuiet)
                 }
 
                 STEP_LANGUAGE -> {
