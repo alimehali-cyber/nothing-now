@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +44,14 @@ import androidx.compose.ui.unit.dp
 import app.yal.fit.AppState
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
+import app.yal.fit.domain.FoodHit
+import app.yal.fit.domain.FoodSearch
 import app.yal.fit.i18n.Strings
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.LegendDot
 import app.yal.fit.ui.components.PrimaryButton
+import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
@@ -55,6 +59,9 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.WeeklyBars
 import app.yal.fit.ui.components.WeightChart
 import app.yal.fit.ui.theme.Palette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -77,6 +84,8 @@ fun ProgressScreen(state: AppState) {
     val trend = Science.trendWeights(weights)
     val trendNow = trend.lastOrNull()?.second
     val trendWeek = Science.trendChangePerWeek(weights)
+    val trendByDate = trend.associate { it.first to it.second }
+    val trendAtEntries = weights.map { trendByDate[it.dateIso] ?: it.kg }
     val adjustment = Science.suggestedCalorieAdjustment(profile, weights)
     val todayIso = Schedule.iso(today)
     val todayFood = state.data.foodEntries.filter { it.dateIso == todayIso }
@@ -137,10 +146,14 @@ fun ProgressScreen(state: AppState) {
                 Spacer(Modifier.height(10.dp))
                 WeightChart(
                     points = weights.map { it.kg },
+                    trend = trendAtEntries,
                     labels = listOf(strings.date(weights.first().dateIso), strings.date(weights.last().dateIso)),
                 )
                 Spacer(Modifier.height(4.dp))
-                LegendDot(Palette.mint, strings.changeSinceStart)
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    LegendDot(Palette.mint, strings.changeSinceStart)
+                    if (weights.size >= 2) LegendDot(Palette.azure, strings.trendWeightLabel)
+                }
                 if (trendNow != null) {
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -355,6 +368,12 @@ private fun FoodLogger(state: AppState) {
     var name by remember { mutableStateOf("") }
     var kcal by remember { mutableIntStateOf(0) }
     var protein by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    var hits by remember { mutableStateOf<List<FoodHit>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searchFailed by remember { mutableStateOf(false) }
+    var searchedEmpty by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Label(strings.foodAddLabel)
     Spacer(Modifier.height(6.dp))
     BasicTextField(
@@ -384,6 +403,82 @@ private fun FoodLogger(state: AppState) {
             name = ""
             kcal = 0
             protein = 0
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    Label(strings.foodSearchLabel)
+    Spacer(Modifier.height(4.dp))
+    Quiet(strings.foodSearchNote)
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = Palette.text),
+            cursorBrush = SolidColor(Palette.mint),
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.06f))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text(strings.foodSearchHint, style = MaterialTheme.typography.bodyMedium, color = Palette.textQuiet) else inner() },
+        )
+        SecondaryButton(
+            strings.searchButton,
+            modifier = Modifier.align(Alignment.CenterVertically).weight(0.55f),
+            enabled = query.isNotBlank() && !searching,
+        ) {
+            searching = true
+            searchFailed = false
+            searchedEmpty = false
+            scope.launch {
+                val found = runCatching {
+                    withContext(Dispatchers.IO) { FoodSearch.search(query.trim()) }
+                }.getOrNull()
+                searching = false
+                if (found == null) {
+                    searchFailed = true
+                    hits = emptyList()
+                } else {
+                    hits = found
+                    searchedEmpty = found.isEmpty()
+                }
+            }
+        }
+    }
+    if (searchFailed) {
+        Spacer(Modifier.height(8.dp))
+        Text(strings.foodSearchError, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+    }
+    if (searchedEmpty) {
+        Spacer(Modifier.height(8.dp))
+        Quiet(strings.foodSearchEmpty)
+    }
+    hits.forEach { hit ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable {
+                    name = hit.name
+                    kcal = hit.kcalPer100g
+                    protein = hit.proteinPer100g
+                    hits = emptyList()
+                    query = ""
+                }
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(hit.name, style = MaterialTheme.typography.bodyMedium, color = Palette.text)
+                Text(
+                    strings.n(hit.kcalPer100g) + " " + strings.kcalLabel + " · " +
+                        strings.n(hit.proteinPer100g) + "g " + strings.foodPer100g,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Palette.textQuiet,
+                )
+            }
         }
     }
 }

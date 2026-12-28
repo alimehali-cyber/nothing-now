@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -84,12 +85,16 @@ fun WeightChart(
     modifier: Modifier = Modifier,
     accent: Color = Palette.mint,
     labels: List<String> = emptyList(),
+    /** Smoothed trend sampled at the same x positions as [points]; empty hides it. */
+    trend: List<Float> = emptyList(),
+    trendAccent: Color = Palette.azure,
 ) {
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().height(150.dp)) {
             if (points.isEmpty()) return@Canvas
-            val low = points.min()
-            val high = points.max()
+            val trendShown = if (trend.size == points.size && points.size > 1) trend else emptyList()
+            val low = (points + trendShown).min()
+            val high = (points + trendShown).max()
             val span = (high - low).coerceAtLeast(1.2f)
             val top = 10.dp.toPx()
             val bottom = size.height - 10.dp.toPx()
@@ -115,6 +120,22 @@ fun WeightChart(
                 brush = Brush.verticalGradient(listOf(accent.copy(alpha = 0.30f), Color.Transparent)),
             )
             drawPath(line, color = accent, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+            if (trendShown.isNotEmpty()) {
+                val trendPath = Path()
+                trendShown.forEachIndexed { index, value ->
+                    val x = index * stepX
+                    if (index == 0) trendPath.moveTo(x, y(value)) else trendPath.lineTo(x, y(value))
+                }
+                drawPath(
+                    trendPath,
+                    color = trendAccent,
+                    style = Stroke(
+                        width = 2.dp.toPx(),
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 9f)),
+                    ),
+                )
+            }
             points.forEachIndexed { index, value ->
                 drawCircle(Color(0xFF0B1220), radius = 3.5.dp.toPx(), center = Offset(index * stepX, y(value)))
                 drawCircle(accent, radius = 2.2.dp.toPx(), center = Offset(index * stepX, y(value)))

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -54,7 +58,11 @@ import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.SectionTitle
 import app.yal.fit.ui.components.StatTile
 import app.yal.fit.ui.components.Tag
+import app.yal.fit.domain.Schedule
+import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.ui.theme.Palette
+import androidx.health.connect.client.permission.PermissionController
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
@@ -179,6 +187,8 @@ fun ProfileScreen(
         // --- backup (local copy/paste; nothing leaves the phone automatically)
         BackupCard(state)
 
+        HealthConnectCard(state)
+
         NoteBox(strings.safetyBody, accent = Palette.azure)
 
         SecondaryButton(
@@ -224,6 +234,35 @@ private fun BackupCard(state: AppState) {
     var copied by remember { mutableStateOf(false) }
     var restored by remember { mutableStateOf(false) }
     var invalid by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var fileSaved by remember { mutableStateOf(false) }
+    val exportFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(state.exportJson().toByteArray())
+                }
+            }
+            fileSaved = true
+        }
+    }
+    val importFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull()
+            if (text != null && state.importJson(text)) {
+                restored = true
+                invalid = false
+            } else {
+                invalid = true
+            }
+        }
+    }
     GlassCard {
         SectionTitle(strings.backupTitle)
         Spacer(Modifier.height(6.dp))
@@ -235,6 +274,14 @@ private fun BackupCard(state: AppState) {
         ) {
             clipboard.setText(AnnotatedString(state.exportJson()))
             copied = true
+        }
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton(strings.exportFileButton, modifier = Modifier.fillMaxWidth()) {
+            exportFileLauncher.launch("yal-backup-" + Schedule.iso(Schedule.today()) + ".json")
+        }
+        if (fileSaved) {
+            Spacer(Modifier.height(8.dp))
+            Quiet(strings.saved)
         }
         Spacer(Modifier.height(14.dp))
         HairLine()
@@ -270,9 +317,79 @@ private fun BackupCard(state: AppState) {
             restored = ok
             invalid = !ok
         }
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton(strings.importFileButton, modifier = Modifier.fillMaxWidth()) {
+            importFileLauncher.launch(arrayOf("application/json", "text/plain"))
+        }
         if (invalid) {
             Spacer(Modifier.height(8.dp))
             Text(strings.invalidBackup, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
+        }
+    }
+}
+
+@Composable
+private fun HealthConnectCard(state: AppState) {
+    val strings = state.strings
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var denied by remember { mutableStateOf(false) }
+    val enabled = state.data.healthConnectEnabled
+    val available = remember { HealthConnectSync.sdkAvailable(context) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract(),
+    ) { granted ->
+        if (granted.containsAll(HealthConnectSync.writePermissions)) {
+            denied = false
+            state.setHealthConnectEnabled(true)
+            state.syncLatestToHealthConnect()
+        } else {
+            denied = true
+        }
+    }
+    GlassCard {
+        SectionTitle(strings.healthTitle)
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.healthBody)
+        when {
+            !available -> {
+                Spacer(Modifier.height(10.dp))
+                Quiet(strings.healthUnavailable)
+            }
+            enabled -> {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    strings.healthConnected,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.mint,
+                )
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton(strings.healthDisconnect, modifier = Modifier.fillMaxWidth()) {
+                    state.setHealthConnectEnabled(false)
+                }
+            }
+            else -> {
+                Spacer(Modifier.height(12.dp))
+                PrimaryButton(strings.healthConnect, modifier = Modifier.fillMaxWidth()) {
+                    scope.launch {
+                        val granted = HealthConnectSync.grantedPermissions(context)
+                        if (granted.containsAll(HealthConnectSync.writePermissions)) {
+                            state.setHealthConnectEnabled(true)
+                            state.syncLatestToHealthConnect()
+                        } else {
+                            permissionLauncher.launch(HealthConnectSync.writePermissions)
+                        }
+                    }
+                }
+                if (denied) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        strings.healthDenied,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Palette.coral,
+                    )
+                }
+            }
         }
     }
 }

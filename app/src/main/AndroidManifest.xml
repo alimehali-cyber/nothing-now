@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The app works completely offline: the 3D clips ship in the APK. -->
+    <!-- The 3D clips ship in the APK, so training is fully offline. The permissions below are for optional, user-triggered extras only. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <!-- Optional, user-triggered extras. Training itself is fully offline:
+         INTERNET is only for the food search the user starts by hand, and the
+         two Health Connect permissions only write finished workouts/weight. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
 
     <application
         android:allowBackup="true"
@@ -23,6 +30,15 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Privacy rationale shown from the Health Connect permission screen. -->
+        <activity
+            android:name=".health.HealthConnectRationaleActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
     </application>

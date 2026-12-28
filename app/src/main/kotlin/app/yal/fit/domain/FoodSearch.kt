@@ -1,0 +1,102 @@
+package app.yal.fit.domain
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import kotlin.math.roundToInt
+
+/** One Open Food Facts hit, already converted to the numbers the logger needs. */
+data class FoodHit(
+    val name: String,
+    /** Energy per 100 g in kcal (converted from kJ when the label only has kJ). */
+    val kcalPer100g: Int,
+    val proteinPer100g: Int,
+    val barcode: String = "",
+)
+
+/**
+ * Text search against Open Food Facts (ODbL data, no key needed).
+ *
+ * Full-text search lives on the legacy `/cgi/search.pl` endpoint — the v2 API
+ * only does structured filters — and it is rate-limited to about
+ * 10 searches/minute/IP, so this is strictly user-triggered: one request per
+ * button tap, never search-as-you-type.
+ */
+object FoodSearch {
+
+    // Open Food Facts asks every client to identify itself; a generic
+    // HttpURLConnection agent gets blocked.
+    private const val USER_AGENT = "YAL/1.0.0 (Android; Open Food Facts food search)"
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun searchUrl(term: String): String {
+        val query = URLEncoder.encode(term, "UTF-8")
+        return "https://world.openfoodfacts.org/cgi/search.pl" +
+            "?search_terms=$query&search_simple=1&action=process&json=1&page_size=12" +
+            "&fields=code,product_name,brands,nutriments"
+    }
+
+    /**
+     * Blocking HTTP call — run this on Dispatchers.IO. Throws [IOException] on
+     * network or HTTP failure so the UI can tell "no connection" apart from
+     * "no results".
+     */
+    fun search(term: String): List<FoodHit> {
+        val connection = (URL(searchUrl(term)).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val status = connection.responseCode
+            if (status !in 200..299) throw IOException("HTTP $status")
+            return parse(connection.inputStream.bufferedReader().use { it.readText() })
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** Pure parsing, kept separate so it is unit-testable without a network. */
+    fun parse(text: String): List<FoodHit> {
+        val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+            ?: return emptyList()
+        val products = runCatching { root["products"]?.jsonArray }.getOrNull()
+            ?: return emptyList()
+        val hits = mutableListOf<FoodHit>()
+        for (item in products) {
+            val product = item as? JsonObject ?: continue
+            val name = product.text("product_name") ?: product.text("product_name_en")
+                ?: continue
+            val nutriments = product["nutriments"] as? JsonObject ?: continue
+            val kcal = nutriments.number("energy-kcal_100g")
+                ?: nutriments.number("energy_100g")?.let { it / 4.184 }
+                ?: continue
+            val protein = nutriments.number("proteins_100g") ?: 0.0
+            val brand = product.text("brands")
+            val displayName = if (brand == null) name else "$name · $brand"
+            hits += FoodHit(
+                name = displayName.trim(),
+                kcalPer100g = kcal.roundToInt().coerceIn(0, 900),
+                proteinPer100g = protein.roundToInt().coerceIn(0, 100),
+                barcode = product.text("code") ?: "",
+            )
+            if (hits.size >= 8) break
+        }
+        return hits
+    }
+
+    private fun JsonObject.text(key: String): String? =
+        (this[key] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() && it != "null" }
+
+    private fun JsonObject.number(key: String): Double? =
+        (this[key] as? JsonPrimitive)?.content?.toDoubleOrNull()
+}

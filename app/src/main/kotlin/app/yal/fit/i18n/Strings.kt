@@ -284,6 +284,13 @@ interface Strings {
     val proteinShort: String
     val add: String
     val remove: String
+    val foodSearchLabel: String
+    val foodSearchHint: String
+    val foodSearchNote: String
+    val foodSearchEmpty: String
+    val foodSearchError: String
+    val foodPer100g: String
+    val searchButton: String
 
     // --- profile
     val profileTitle: String
@@ -310,6 +317,15 @@ interface Strings {
     val copiedLabel: String
     val restoredLabel: String
     val invalidBackup: String
+    val exportFileButton: String
+    val importFileButton: String
+    val healthTitle: String
+    val healthBody: String
+    val healthUnavailable: String
+    val healthConnect: String
+    val healthConnected: String
+    val healthDisconnect: String
+    val healthDenied: String
 
     // --- method page
     val methodIntro: String
@@ -702,6 +718,13 @@ class FaStrings : Strings {
     override val proteinShort = "پروتئین"
     override val add = "افزودن"
     override val remove = "حذف"
+    override val foodSearchLabel = "جست‌وجوی غذا"
+    override val foodSearchHint = "مثلاً برنج، تخم‌مرغ…"
+    override val foodSearchNote = "فقط عبارت جست‌وجو برای Open Food Facts فرستاده می‌شود؛ بدون حساب و بدون ردیابی."
+    override val foodSearchEmpty = "غذایی پیدا نشد."
+    override val foodSearchError = "جست‌وجو ناموفق بود؛ اتصال اینترنت را بررسی کن."
+    override val foodPer100g = "در هر ۱۰۰ گرم"
+    override val searchButton = "جست‌وجو"
 
     override val profileTitle = "من"
     override val editProfile = "ویرایش مشخصات"
@@ -727,6 +750,15 @@ class FaStrings : Strings {
     override val copiedLabel = "کپی شد"
     override val restoredLabel = "بازیابی شد"
     override val invalidBackup = "این متن پشتیبان معتبر نیست."
+    override val exportFileButton = "ذخیره فایل پشتیبان"
+    override val importFileButton = "بارگذاری از فایل"
+    override val healthTitle = "اتصال به Health Connect"
+    override val healthBody = "اگر اجازه بدهی، تمرین‌های تمام‌شده و وزنت به Health Connect فرستاده می‌شود تا در اپ سلامت گوشی هم دیده شود. هیچ‌چیز از آن خوانده نمی‌شود."
+    override val healthUnavailable = "Health Connect روی این گوشی در دسترس نیست."
+    override val healthConnect = "اتصال و اجازه"
+    override val healthConnected = "متصل است؛ تمرین‌ها و وزن همگام می‌شوند."
+    override val healthDisconnect = "قطع همگام‌سازی"
+    override val healthDenied = "اجازه داده نشد. بعداً از تنظیمات Health Connect هم می‌توانی اجازه بدهی."
 
     override val methodIntro = "این صفحه توضیح می‌دهد هر عددی که در برنامه‌ات می‌بینی از کجا آمده. جایی که شواهد محکم نیست، همان‌جا نوشته‌ایم."
     override val sourcesTitle = "منابع"

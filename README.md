@@ -4,8 +4,11 @@ A Persian-first Android training app. It asks a handful of questions, builds a
 weekly plan from them, and shows every movement as a live 3D body you can turn,
 scrub and study.
 
-Everything runs on the phone. There is no account, no server, and no network
-permission in the manifest. The 3D clips ship inside the APK.
+Everything runs on the phone. There is no account and no server. Training is
+fully offline — the 3D clips ship inside the APK. The only network call is the
+food search on the Progress tab, and only when you tap its button, and the only
+other integration is an optional one-way sync to Health Connect that you turn
+on yourself. See Privacy below.
 
 ---
 
@@ -56,7 +59,8 @@ The **release** build is the one to install: R8 minifies and shrinks the code,
 and the 289 MB of clips, rigs and equipment are deflated inside the zip instead
 of being stored raw, which brings the APK to **148 MB** (155,088,866 bytes on the
 first CI build) — less than half of the ~304 MB an unpacked-assets build weighs,
-and just under Play's 150 MB base-module cap. The clips compress about 3x on
+YAL is distributed as a sideloaded APK from GitHub releases, not through an
+app store, so there is no package-size cap to meet. The clips compress about 3x on
 their own; the equipment meshes compress closer to 2x, which is why the package
 does not land nearer 100 MB.
 
@@ -67,8 +71,9 @@ the release build falls back to the debug key so it still installs.
 ### The APK from GitHub
 
 `.github/workflows/release-apk.yml` builds `assembleRelease` on every push to
-the main branch and can be started by hand from the Actions tab. It publishes
-the APK twice:
+the main branch and can be started by hand from the Actions tab. A separate `ci.yml` workflow runs
+the unit tests and a debug build on every branch push and pull request, without
+publishing anything. The release workflow publishes the APK twice:
 
 * as a workflow artifact (`yal-release-apk`, 30 days), and
 * as the rolling release **apk-latest**, whose asset link needs no login.
@@ -136,10 +141,11 @@ pattern rather than written per movement: two different squats can show the same
 two sentences. That is the honest trade, and the app's Method page says so.
 
 Consequence for size: with the assets stored raw the package is about 304 MB,
-which is past Play's 150 MB base-module cap. Deflated in the zip — how the
-release build packs them — the same library lands at 148 MB, so the release APK
-is both the smaller artifact and the one that fits Play, though with only two
-megabytes to spare. The clips are read with `AssetManager.open(...).readBytes()`,
+Deflated in the zip — how the release build packs them — the same library
+lands at 148 MB. Because YAL is sideloaded rather than published to an app
+store, that size is just the weight of the full library, not a limit problem:
+there are no native libraries to ABI-split, and download-on-demand asset
+packs were rejected because training must work fully offline. The clips are read with `AssetManager.open(...).readBytes()`,
 so inflating them costs a few milliseconds per clip load and nothing else.
 
 The animations are keyframe-solved poses, so joint angles are close but not
@@ -167,9 +173,21 @@ implementations are checked for the same member set.
 
 ## Privacy
 
-No permissions, no analytics, no network calls. Body weight and training history
-are written to the app's private storage and never leave the device. Clearing app
-data or the reset button in the profile tab removes everything.
+No analytics, no ads, no accounts, no trackers. Body weight, training history
+and food entries live in the app's private storage. Two things can leave the
+device, both only when you start them yourself:
+
+* **Food search.** Tapping Search on the Progress tab sends the search term to
+  Open Food Facts (world.openfoodfacts.org) and brings back per-100 g nutrition.
+  That is the app's only network call: no account, no user identifier.
+* **Health Connect (off by default).** Turning it on in the profile tab grants
+  YAL write-only access: finished workouts and body weight are written to
+  Health Connect on the same phone. Nothing is read back, syncing stops the
+  moment you turn it off or revoke the permission, and the permission screen
+  links to an in-app page explaining exactly this.
+
+Clearing app data or the reset button in the profile tab removes everything
+YAL stored.
 
 ---
 

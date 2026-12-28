@@ -14,6 +14,7 @@ import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Planner
+import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.domain.Schedule
 import app.yal.fit.i18n.EnStrings
 import app.yal.fit.i18n.FaStrings
@@ -51,11 +52,23 @@ class Store(context: Context) {
         }
     }
 
-    fun encode(data: AppData): String = json.encodeToString(AppData.serializer(), data)
+    fun encode(data: AppData): String = encodeBackup(data)
 
-    fun decode(text: String): AppData? =
-        runCatching { json.decodeFromString(AppData.serializer(), text.trim()) }.getOrNull()
+    fun decode(text: String): AppData? = decodeBackup(text)
 }
+
+/** Backup text uses the same JSON config as the on-device store, so a backup
+ *  decodes exactly like a saved file (old backups load with new-field defaults). */
+private val backupJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+    prettyPrint = false
+}
+
+fun encodeBackup(data: AppData): String = backupJson.encodeToString(AppData.serializer(), data)
+
+fun decodeBackup(text: String): AppData? =
+    runCatching { backupJson.decodeFromString(AppData.serializer(), text.trim()) }.getOrNull()
 
 sealed interface LibraryState {
     data object Loading : LibraryState
@@ -169,13 +182,20 @@ class AppState(context: Context) {
         update { it.copy(program = program, planVersion = it.planVersion + 1) }
     }
 
-    fun logWorkout(log: WorkoutLog) = update { it.copy(workouts = (it.workouts + log).sortedBy { entry -> entry.dateIso }) }
+    fun logWorkout(log: WorkoutLog) {
+        val sync = data.healthConnectEnabled
+        val title = strings.todayTitle
+        update { it.copy(workouts = (it.workouts + log).sortedBy { entry -> entry.dateIso }) }
+        if (sync) io.launch { HealthConnectSync.writeWorkout(app, log, title) }
+    }
 
     fun logWeight(kg: Float, dateIso: String = Schedule.iso(Schedule.today())) {
         val entry = WeightEntry(dateIso, kg)
+        val sync = data.healthConnectEnabled
         update {
             it.copy(weights = (it.weights.filterNot { old -> old.dateIso == dateIso } + entry).sortedBy { w -> w.dateIso })
         }
+        if (sync) io.launch { HealthConnectSync.writeWeight(app, kg, dateIso) }
     }
 
     fun calibrationFor(exerciseId: String): Calibration? =
@@ -208,6 +228,19 @@ class AppState(context: Context) {
         if (restored.profile == null || restored.program == null) return false
         update { restored }
         return true
+    }
+
+    fun setHealthConnectEnabled(on: Boolean) = update { it.copy(healthConnectEnabled = on) }
+
+    /** After Health Connect permission is granted, send the latest weight and
+     *  the most recent workout once, so the history is not missing there. */
+    fun syncLatestToHealthConnect() {
+        val current = data
+        val title = strings.todayTitle
+        io.launch {
+            current.weights.lastOrNull()?.let { HealthConnectSync.writeWeight(app, it.kg, it.dateIso) }
+            current.workouts.lastOrNull()?.let { HealthConnectSync.writePastWorkout(app, it, title) }
+        }
     }
 
     fun resetEverything() = update {
