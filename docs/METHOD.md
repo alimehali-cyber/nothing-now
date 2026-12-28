@@ -517,6 +517,26 @@ nothing in programming. The detail page's "similar exercises" list is
 the same movement pattern, favorites first, then your level — a way to
 find a cousin of what you are looking at, not a recommendation engine.
 
+## 14. Smart-coach insights (added in Phase 8)
+
+The deterministic coach notes (section on deload/volume/plateau) watch
+single training signals. The smart-coach layer is one opt-in synthesis
+pass over the domains side by side — recovery check-ins, trend weight
+against the goal, protein-logging consistency, logged cardio against the
+planned minutes, two-week training rhythm, and a just-set record — in a
+fixed priority order, at most three at a time.
+
+It is deliberately not an oracle. Every insight is a count or a trend
+computed from the person's own logs, with the numbers shown in the
+sentence ("protein on 2 of 9 logged days"), and every rule stays silent
+until there is enough data to say anything honestly — four check-ins for
+recovery, five logged food days for protein, four weeks of history for
+cardio. It runs entirely on-device, it is off until the person turns it
+on in the Me tab, and — the important boundary — it never feeds back:
+the planner, loads and calorie targets do not read these insights. They
+explain what the logs already contain; the deterministic engine alone
+decides what gets programmed.
+
 ## Sources
 
 1. Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly

@@ -104,6 +104,26 @@ fun TodayScreen(
         state.data.workouts, skips, profile.experience, week,
         { id -> library.find(id) }, today, repHighs = repHighs,
     )
+    // Opt-in smart-coach insights (Phase 8): cross-domain patterns, computed
+    // only when enabled. They explain logged history; the plan, loads and
+    // targets never read them (see Science.coachInsights).
+    val coachInsights = remember(state.data, library, today) {
+        if (!state.data.coachInsightsEnabled) {
+            emptyList()
+        } else {
+            Science.coachInsights(
+                profile = profile,
+                workouts = state.data.workouts,
+                skippedSessions = skips,
+                weights = state.data.weights,
+                foodEntries = state.data.foodEntries,
+                readinessEntries = state.data.readinessEntries,
+                cardioEntries = state.data.cardioEntries,
+                exerciseInfo = { id -> library.find(id) },
+                today = today,
+            )
+        }
+    }
 
     Column(
         Modifier
@@ -180,6 +200,52 @@ fun TodayScreen(
                         )
                     }
                 }
+            }
+        }
+
+        // --- smart-coach insights (Phase 8, opt-in): patterns across domains
+        if (coachInsights.isNotEmpty()) {
+            GlassCard {
+                Text(strings.coachInsightsTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                Spacer(Modifier.height(10.dp))
+                coachInsights.forEachIndexed { index, insight ->
+                    if (index > 0) Spacer(Modifier.height(10.dp))
+                    val (body, color) = when (insight.kind) {
+                        Science.CoachInsightKind.RECOVERY_PATTERN -> strings.coachInsightRecoveryBody(
+                            insight.checkIns, insight.poorSleepDays, insight.verySoreDays, insight.jointPainDays,
+                        ) to Palette.amber
+                        Science.CoachInsightKind.WEIGHT_TREND -> strings.coachInsightWeightBody(
+                            insight.trendKgPerWeek,
+                        ) to Palette.coral
+                        Science.CoachInsightKind.PROTEIN_CONSISTENCY -> strings.coachInsightProteinBody(
+                            insight.proteinHitDays, insight.daysLogged,
+                        ) to Palette.azure
+                        Science.CoachInsightKind.CARDIO_GAP -> strings.coachInsightCardioBody(
+                            insight.minutesLogged, insight.minutesTarget,
+                        ) to Palette.mint
+                        Science.CoachInsightKind.TRAINING_RHYTHM -> strings.coachInsightRhythmBody(
+                            insight.sessionsCompleted, insight.sessionsPlanned,
+                        ) to Palette.lilac
+                        Science.CoachInsightKind.RECENT_RECORD -> strings.coachInsightRecordBody(
+                            insight.exerciseId?.let { library.find(it)?.name?.of(strings.lang) } ?: "",
+                        ) to Palette.mint
+                    }
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(
+                            Modifier.padding(top = 6.dp).size(7.dp)
+                                .background(color, CircleShape),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            body,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Palette.textSoft,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Quiet(strings.coachInsightsNote)
             }
         }
 

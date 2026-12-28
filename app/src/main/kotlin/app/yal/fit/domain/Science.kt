@@ -391,6 +391,209 @@ object Science {
         return notes.take(3)
     }
 
+    // ------------------------------------------------ smart coach insights (Phase 8)
+
+    /** Kinds of opt-in, cross-domain coach insight (see [coachInsights]). */
+    enum class CoachInsightKind {
+        RECOVERY_PATTERN,
+        WEIGHT_TREND,
+        PROTEIN_CONSISTENCY,
+        CARDIO_GAP,
+        TRAINING_RHYTHM,
+        RECENT_RECORD,
+    }
+
+    /**
+     * One smart-coach insight: pure facts; wording lives in the i18n layer.
+     * Fields a kind does not use stay at their defaults. Insights explain
+     * patterns in already-logged data only — they never feed back into the
+     * planner, loads or nutrition targets, which stay with the deterministic
+     * engine above. An insight is a pattern to look at, not a diagnosis.
+     */
+    data class CoachInsight(
+        val kind: CoachInsightKind,
+        val checkIns: Int = 0,
+        val poorSleepDays: Int = 0,
+        val verySoreDays: Int = 0,
+        val jointPainDays: Int = 0,
+        val trendKgPerWeek: Float = 0f,
+        val proteinHitDays: Int = 0,
+        val daysLogged: Int = 0,
+        val minutesLogged: Int = 0,
+        val minutesTarget: Int = 0,
+        val sessionsCompleted: Int = 0,
+        val sessionsPlanned: Int = 0,
+        val exerciseId: String? = null,
+    )
+
+    /**
+     * Optional smart-coach layer (Phase 8): one synthesis pass over the
+     * domains the deterministic notes treat separately — recovery check-ins,
+     * trend weight against the goal, protein-logging consistency, logged
+     * cardio against the planned minutes, two-week training rhythm, and a
+     * just-set personal record. Priority order is fixed (recovery first,
+     * celebration last) and at most three insights are returned; silence
+     * when the data is thin is deliberate, never filled with guesses.
+     * Nothing here changes a plan: the UI presents these; the planner
+     * never reads them.
+     */
+    fun coachInsights(
+        profile: UserProfile?,
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        weights: List<WeightEntry>,
+        foodEntries: List<FoodEntry>,
+        readinessEntries: List<ReadinessEntry>,
+        cardioEntries: List<CardioEntry>,
+        exerciseInfo: (String) -> ExerciseInfo?,
+        today: LocalDate = LocalDate.now(),
+    ): List<CoachInsight> {
+        val person = profile ?: return emptyList()
+        val insights = mutableListOf<CoachInsight>()
+
+        // Recovery pattern: repeated poor sleep / high soreness (or repeated
+        // joint pain) across the last two weeks of check-ins. One rough
+        // night is life; a pattern is worth naming. Latest entry per day wins.
+        val recoveryStart = today.minusDays(13)
+        val latestByDay = readinessEntries
+            .mapNotNull { entry -> Schedule.parse(entry.dateIso)?.let { it to entry } }
+            .filter { (date, _) -> !date.isBefore(recoveryStart) && !date.isAfter(today) }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, dayEntries) -> dayEntries.last() }
+        if (latestByDay.size >= 4) {
+            val poorSleepDays = latestByDay.values.count { entry ->
+                entry.sleepMinutes?.let { it.coerceIn(0, 24 * 60) < POOR_SLEEP_MINUTES } == true
+            }
+            val verySoreDays = latestByDay.values.count { entry ->
+                entry.soreness?.let { it.coerceIn(1, 5) >= VERY_SORE } == true
+            }
+            val jointPainDays = latestByDay.values.count { it.jointPain }
+            if (poorSleepDays + verySoreDays >= 3 || jointPainDays >= 2) {
+                insights += CoachInsight(
+                    kind = CoachInsightKind.RECOVERY_PATTERN,
+                    checkIns = latestByDay.size,
+                    poorSleepDays = poorSleepDays,
+                    verySoreDays = verySoreDays,
+                    jointPainDays = jointPainDays,
+                )
+            }
+        }
+
+        // Trend weight against the goal, using the same smoothed trend the
+        // energy maths uses. Only off-track (or implausibly fast) movement
+        // speaks; a stale trend (last weighing over a week ago) stays silent.
+        val trend = trendWeights(weights)
+        val trendRate = trendChangePerWeek(weights)
+        val lastTrendDate = trend.lastOrNull()?.let { Schedule.parse(it.first) }
+        if (
+            trend.size >= 15 && trendRate != null && lastTrendDate != null &&
+            !lastTrendDate.isAfter(today) && !lastTrendDate.isBefore(today.minusDays(7))
+        ) {
+            val offTrack = when (person.goal) {
+                Goal.FAT_LOSS -> trendRate >= 0.15f
+                Goal.MUSCLE, Goal.STRENGTH -> trendRate <= -0.15f
+                else -> false
+            }
+            val tooFast = when (person.goal) {
+                Goal.FAT_LOSS -> trendRate <= -0.8f
+                Goal.MUSCLE -> trendRate >= 0.4f
+                else -> false
+            }
+            if (offTrack || tooFast) {
+                insights += CoachInsight(
+                    kind = CoachInsightKind.WEIGHT_TREND,
+                    trendKgPerWeek = trendRate,
+                )
+            }
+        }
+
+        // Protein consistency: over the logged days of the last fortnight,
+        // reaching the target on at most a third of them is the pattern that
+        // quietly eats muscle-gain and fat-loss alike. Unlogged days do not
+        // count against the person (nutritionSummary already keeps them out).
+        nutritionSummary(person, foodEntries, weights, today, windowDays = 14)?.let { summary ->
+            if (summary.daysLogged >= 5 && summary.proteinTargetHitDays * 3 <= summary.daysLogged) {
+                insights += CoachInsight(
+                    kind = CoachInsightKind.PROTEIN_CONSISTENCY,
+                    proteinHitDays = summary.proteinTargetHitDays,
+                    daysLogged = summary.daysLogged,
+                )
+            }
+        }
+
+        // Logged cardio against four weeks of the plan's own cardio minutes.
+        // Only speaks once at least four weeks of history exist, and only
+        // about what was logged — unlogged minutes stay unknown, not zero.
+        val cardioStart = today.minusDays(27)
+        val cardioTarget = cardio(person, emptyList()).weeklyMinutes * 4
+        if (cardioTarget > 0) {
+            val historyDates = (workouts.mapNotNull { Schedule.parse(it.dateIso) } +
+                cardioEntries.mapNotNull { Schedule.parse(it.dateIso) })
+                .filter { !it.isAfter(today) }
+            val hasFourWeekHistory = historyDates.minOrNull()?.let { !it.isAfter(cardioStart) } == true
+            if (hasFourWeekHistory) {
+                val logged = cardioMinutesInWindow(cardioEntries, today, windowDays = 28)
+                if (logged * 2 < cardioTarget) {
+                    insights += CoachInsight(
+                        kind = CoachInsightKind.CARDIO_GAP,
+                        minutesLogged = logged,
+                        minutesTarget = cardioTarget,
+                    )
+                }
+            }
+        }
+
+        // Two-week training rhythm against the chosen weekdays. Counts
+        // distinct trained days; explicit skips resolve a session but are
+        // not training, so a heap of skips still shows up here — gently.
+        val rhythmStart = today.minusDays(13)
+        val plannedPerWeek = person.effectiveTrainingDays().size
+        if (plannedPerWeek > 0) {
+            val eventDates = (workouts.mapNotNull { Schedule.parse(it.dateIso) } +
+                skippedSessions.mapNotNull { Schedule.parse(it.dateIso) })
+                .filter { !it.isAfter(today) }
+            val hasTwoWeekHistory = eventDates.minOrNull()?.let { !it.isAfter(rhythmStart) } == true
+            if (hasTwoWeekHistory) {
+                val completed = workouts
+                    .mapNotNull { Schedule.parse(it.dateIso) }
+                    .filter { !it.isBefore(rhythmStart) && !it.isAfter(today) }
+                    .distinct()
+                    .size
+                val planned = plannedPerWeek * 2
+                if (completed * 2 < planned) {
+                    insights += CoachInsight(
+                        kind = CoachInsightKind.TRAINING_RHYTHM,
+                        sessionsCompleted = completed,
+                        sessionsPlanned = planned,
+                    )
+                }
+            }
+        }
+
+        // A just-set record is worth one line when nothing needs fixing:
+        // exercises trained in the last fortnight whose latest session is
+        // their best estimated 1RM (see latestSessionIsRecord).
+        val recentExerciseIds = workouts
+            .filter { log ->
+                Schedule.parse(log.dateIso)?.let { date ->
+                    !date.isBefore(rhythmStart) && !date.isAfter(today)
+                } == true
+            }
+            .flatMap { log -> log.sets.map { it.exerciseId } }
+            .distinct()
+        val recordId = recentExerciseIds.firstOrNull { exerciseId ->
+            exerciseInfo(exerciseId) != null && latestSessionIsRecord(workouts, exerciseId, today)
+        }
+        if (recordId != null) {
+            insights += CoachInsight(
+                kind = CoachInsightKind.RECENT_RECORD,
+                exerciseId = recordId,
+            )
+        }
+
+        return insights.take(3)
+    }
+
     // ---------------------------------------------------------------- cardio
 
     fun cardio(profile: UserProfile, cardioClips: List<ExerciseInfo>): CardioPlan {

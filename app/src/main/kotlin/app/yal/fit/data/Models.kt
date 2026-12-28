@@ -460,6 +460,11 @@ data class AppData(
     val healthConnectEnabled: Boolean = false,
     /** Training-time reminder notifications (Phase 6); off until turned on. */
     val remindersEnabled: Boolean = false,
+    /**
+     * Opt-in smart-coach insights (Phase 8): cross-domain patterns explained
+     * on-device. Off by default; never changes the program or loads.
+     */
+    val coachInsightsEnabled: Boolean = false,
     val calibrations: List<Calibration> = emptyList(),
     /** Which body the 3D player shows. Follows the profile sex unless changed. */
     val bodyModel: Sex = Sex.MALE,

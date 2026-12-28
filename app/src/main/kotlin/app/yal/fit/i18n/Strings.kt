@@ -354,6 +354,15 @@ interface Strings {
     val coachSignalPartial: String
     val coachSignalSkips: String
     fun coachPlateauBody(exercise: String): String
+    val coachInsightsTitle: String
+    val coachInsightsBody: String
+    val coachInsightsNote: String
+    fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String
+    fun coachInsightWeightBody(trendKgPerWeek: Float): String
+    fun coachInsightProteinBody(hitDays: Int, daysLogged: Int): String
+    fun coachInsightCardioBody(minutesLogged: Int, minutesTarget: Int): String
+    fun coachInsightRhythmBody(completed: Int, planned: Int): String
+    fun coachInsightRecordBody(exercise: String): String
     val exercisePrefsTitle: String
     val exercisePrefsBody: String
     val exerciseExcludeLabel: String
@@ -1000,6 +1009,23 @@ class FaStrings : Strings {
     override val coachSignalSkips = "غیبت‌های مکرر"
     override fun coachPlateauBody(exercise: String) =
         "«$exercise» سه جلسه روی یک وزنه مانده و تعداد تکرارها بهتر نشده است؛ پیشنهاد جلسه‌ی بعد یک پله سبک‌تر است تا شتاب برگردد."
+    override val coachInsightsTitle = "بینش مربی هوشمند"
+    override val coachInsightsBody = "الگوهای میان حوزه‌ها—ریکاوری، وزن، تغذیه، کاردیو و ریتم تمرین—را روی همین گوشی کنار هم می‌گذارد و توضیح می‌دهد. برنامه، وزنه‌ها و هدف کالری را تغییر نمی‌دهد و چیزی از گوشی بیرون نمی‌رود."
+    override val coachInsightsNote = "فقط توضیح الگوهای ثبت‌شده‌ی خودت است؛ برنامه و وزنه‌ها دست نخورده‌اند."
+    override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
+        val pain = if (jointPainDays > 0) " و در ${n(jointPainDays)} روز درد مفصل هم بوده است" else ""
+        return "در ${n(checkIns)} چک‌این اخیر، ${n(poorSleepDays)} شب خواب کمتر از شش ساعت و ${n(verySoreDays)} روز بی‌حالی شدید ثبت شده است$pain. یک یا دو جلسه‌ی سبک‌تر یا خواب بهتر می‌تواند ریتم را برگرداند؛ برنامه خودش را تغییر نمی‌دهد."
+    }
+    override fun coachInsightWeightBody(trendKgPerWeek: Float) =
+        "روند وزن تو حدود ${kg(trendKgPerWeek)} در هفته حرکت می‌کند و با هدفت هم‌جهت نیست. هدف کالری همین روند را در نظر می‌گیرد؛ ثبت یکدست غذا و خواب کافی کمک می‌کند، نه تغییر ناگهانی."
+    override fun coachInsightProteinBody(hitDays: Int, daysLogged: Int) =
+        "پروتئین فقط در ${n(hitDays)} از ${n(daysLogged)} روز ثبت‌شده به هدف رسیده است؛ یک منبع پروتئین ثابت در هر وعده این فاصله را کوچک می‌کند."
+    override fun coachInsightCardioBody(minutesLogged: Int, minutesTarget: Int) =
+        "کاردیوی ثبت‌شده در چهار هفته‌ی اخیر ${n(minutesLogged)} دقیقه بوده و برنامه حدود ${n(minutesTarget)} دقیقه می‌خواهد. پیاده‌روی هم حساب می‌شود؛ لازم نیست جلسه‌ی جدا باشد."
+    override fun coachInsightRhythmBody(completed: Int, planned: Int) =
+        "در دو هفته‌ی اخیر ${n(completed)} جلسه از ریتم تقریبی ${n(planned)} جلسه‌ای انجام شده است. جلسه‌های کوتاه هم حساب‌اند؛ همین که ریتم ادامه پیدا کند کافی است."
+    override fun coachInsightRecordBody(exercise: String) =
+        "«$exercise» در آخرین جلسه بهترین رکورد برآوردی‌اش را ثبت کرد. همین پیشرفت آرام را ادامه بده."
     override val exercisePrefsTitle = "تنظیمات این حرکت"
     override val exercisePrefsBody = "می‌توانید بگویید این حرکت دیگر در برنامه نیاید، یا حرکت دیگری همیشه جایش را بگیرد. سابقه‌ی تمرین پاک نمی‌شود."
     override val exerciseExcludeLabel = "دیگر در برنامه نیاورد"

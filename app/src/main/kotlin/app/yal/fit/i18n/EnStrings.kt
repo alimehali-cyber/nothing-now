@@ -489,6 +489,23 @@ class EnStrings : Strings {
     override val coachSignalSkips = "frequent skips"
     override fun coachPlateauBody(exercise: String) =
         "“$exercise” has stalled at the same weight for three sessions with no rep progress; the next suggestion steps down one increment to rebuild momentum."
+    override val coachInsightsTitle = "Smart coach insights"
+    override val coachInsightsBody = "Combines patterns across recovery, weight, food, cardio and training rhythm on this phone and explains them. It never changes your program, loads or calorie target, and nothing leaves the phone."
+    override val coachInsightsNote = "It only explains patterns in your own logs — your plan and loads are untouched."
+    override fun coachInsightRecoveryBody(checkIns: Int, poorSleepDays: Int, verySoreDays: Int, jointPainDays: Int): String {
+        val pain = if (jointPainDays > 0) " and ${n(jointPainDays)} days carried joint pain" else ""
+        return "Across your last ${n(checkIns)} check-ins, ${n(poorSleepDays)} nights were under six hours of sleep and ${n(verySoreDays)} days felt very sore$pain. A lighter session or two, or better sleep, can restore the rhythm; the plan itself does not change."
+    }
+    override fun coachInsightWeightBody(trendKgPerWeek: Float) =
+        "Your trend weight is moving about ${kg(trendKgPerWeek)} per week, away from your goal. Your calorie target already accounts for this trend — consistent logging and enough sleep help more than a sudden change."
+    override fun coachInsightProteinBody(hitDays: Int, daysLogged: Int) =
+        "Protein reached its target on only ${n(hitDays)} of ${n(daysLogged)} logged days. One steady protein source at each meal shrinks that gap."
+    override fun coachInsightCardioBody(minutesLogged: Int, minutesTarget: Int) =
+        "Logged cardio over the last four weeks is ${n(minutesLogged)} minutes against about ${n(minutesTarget)} planned. Walks count too — it does not have to be a separate session."
+    override fun coachInsightRhythmBody(completed: Int, planned: Int) =
+        "In the last two weeks you completed ${n(completed)} sessions against a rough rhythm of ${n(planned)}. Short sessions count — keeping the rhythm going is enough."
+    override fun coachInsightRecordBody(exercise: String) =
+        "“$exercise” just set its best estimated 1RM in the latest session. Keep the same steady progression."
     override val exercisePrefsTitle = "Exercise preferences"
     override val exercisePrefsBody = "Tell the planner never to program this exercise again, or to always substitute another one for it. Your logged history is never deleted."
     override val exerciseExcludeLabel = "Never program again"

@@ -218,6 +218,8 @@ fun ProfileScreen(
 
         RemindersCard(state)
 
+        CoachInsightsCard(state)
+
         // --- language and body
         GlassCard {
             Label(strings.languageLabel)
@@ -464,6 +466,29 @@ private fun RemindersCard(state: AppState) {
                 color = Palette.coral,
             )
         }
+    }
+}
+
+/** Opt-in smart-coach insights toggle (Phase 8); presentation only. */
+@Composable
+private fun CoachInsightsCard(state: AppState) {
+    val strings = state.strings
+    val enabled = state.data.coachInsightsEnabled
+    GlassCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                strings.coachInsightsTitle,
+                style = MaterialTheme.typography.titleMedium,
+                color = Palette.text,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = enabled,
+                onCheckedChange = { on -> state.setCoachInsightsEnabled(on) },
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Quiet(strings.coachInsightsBody)
     }
 }
 

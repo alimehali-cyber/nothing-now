@@ -647,6 +647,9 @@ class AppState(context: Context) {
         current.copy(favoriteExerciseIds = next)
     }
 
+    /** Smart-coach insights on/off (Phase 8). Presentation only — the planner never reads this flag. */
+    fun setCoachInsightsEnabled(on: Boolean) = update { it.copy(coachInsightsEnabled = on) }
+
     /** Training-time reminders on/off (Phase 6). Alarms rebuild immediately. */
     fun setRemindersEnabled(on: Boolean) {
         update { it.copy(remindersEnabled = on) }
