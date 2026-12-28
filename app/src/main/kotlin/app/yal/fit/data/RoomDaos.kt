@@ -67,16 +67,16 @@ interface ProgramDao {
 abstract class WorkoutDao {
 
     @Query("SELECT * FROM workout ORDER BY dateIso ASC, id ASC")
-    fun observeAll(): Flow<List<WorkoutEntity>>
+    abstract fun observeAll(): Flow<List<WorkoutEntity>>
 
     @Query("SELECT * FROM workout ORDER BY dateIso ASC, id ASC")
-    suspend fun getAll(): List<WorkoutEntity>
+    abstract suspend fun getAll(): List<WorkoutEntity>
 
     @Query("SELECT * FROM set_entry ORDER BY workoutId ASC, ordinal ASC")
-    fun observeAllSets(): Flow<List<SetEntryEntity>>
+    abstract fun observeAllSets(): Flow<List<SetEntryEntity>>
 
     @Query("SELECT * FROM set_entry WHERE workoutId = :workoutId ORDER BY ordinal ASC")
-    suspend fun setsForWorkout(workoutId: String): List<SetEntryEntity>
+    abstract suspend fun setsForWorkout(workoutId: String): List<SetEntryEntity>
 
     @Insert
     abstract suspend fun insertWorkout(entity: WorkoutEntity)
