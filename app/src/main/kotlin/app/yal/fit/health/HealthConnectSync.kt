@@ -22,9 +22,9 @@ import java.time.ZoneOffset
  * in system settings at any time, and a revoked permission must never break
  * logging a workout. The app reads nothing back.
  *
- * Uses connect-client 1.0.0: the last stable that builds on compileSdk 35 /
- * AGP 8.7. 1.1.0 needs compileSdk 36 and AGP 8.9.1, which this project does
- * not pull in just for a write-only sync.
+ * Uses connect-client 1.1.0 (stable), which is why the project builds with
+ * compileSdk 36 / AGP 8.9.1: 1.1.0 is the first stable release — there never
+ * was a stable 1.0.0, only alphas.
  */
 object HealthConnectSync {
 

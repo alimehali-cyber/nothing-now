@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "app.yal.fit"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.yal.fit"
