@@ -1,0 +1,43 @@
+name: Generate Room schema (temporary)
+
+# TEMPORARY Step 1 helper: compiles the app so Room emits its exported
+# schema, then uploads app/schemas as an artifact. This file is deleted
+# once the generated schema is committed; it never runs on push.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    name: compile + collect schemas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Compile debug and release Kotlin (Room emits schemas)
+        run: ./gradlew :app:compileDebugKotlin :app:compileReleaseKotlin --no-daemon --stacktrace
+
+      - name: List generated schemas
+        run: |
+          find app/schemas -type f | sort
+          tar -czf room-schemas.tar.gz app/schemas
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: room-schemas.tar.gz
+          retention-days: 7
