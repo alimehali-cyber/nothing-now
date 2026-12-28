@@ -16,9 +16,11 @@ import app.yal.fit.data.ProgramItem
 import app.yal.fit.data.Split
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.VolumeRow
+import app.yal.fit.data.WorkoutLog
 import app.yal.fit.data.fallbacks
 import app.yal.fit.data.fits
 import app.yal.fit.data.has
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
@@ -42,10 +44,31 @@ class Planner(private val library: Library) {
 
     private data class DayTemplate(val key: String, val focus: Focus, val slots: List<Slot>)
 
-    fun plan(profile: UserProfile, startIso: String): Program {
+    /**
+     * Builds the plan. [history] (when supplied by the caller) seeds the
+     * recent-exposure counts: exercises trained in the last 14 days score
+     * lower, so a rebuilt plan rotates away from movements already stressed
+     * this fortnight instead of repeating the selections blindly. The seed
+     * is capped at 2 sessions per exercise, so it nudges variety without
+     * ever excluding a needed movement.
+     */
+    fun plan(
+        profile: UserProfile,
+        startIso: String,
+        history: List<WorkoutLog> = emptyList(),
+        today: LocalDate = LocalDate.now(),
+    ): Program {
         val pool = pool(profile)
         val templates = templates(profile)
         val used = HashMap<String, Int>()
+        val windowStart = today.minusDays(13)
+        for (log in history) {
+            val date = Schedule.parse(log.dateIso) ?: continue
+            if (date.isBefore(windowStart) || date.isAfter(today)) continue
+            for (exerciseId in log.sets.map { it.exerciseId }.distinct()) {
+                used[exerciseId] = minOf(2, (used[exerciseId] ?: 0) + 1)
+            }
+        }
         val days = templates.mapIndexed { index, template -> buildDay(profile, pool, template, index, used) }
         val topped = topUp(profile, pool, days, used)
         val volume = volume(profile, topped)

@@ -13,6 +13,7 @@ import app.yal.fit.data.NutritionPlan
 import app.yal.fit.data.Outlook
 import app.yal.fit.data.Pattern
 import app.yal.fit.data.SetEntry
+import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.Sex
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
@@ -336,6 +337,121 @@ object Science {
     /** Sets shown for a week: a deload week keeps roughly half of them. */
     fun setsForWeek(sets: Int, week: Int, experience: Experience): Int =
         if (isDeload(week, experience)) max(1, (sets * 0.5f).roundToInt()) else sets
+
+    // ------------------------------------------------- fatigue-aware deload
+
+    /** Signals that accumulated fatigue may be building (see [assessDeload]). */
+    enum class FatigueSignal { DECLINING_PERFORMANCE, STRUGGLING_SETS, LOW_COMPLETION, FREQUENT_MISSES }
+
+    data class DeloadAssessment(
+        val recommendDeload: Boolean,
+        val periodicDue: Boolean,
+        val signals: List<FatigueSignal>,
+        val enoughHistory: Boolean,
+    )
+
+    /**
+     * Fatigue-aware deload decision (roadmap Phase 2): the periodic block
+     * boundary alone no longer forces a deload. Signals are computed only
+     * from logged history — declining estimated strength, ground-out sets
+     * (reported RIR 0), partial sessions, and frequent explicit skips.
+     * Two or more signals recommend a deload at any time; one signal plus a
+     * due block boundary also does. At a boundary with a clean, sufficient
+     * history the block simply extends (the next boundary is rechecked with
+     * fresh history). With too little history to judge, the periodic
+     * boundary stands as the fallback. These are coaching signals, not a
+     * diagnosis, and thresholds are deliberately coarse (see tests).
+     */
+    fun assessDeload(
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        experience: Experience,
+        week: Int,
+        today: LocalDate = LocalDate.now(),
+    ): DeloadAssessment {
+        val periodicDue = isDeload(week, experience)
+        val sorted = workouts
+            .mapNotNull { log -> Schedule.parse(log.dateIso)?.let { it to log } }
+            .sortedBy { it.first }
+            .map { it.second }
+        val spanDays = if (sorted.size >= 2) {
+            ChronoUnit.DAYS.between(Schedule.parse(sorted.first().dateIso), Schedule.parse(sorted.last().dateIso)).toInt()
+        } else 0
+        val enoughHistory = sorted.size >= 4 && spanDays >= 13
+
+        val signals = mutableListOf<FatigueSignal>()
+
+        // Declining performance: per exercise with >=4 logged sessions,
+        // mean best e1RM of the last 2 sessions vs the previous 2.
+        val byExercise = mutableMapOf<String, MutableList<Float>>()
+        for (log in sorted) {
+            val bestByExercise = log.sets
+                .filter { it.weightKg > 0f && it.reps > 0 }
+                .groupBy { it.exerciseId }
+                .mapValues { (_, sets) -> bestE1RM(sets) }
+            for ((exerciseId, best) in bestByExercise) {
+                if (best > 0f) byExercise.getOrPut(exerciseId) { mutableListOf() } += best
+            }
+        }
+        val declining = byExercise.values.count { history ->
+            if (history.size < 4) false else {
+                val recent = (history[history.size - 1] + history[history.size - 2]) / 2f
+                val previous = (history[history.size - 3] + history[history.size - 4]) / 2f
+                previous > 0f && recent < previous * 0.95f
+            }
+        }
+        if (declining >= 2) signals += FatigueSignal.DECLINING_PERFORMANCE
+
+        // Struggling sets: at least half of the RIR-reported sets across the
+        // last 3 workouts were taken to failure (RIR 0), with >=8 reports.
+        val recentLogs = sorted.takeLast(3)
+        val reportedRir = recentLogs.flatMap { it.sets }.mapNotNull { it.rir }
+        if (reportedRir.size >= 8 && reportedRir.count { it <= 0 } * 2 >= reportedRir.size) {
+            signals += FatigueSignal.STRUGGLING_SETS
+        }
+
+        // Low completion: at least 2 of the last 3 workouts were partial.
+        if (recentLogs.size == 3 && recentLogs.count { it.partial } >= 2) {
+            signals += FatigueSignal.LOW_COMPLETION
+        }
+
+        // Frequent misses: >=3 explicit skips in the last 14 days.
+        val recentSkips = skippedSessions.count { skip ->
+            val date = Schedule.parse(skip.dateIso)
+            date != null && !date.isBefore(today.minusDays(13)) && !date.isAfter(today)
+        }
+        if (recentSkips >= 3) signals += FatigueSignal.FREQUENT_MISSES
+
+        val recommend = when {
+            signals.size >= 2 -> true
+            periodicDue && signals.size == 1 -> true
+            periodicDue && !enoughHistory -> true
+            else -> false
+        }
+        return DeloadAssessment(recommend, periodicDue, signals, enoughHistory)
+    }
+
+    /** History-aware deload check; see [assessDeload]. */
+    fun isDeload(
+        week: Int,
+        experience: Experience,
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        today: LocalDate = LocalDate.now(),
+    ): Boolean = assessDeload(workouts, skippedSessions, experience, week, today).recommendDeload
+
+    /** Sets shown for a week under the fatigue-aware deload decision. */
+    fun setsForWeek(
+        sets: Int,
+        week: Int,
+        experience: Experience,
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        today: LocalDate = LocalDate.now(),
+    ): Int =
+        if (isDeload(week, experience, workouts, skippedSessions, today)) {
+            max(1, (sets * 0.5f).roundToInt())
+        } else sets
 
     // ---------------------------------------------------------------- card sort
 

@@ -336,7 +336,7 @@ class AppState(context: Context) {
         val normalized = profile.normalizedSchedule()
         val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
         val program = if (rebuild && current != null) {
-            Planner(current).plan(normalized.forPlanning(), start)
+            Planner(current).plan(normalized.forPlanning(), start, history = data.workouts)
         } else data.program
         update { it.copy(profile = normalized, program = program, bodyModel = normalized.sex) }
     }
@@ -360,7 +360,7 @@ class AppState(context: Context) {
         val profile = data.profile ?: return
         val current = library ?: return
         val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
-        val program = Planner(current).plan(profile.forPlanning(), start)
+        val program = Planner(current).plan(profile.forPlanning(), start, history = data.workouts)
         update { it.copy(program = program, planVersion = it.planVersion + 1) }
     }
 

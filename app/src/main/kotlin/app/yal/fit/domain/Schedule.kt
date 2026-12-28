@@ -71,6 +71,15 @@ object Schedule {
      */
     fun isDeloadWeek(program: Program, week: Int): Boolean = Science.isDeload(week, program.experience)
 
+    /** Fatigue-aware deload check using the logged history (see Science.assessDeload). */
+    fun isDeloadWeek(
+        program: Program,
+        week: Int,
+        workouts: List<WorkoutLog>,
+        skippedSessions: List<SessionSkip>,
+        date: LocalDate = today(),
+    ): Boolean = Science.isDeload(week, program.experience, workouts, skippedSessions, date)
+
     /** The weekday offsets this program is scheduled on (its own choice, or the legacy default). */
     fun trainingOffsets(program: Program): List<Int> {
         val chosen = program.trainingDays.filter { it in 0..6 }.distinct().sorted()

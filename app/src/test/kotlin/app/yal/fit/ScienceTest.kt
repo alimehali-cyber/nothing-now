@@ -2,6 +2,7 @@ package app.yal.fit
 
 import app.yal.fit.data.Experience
 import app.yal.fit.data.Goal
+import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.SetEntry
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
@@ -126,6 +127,34 @@ class ScienceTest {
         sets = (0 until sets).map { SetEntry("ex", it, 10, 50f) },
     )
 
+    private fun fatigueLog(
+        dateIso: String,
+        exerciseId: String,
+        kg: Float,
+        rir: Int? = 2,
+        setCount: Int = 3,
+        partial: Boolean = false,
+    ) = WorkoutLog(
+        id = "$dateIso-$exerciseId-$kg-$rir",
+        dateIso = dateIso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 1800,
+        sets = (0 until setCount).map { SetEntry(exerciseId, it, 10, kg, rir) },
+        partial = partial,
+    )
+
+    /** Two exercises x four weekly sessions; [weights] per round, rir per round. */
+    private fun twoExerciseHistory(weights: List<Float>, rirs: List<Int?>): List<WorkoutLog> {
+        val dates = listOf("2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26")
+        return dates.flatMapIndexed { i, date ->
+            listOf(
+                fatigueLog(date, "ex-a", weights[i], rirs[i]),
+                fatigueLog(date, "ex-b", weights[i], rirs[i]),
+            )
+        }
+    }
+
     @Test
     fun trainingLoadNeedsTwoWeeksOfHistory() {
         val today = LocalDate.of(2026, 1, 26)
@@ -177,5 +206,77 @@ class ScienceTest {
         assertTrue(Science.isDeload(15, Experience.INTERMEDIATE))
         assertTrue(Science.isDeload(16, Experience.ADVANCED))
         assertFalse(Science.isDeload(14, Experience.ADVANCED))
+    }
+
+    @Test
+    fun deloadExtendsBlockWhenHistoryIsClean() {
+        val today = LocalDate.of(2026, 1, 26)
+        val healthy = twoExerciseHistory(listOf(50f, 55f, 60f, 65f), listOf(2, 2, 2, 2))
+        val atBoundary = Science.assessDeload(healthy, emptyList(), Experience.BEGINNER, 6, today)
+        assertTrue(atBoundary.periodicDue)
+        assertTrue(atBoundary.enoughHistory)
+        assertTrue(atBoundary.signals.isEmpty())
+        // Performing well at the boundary: extend instead of forcing a deload.
+        assertFalse(atBoundary.recommendDeload)
+        assertEquals(4, Science.setsForWeek(4, 6, Experience.BEGINNER, healthy, emptyList(), today))
+    }
+
+    @Test
+    fun deloadKeepsPeriodicFallbackWithoutEnoughHistory() {
+        val today = LocalDate.of(2026, 1, 26)
+        val assessment = Science.assessDeload(emptyList(), emptyList(), Experience.BEGINNER, 6, today)
+        assertFalse(assessment.enoughHistory)
+        assertTrue(assessment.recommendDeload)
+    }
+
+    @Test
+    fun deloadTriggersOnTwoFatigueSignalsOffBlock() {
+        val today = LocalDate.of(2026, 1, 26)
+        // Estimated strength falling on both exercises AND recent sets ground out.
+        val fatigued = twoExerciseHistory(listOf(65f, 60f, 55f, 50f), listOf(2, 2, 0, 0))
+        val assessment = Science.assessDeload(fatigued, emptyList(), Experience.BEGINNER, 5, today)
+        assertFalse(assessment.periodicDue)
+        assertEquals(
+            setOf(Science.FatigueSignal.DECLINING_PERFORMANCE, Science.FatigueSignal.STRUGGLING_SETS),
+            assessment.signals.toSet(),
+        )
+        assertTrue(assessment.recommendDeload)
+        assertEquals(2, Science.setsForWeek(4, 5, Experience.BEGINNER, fatigued, emptyList(), today))
+    }
+
+    @Test
+    fun singleFatigueSignalAloneDoesNotDeloadOffBlock() {
+        val today = LocalDate.of(2026, 1, 26)
+        val decliningOnly = twoExerciseHistory(listOf(65f, 60f, 55f, 50f), listOf(2, 2, 2, 2))
+        val offBlock = Science.assessDeload(decliningOnly, emptyList(), Experience.BEGINNER, 5, today)
+        assertEquals(listOf(Science.FatigueSignal.DECLINING_PERFORMANCE), offBlock.signals)
+        assertFalse(offBlock.recommendDeload)
+        // …but one signal plus a due boundary does trigger it.
+        assertTrue(Science.assessDeload(decliningOnly, emptyList(), Experience.BEGINNER, 6, today).recommendDeload)
+
+        val strugglingOnly = twoExerciseHistory(listOf(50f, 55f, 60f, 65f), listOf(2, 2, 0, 0))
+        val struggling = Science.assessDeload(strugglingOnly, emptyList(), Experience.BEGINNER, 5, today)
+        assertEquals(listOf(Science.FatigueSignal.STRUGGLING_SETS), struggling.signals)
+        assertFalse(struggling.recommendDeload)
+    }
+
+    @Test
+    fun deloadSignalsLowCompletionAndFrequentMisses() {
+        val today = LocalDate.of(2026, 1, 26)
+        val partials = listOf(
+            fatigueLog("2026-01-12", "ex-a", 50f, partial = true),
+            fatigueLog("2026-01-19", "ex-a", 50f, partial = true),
+            fatigueLog("2026-01-26", "ex-a", 50f, partial = false),
+        )
+        val skips = listOf(
+            SessionSkip("2026-01-20", 0),
+            SessionSkip("2026-01-22", 1),
+            SessionSkip("2026-01-24", 0),
+            SessionSkip("2025-12-01", 0),
+        )
+        val assessment = Science.assessDeload(partials, skips, Experience.BEGINNER, 5, today)
+        assertTrue(assessment.signals.contains(Science.FatigueSignal.LOW_COMPLETION))
+        assertTrue(assessment.signals.contains(Science.FatigueSignal.FREQUENT_MISSES))
+        assertTrue(assessment.recommendDeload)
     }
 }

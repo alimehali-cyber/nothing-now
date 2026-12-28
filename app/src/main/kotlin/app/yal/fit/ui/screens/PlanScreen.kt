@@ -69,7 +69,7 @@ fun PlanScreen(
     val profile = state.data.profile ?: return
     val week = Schedule.effectiveWeekNumber(program, state.data.workouts)
     val nextIdx = Schedule.nextDayIndex(program, state.data.workouts, state.data.skippedSessions)
-    val deload = Schedule.isDeloadWeek(program, week)
+    val deload = Schedule.isDeloadWeek(program, week, state.data.workouts, state.data.skippedSessions)
     // Trend-adjusted nutrition: two weeks of weight data refine the estimate.
     val nutrition = Science.adjustedNutrition(profile, state.data.weights)
     var expanded by remember { mutableStateOf<Int?>(null) }
@@ -167,7 +167,12 @@ fun PlanScreen(
                                 Text(
                                     strings.prescription(
                                         if (deload && item.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
-                                            item.copy(sets = Science.setsForWeek(item.sets, week, profile.experience))
+                                            item.copy(
+                                                sets = Science.setsForWeek(
+                                                    item.sets, week, profile.experience,
+                                                    state.data.workouts, state.data.skippedSessions,
+                                                ),
+                                            )
                                         } else item,
                                         info.isometric,
                                     ),

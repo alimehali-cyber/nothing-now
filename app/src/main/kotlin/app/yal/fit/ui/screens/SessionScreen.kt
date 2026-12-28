@@ -97,7 +97,7 @@ fun SessionScreen(
     // The block rhythm counts training weeks completed, not calendar weeks:
     // a holiday does not silently consume the build phase or trigger a deload.
     val week = Schedule.effectiveWeekNumber(program, state.data.workouts)
-    val deload = Schedule.isDeloadWeek(program, week)
+    val deload = Schedule.isDeloadWeek(program, week, state.data.workouts, state.data.skippedSessions)
 
     // A persisted draft for this day restores the session exactly where it
     // left off — logged sets, skipped exercises, substitutes, position,
@@ -183,7 +183,7 @@ fun SessionScreen(
     val info = item?.let { library.find(it.exerciseId) }
     fun effSetsOf(it: ProgramItem): Int =
         if (it.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
-            Science.setsForWeek(it.sets, week, profile.experience)
+            Science.setsForWeek(it.sets, week, profile.experience, state.data.workouts, state.data.skippedSessions)
         } else it.sets
     // Deload weeks actually take half the sets (see Science.setsForWeek).
     val effectiveSets = item?.let { effSetsOf(it) } ?: 0
@@ -825,7 +825,7 @@ private fun suggestWeight(
 ): Float {
     val start = Science.startingLoad(info, profile.forPlanning(), item.repLow, item.rir)
     if (start.bodyweight) return 0f
-    val deload = Science.isDeload(week, profile.experience)
+    val deload = Science.isDeload(week, profile.experience, state.data.workouts, state.data.skippedSessions)
     val step = stepFor(info)
     val lastSession = state.data.workouts.asReversed()
         .firstOrNull { log -> log.sets.any { it.exerciseId == info.id && it.weightKg > 0f } }

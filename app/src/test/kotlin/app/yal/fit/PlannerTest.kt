@@ -7,16 +7,21 @@ import app.yal.fit.data.EquipmentAccess
 import app.yal.fit.data.ExerciseInfo
 import app.yal.fit.data.Kind
 import app.yal.fit.data.Level
+import app.yal.fit.data.ItemRole
 import app.yal.fit.data.Library
 import app.yal.fit.data.LibraryFile
 import app.yal.fit.data.MuscleShare
 import app.yal.fit.data.Pattern
+import app.yal.fit.data.SetEntry
 import app.yal.fit.data.Split
 import app.yal.fit.data.UserProfile
+import app.yal.fit.data.WorkoutLog
 import app.yal.fit.domain.Planner
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class PlannerTest {
 
@@ -96,6 +101,64 @@ class PlannerTest {
         assertEquals(420, program.sessionTimes[0])
         assertEquals(17 * 60, program.sessionTimes[1]) // unset days get the default
         assertEquals(0, program.weeks) // open-ended
+    }
+
+    private fun historyLog(dateIso: String, exerciseId: String) = WorkoutLog(
+        id = "$dateIso-$exerciseId",
+        dateIso = dateIso,
+        dayIndex = 0,
+        week = 1,
+        seconds = 1800,
+        sets = listOf(SetEntry(exerciseId, 0, 10, 20f, 2)),
+    )
+
+    @Test
+    fun recentHistoryRotatesSelectionAwayFromOverusedExercise() {
+        val planner = Planner(library())
+        val today = LocalDate.of(2026, 1, 15)
+        fun mainSquatId(history: List<WorkoutLog>): String =
+            planner.plan(profile(1), "2026-01-16", history = history, today = today)
+                .days[0].items.first { it.role == ItemRole.MAIN }.exerciseId
+
+        // Deterministic baseline pick for the SQUAT slot with no history.
+        val baseline = mainSquatId(emptyList())
+        assertEquals("ex-SQUAT-0", baseline)
+
+        // The baseline exercise was trained twice in the last 14 days, the
+        // alternatives once each: the rebuilt plan must rotate away from it.
+        val history = listOf(
+            historyLog("2026-01-14", "ex-SQUAT-0"),
+            historyLog("2026-01-13", "ex-SQUAT-0"),
+            historyLog("2026-01-14", "ex-SQUAT-1"),
+            historyLog("2026-01-14", "ex-SQUAT-2"),
+        )
+        assertNotEquals(baseline, mainSquatId(history))
+
+        // History outside the 14-day window does not penalise.
+        val stale = listOf(historyLog("2025-12-01", "ex-SQUAT-0"))
+        assertEquals(baseline, mainSquatId(stale))
+    }
+
+    @Test
+    fun syntheticProfilesAlwaysGetUsableDays() {
+        // Benchmark invariants across day counts: every day keeps main work
+        // from the filtered pool (strength kinds in working roles).
+        val planner = Planner(library())
+        val lib = library()
+        for (d in 1..7) {
+            val program = planner.plan(profile(d), "2026-01-05", today = LocalDate.of(2026, 1, 5))
+            assertEquals("days=$d", d, program.days.size)
+            for (day in program.days) {
+                assertTrue("days=$d day=${day.index} has main work", day.items.any { it.role == ItemRole.MAIN })
+                for (item in day.items) {
+                    if (item.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
+                        val info = lib.find(item.exerciseId)
+                        assertTrue("days=$d ${item.exerciseId} is strength work", info?.kind == Kind.STRENGTH)
+                        assertTrue("days=$d ${item.exerciseId} fits equipment", info?.equipment?.all { it == Equip.BODYWEIGHT } == true)
+                    }
+                }
+            }
+        }
     }
 
     @Test

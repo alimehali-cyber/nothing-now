@@ -93,7 +93,7 @@ fun TodayScreen(
     val streak = Schedule.streak(state.data.workouts, today)
     val latestWeight = state.data.weights.lastOrNull()?.kg ?: profile.weightKg
     val setsThisWeek = weekLogs.sumOf { log -> log.sets.size }
-    val deload = Schedule.isDeloadWeek(program, week)
+    val deload = Schedule.isDeloadWeek(program, week, state.data.workouts, state.data.skippedSessions)
 
     Column(
         Modifier
