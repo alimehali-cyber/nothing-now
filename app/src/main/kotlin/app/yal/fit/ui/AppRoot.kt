@@ -40,9 +40,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -71,8 +72,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import app.yal.fit.AppState
@@ -332,9 +334,14 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
     val icons: List<ImageVector> = listOf(Icons.Rounded.Home, Icons.Rounded.CalendarMonth, Icons.Rounded.FitnessCenter, Icons.Rounded.Insights, Icons.Rounded.Person)
     val count = labels.size
     val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
     val currentTab by rememberUpdatedState(tab)
     val currentOnTab by rememberUpdatedState(onTab)
+    // Row order flips in RTL and CenterStart is the right edge there, while
+    // Modifier.offset and pointer coordinates stay physical — so pill
+    // travel and pointer-to-tab math mirror in RTL. Handlers read the
+    // updated value (their pointerInput blocks are keyed only on count).
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val currentRtl by rememberUpdatedState(rtl)
 
     // Continuous selection in tab units: springs to the chosen tab, follows
     // the finger while dragging.
@@ -344,10 +351,19 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
     var fingerX by remember { mutableFloatStateOf(0f) }
     var dragStartX by remember { mutableFloatStateOf(0f) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
+    var dragFraction by remember { mutableFloatStateOf(tab.toFloat()) }
 
     LaunchedEffect(tab, dragging) {
         if (!dragging) {
             pos.animateTo(tab.toFloat(), spring(dampingRatio = 0.72f, stiffness = 420f))
+        }
+    }
+    // While dragging the pill follows the latest finger fraction;
+    // collectLatest cancels superseded snaps, so on release no stale snap
+    // can race the settle spring.
+    LaunchedEffect(dragging) {
+        if (dragging) {
+            snapshotFlow { dragFraction }.collectLatest { value -> pos.snapTo(value) }
         }
     }
     val swell by animateFloatAsState(
@@ -372,6 +388,10 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
+                // Explicit height: the tab slots use fillMaxHeight, which
+                // would otherwise claim the full incoming max height and
+                // crush the weighted content above the dock.
+                .height(60.dp)
                 .graphicsLayer { scaleX = swell; scaleY = swell }
                 .shadow(20.dp, pillShape, ambientColor = Palette.shadowAmbient, spotColor = Palette.shadowSpot)
                 .clip(pillShape)
@@ -404,12 +424,18 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                         onPress = { offset ->
                             fingerX = offset.x
                             pressed = true
-                            tryAwaitRelease()
-                            pressed = false
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                // A cancelled press (drag takeover or a
+                                // vertical slide-off) must not stick pressed.
+                                if (!dragging) pressed = false
+                            }
                         },
                         onTap = { offset ->
                             val slotPx = (size.width - padPx * 2f) / count
-                            val index = ((offset.x - padPx) / slotPx).toInt().coerceIn(0, count - 1)
+                            val fromLeft = ((offset.x - padPx) / slotPx).toInt().coerceIn(0, count - 1)
+                            val index = if (currentRtl) count - 1 - fromLeft else fromLeft
                             if (index != currentTab) {
                                 currentOnTab(index)
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -419,22 +445,30 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                 }
                 .pointerInput(count) {
                     val padPx = 6.dp.toPx()
-                    val slotPx = (size.width - padPx * 2f) / count
+                    // Width read live at event time: this block is keyed only
+                    // on count, and rotation/resize (handled without
+                    // recreation via configChanges) must not leave it stale.
+                    val fractionAt: (Float) -> Float = { x ->
+                        val slotPx = (size.width - padPx * 2f) / count
+                        val fromLeft = ((x - padPx) / slotPx - 0.5f).coerceIn(0f, (count - 1).toFloat())
+                        if (currentRtl) (count - 1).toFloat() - fromLeft else fromLeft
+                    }
                     detectHorizontalDragGestures(
                         onDragStart = { offset ->
-                            dragging = true
-                            pressed = true
                             dragStartX = offset.x
                             dragTotal = 0f
                             fingerX = offset.x
+                            dragFraction = fractionAt(offset.x)
+                            dragging = true
+                            pressed = true
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()
                             dragTotal += dragAmount
                             val x = (dragStartX + dragTotal).coerceIn(padPx, size.width - padPx)
                             fingerX = x
-                            val fx = ((x - padPx) / slotPx - 0.5f).coerceIn(0f, (count - 1).toFloat())
-                            scope.launch { pos.snapTo(fx) }
+                            val fx = fractionAt(x)
+                            dragFraction = fx
                             val nearest = fx.roundToInt()
                             if (nearest != currentTab) {
                                 currentOnTab(nearest)
@@ -453,7 +487,9 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = slot * pos.value)
+                    // CenterStart is the right edge in RTL and offset is
+                    // physical, so the pill travels leftwards there.
+                    .offset(x = if (rtl) -(slot * pos.value) else slot * pos.value)
                     .width(slot)
                     .height(48.dp)
                     .graphicsLayer { scaleX = lift; scaleY = lift }
@@ -470,7 +506,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .semantics {
+                            .semantics(mergeDescendants = true) {
                                 role = Role.Tab
                                 selected = index == tab
                                 onClick { onTab(index); true }
@@ -481,7 +517,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, labels: List<String>) {
                             val iconScale = 1f + 0.16f * closeness
                             Icon(
                                 icons[index],
-                                contentDescription = label,
+                                contentDescription = null,
                                 tint = ink,
                                 modifier = Modifier.size(21.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
                             )
