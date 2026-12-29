@@ -497,6 +497,8 @@ interface Strings {
     val copiedLabel: String
     val restoredLabel: String
     val invalidBackup: String
+    val restoreReplaceTitle: String
+    val restoreReplaceBody: String
     val exportFileButton: String
     val importFileButton: String
     val healthTitle: String
@@ -1170,6 +1172,8 @@ class FaStrings : Strings {
     override val copiedLabel = "کپی شد"
     override val restoredLabel = "بازیابی شد"
     override val invalidBackup = "این متن پشتیبان معتبر نیست."
+    override val restoreReplaceTitle = "اطلاعات فعلی با این پشتیبان جایگزین شود؟"
+    override val restoreReplaceBody = "پروفایل، برنامه، سابقهٔ تمرین و وزن‌های فعلی با محتوای این پشتیبان عوض می‌شوند. این کار برگشت ندارد."
     override val exportFileButton = "ذخیره فایل پشتیبان"
     override val importFileButton = "بارگذاری از فایل"
     override val healthTitle = "اتصال به Health Connect"

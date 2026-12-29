@@ -352,6 +352,9 @@ private fun BackupCard(state: AppState) {
     var copied by remember { mutableStateOf(false) }
     var restored by remember { mutableStateOf(false) }
     var invalid by remember { mutableStateOf(false) }
+    // A valid backup waits here until the person confirms it replaces
+    // everything on the phone; nothing is overwritten by just picking it.
+    var pendingRestore by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var fileSaved by remember { mutableStateOf(false) }
     val exportFileLauncher = rememberLauncherForActivityResult(
@@ -373,8 +376,8 @@ private fun BackupCard(state: AppState) {
             val text = runCatching {
                 context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
             }.getOrNull()
-            if (text != null && state.importJson(text)) {
-                restored = true
+            if (text != null && state.isValidBackup(text)) {
+                pendingRestore = text
                 invalid = false
             } else {
                 invalid = true
@@ -431,9 +434,12 @@ private fun BackupCard(state: AppState) {
             modifier = Modifier.fillMaxWidth(),
             enabled = paste.isNotBlank(),
         ) {
-            val ok = state.importJson(paste)
-            restored = ok
-            invalid = !ok
+            if (state.isValidBackup(paste)) {
+                pendingRestore = paste
+                invalid = false
+            } else {
+                invalid = true
+            }
         }
         Spacer(Modifier.height(10.dp))
         SecondaryButton(strings.importFileButton, modifier = Modifier.fillMaxWidth()) {
@@ -443,6 +449,29 @@ private fun BackupCard(state: AppState) {
             Spacer(Modifier.height(8.dp))
             Text(strings.invalidBackup, style = MaterialTheme.typography.labelMedium, color = Palette.coral)
         }
+    }
+
+    pendingRestore?.let { text ->
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            containerColor = Palette.deep,
+            titleContentColor = Palette.text,
+            textContentColor = Palette.textSoft,
+            title = { Text(strings.restoreReplaceTitle) },
+            text = { Text(strings.restoreReplaceBody) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingRestore = null
+                    restored = state.importJson(text)
+                    invalid = !restored
+                }) { Text(strings.importButton, color = Palette.coral) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestore = null }) {
+                    Text(strings.cancel, color = Palette.textSoft)
+                }
+            },
+        )
     }
 }
 

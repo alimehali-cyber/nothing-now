@@ -64,6 +64,11 @@ object ReminderScheduler {
             for (offset in 0..7) {
                 val date = now.toLocalDate().plusDays(offset.toLong())
                 val day = Schedule.sessionFor(program, date) ?: continue
+                // Already trained or deliberately skipped that day: no nudge.
+                val dateIso = Schedule.iso(date)
+                if (data.workouts.any { it.dateIso == dateIso } ||
+                    data.skippedSessions.any { it.dateIso == dateIso }
+                ) continue
                 val minutes = Schedule.timeMinutesForDay(program, day.index)
                 val trigger = LocalDateTime.of(date, LocalTime.of(minutes / 60, minutes % 60))
                 if (!trigger.isAfter(now)) continue

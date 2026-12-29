@@ -418,6 +418,8 @@ class AppState(context: Context) {
         val sync = data.healthConnectEnabled
         val title = strings.todayTitle
         update { it.copy(workouts = (it.workouts + log).sortedBy { entry -> entry.dateIso }) }
+        // Today's reminder must not fire once today's session is done.
+        rescheduleReminders()
         if (sync) io.launch { HealthConnectSync.writeWorkout(app, log, title) }
     }
 
@@ -438,7 +440,10 @@ class AppState(context: Context) {
         current.copy(calibrations = current.calibrations.filterNot { it.exerciseId == exerciseId } + entry)
     }
 
-    fun removeWorkout(id: String) = update { it.copy(workouts = it.workouts.filterNot { it.id == id }) }
+    fun removeWorkout(id: String) {
+        update { it.copy(workouts = it.workouts.filterNot { it.id == id }) }
+        rescheduleReminders()
+    }
 
     /**
      * Correct one logged set by position in its workout (Phase 6 history
@@ -507,17 +512,23 @@ class AppState(context: Context) {
      * returns next cycle — a skip is a decision, not a debt, and it must
      * never stack into a punitive catch-up workout.
      */
-    fun skipSession(dayIndex: Int, dateIso: String = Schedule.iso(Schedule.today())) = update { current ->
-        if (current.skippedSessions.any { it.dateIso == dateIso }) current
-        else current.copy(
-            skippedSessions = (current.skippedSessions + SessionSkip(dateIso, dayIndex))
-                .sortedBy { it.dateIso },
-        )
+    fun skipSession(dayIndex: Int, dateIso: String = Schedule.iso(Schedule.today())) {
+        update { current ->
+            if (current.skippedSessions.any { it.dateIso == dateIso }) current
+            else current.copy(
+                skippedSessions = (current.skippedSessions + SessionSkip(dateIso, dayIndex))
+                    .sortedBy { it.dateIso },
+            )
+        }
+        rescheduleReminders()
     }
 
     /** Undoes a same-day skip made in error; the session becomes due again. */
-    fun removeSkip(dateIso: String) = update { current ->
-        current.copy(skippedSessions = current.skippedSessions.filterNot { it.dateIso == dateIso })
+    fun removeSkip(dateIso: String) {
+        update { current ->
+            current.copy(skippedSessions = current.skippedSessions.filterNot { it.dateIso == dateIso })
+        }
+        rescheduleReminders()
     }
 
     // ------------------------------------------------------- unfinished workout
@@ -641,6 +652,12 @@ class AppState(context: Context) {
 
     /** Full backup as portable JSON text. Stays on the device unless the user shares it. */
     fun exportJson(): String = encodeBackup(data)
+
+    /** Whether [text] is a backup [importJson] would accept (nothing is changed). */
+    fun isValidBackup(text: String): Boolean {
+        val restored = decodeBackup(text) ?: return false
+        return restored.profile != null && restored.program != null
+    }
 
     /** Restore from backup text. Returns false when the text is not a valid backup. */
     fun importJson(text: String): Boolean {

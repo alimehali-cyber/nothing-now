@@ -663,6 +663,8 @@ class EnStrings : Strings {
     override val copiedLabel = "Copied"
     override val restoredLabel = "Restored"
     override val invalidBackup = "This backup text is not valid."
+    override val restoreReplaceTitle = "Replace your current data?"
+    override val restoreReplaceBody = "Your current profile, plan, training history and weights will be replaced by this backup. This cannot be undone."
     override val exportFileButton = "Save backup file"
     override val importFileButton = "Load from file"
     override val healthTitle = "Health Connect"
