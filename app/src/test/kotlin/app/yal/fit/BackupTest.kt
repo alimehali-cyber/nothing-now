@@ -4,6 +4,7 @@ import app.yal.fit.data.AppData
 import app.yal.fit.data.FoodEntry
 import app.yal.fit.data.Lang
 import app.yal.fit.data.UserProfile
+import app.yal.fit.data.sanitized
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.domain.effectiveTrainingDays
 import org.junit.Assert.assertEquals
@@ -58,13 +59,21 @@ class BackupTest {
     }
 
     @Test
-    fun hugeAndNonFiniteWeightsAreHandledOnDecode() {
-        // 1e39 overflows Float (but not Double), so it decodes to Infinity
-        // and must be dropped; an ordinary huge value is clamped.
+    fun hugeWeightsAreClampedOnDecode() {
         val restored = decodeBackup(
-            """{"lang":"FA","weights":[{"dateIso":"2026-01-01","kg":5000},{"dateIso":"2026-01-02","kg":1e39}]}""",
+            """{"lang":"FA","weights":[{"dateIso":"2026-01-01","kg":5000}]}""",
         )!!
         assertEquals(listOf(1000f), restored.weights.map { it.kg })
+    }
+
+    @Test
+    fun nonFiniteProfileWeightFallsBackToDefault() {
+        // The app's own encoder can never write Infinity/NaN (the JSON
+        // encoder refuses non-finite floats), so the non-finite guard is
+        // exercised directly on sanitized() rather than via a hand-written
+        // JSON literal whose overflow handling is parser-specific.
+        assertEquals(75f, UserProfile(weightKg = Float.NaN).sanitized().weightKg)
+        assertEquals(75f, UserProfile(weightKg = Float.POSITIVE_INFINITY).sanitized().weightKg)
     }
 
     @Test
