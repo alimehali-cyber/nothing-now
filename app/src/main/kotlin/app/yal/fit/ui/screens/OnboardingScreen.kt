@@ -2,6 +2,8 @@ package app.yal.fit.ui.screens
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -117,6 +118,7 @@ fun OnboardingScreen(
         mutableStateOf(initial?.screening?.answers ?: emptyMap<String, ScreeningAnswer>())
     }
 
+
     fun profile() = UserProfile(
         name = name.trim(),
         age = age,
@@ -134,6 +136,11 @@ fun OnboardingScreen(
         limitations = limitations,
         createdAt = initial?.createdAt ?: 0L,
         screening = Screening(screeningAnswers, Schedule.iso(Schedule.today())),
+        // Permanent preferences live on the stored profile, not in this
+        // wizard: carry them over so editing the profile can never
+        // silently forget the user's exclusions and substitutes.
+        excludedExerciseIds = initial?.excludedExerciseIds ?: emptyList(),
+        exerciseSubstitutes = initial?.exerciseSubstitutes ?: emptyMap(),
     )
 
     fun goNext() {
@@ -152,16 +159,28 @@ fun OnboardingScreen(
         }
     }
 
+    // System back walks the wizard backwards instead of dumping the user
+    // out of the app mid-setup with everything lost. On the first-run
+    // intro the handler stays disabled, so back exits as usual.
+    BackHandler(enabled = editing || step > firstStep) {
+        if (step > firstStep) goBack() else onCancel()
+    }
+
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         // --- top
         Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(
-                    icon = if (editing || step > firstStep) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.Close,
-                    label = if (editing || step > firstStep) strings.back else strings.close,
-                    onClick = { if (step > firstStep) goBack() else onCancel() },
-                )
-                Spacer(Modifier.width(14.dp))
+                // No close affordance on the first-run intro: there is
+                // nowhere to cancel to yet, and a dead button is worse
+                // than none.
+                if (editing || step > firstStep) {
+                    RoundIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        label = strings.back,
+                        onClick = { goBack() },
+                    )
+                    Spacer(Modifier.width(14.dp))
+                }
                 Text(
                     if (editing) {
                         strings.editProfile

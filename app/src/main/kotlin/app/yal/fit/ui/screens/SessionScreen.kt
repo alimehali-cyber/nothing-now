@@ -82,6 +82,9 @@ import app.yal.fit.ui.components.Tag
 import app.yal.fit.ui.components.ThreeDExercise
 import app.yal.fit.ui.theme.Palette
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.roundToInt
 
 @Composable
@@ -178,6 +181,17 @@ fun SessionScreen(
             state.pauseDraftSegment()
         }
     }
+    // Returning after the app was backgrounded (MainActivity banks the
+    // segment on pause) restarts the running segment via the draft merge,
+    // so away time never counts and resumed training counts from return.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) persistDraft()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     // Today's readiness check-in (Phase 5): poor sleep/soreness eases the
     // target RIR, and short-on-time drops optional items first (the
@@ -191,6 +205,14 @@ fun SessionScreen(
         Science.shortSessionItems(day.items, availableMinutes)
     } else {
         day.items
+    }
+    // A draft can outlive the item list it was started on (readiness edited
+    // while the draft sits on Today, or the plan rebuilt from Profile):
+    // never sit past the end of the list it would resume into.
+    LaunchedEffect(sessionItems.size) {
+        if (itemIndex > sessionItems.lastIndex) {
+            itemIndex = sessionItems.lastIndex.coerceAtLeast(0)
+        }
     }
 
     val baseItem = sessionItems.getOrNull(itemIndex)
@@ -239,6 +261,11 @@ fun SessionScreen(
         val current = item ?: return@LaunchedEffect
         val exercise = library.find(current.exerciseId) ?: return@LaunchedEffect
         playing = true
+        // Cardio starts at the planned minutes (or what was already logged
+        // when backing into a completed block), never at zero.
+        if (current.role == ItemRole.CARDIO) {
+            cardioMinutes = cardioLoggedAt[itemIndex] ?: current.minutes
+        }
         val doneForThis = entries.filter { it.exerciseId == exercise.id }
         setIndex = (doneForThis.size + 1).coerceAtMost(maxOf(1, effSetsOf(current)))
         reps = doneForThis.lastOrNull()?.reps ?: current.repLow.coerceAtLeast(1)
@@ -385,6 +412,7 @@ fun SessionScreen(
                 seconds = sessionSeconds(),
                 note = note,
                 onNote = { note = it; persistDraft(it) },
+                onResume = { finished = false },
                 onSave = {
                     // Saving with no sets at all is a skipped session, not a
                     // completed workout: it must not advance the rotation as
@@ -580,7 +608,7 @@ fun SessionScreen(
                         value = strings.n(reps),
                         modifier = Modifier.weight(1f),
                         onMinus = { if (reps > 1) reps -= 1 },
-                        onPlus = { reps += 1 },
+                        onPlus = { if (reps < 200) reps += 1 },
                     )
                     val suggestion = Science.startingLoad(info, profile.forPlanning(), item.repLow, item.rir)
                     if (suggestion.bodyweight) {
@@ -597,7 +625,7 @@ fun SessionScreen(
                             value = strings.kg(weight),
                             modifier = Modifier.weight(1f),
                             onMinus = { weight = (weight - stepFor(info)).coerceAtLeast(0f) },
-                            onPlus = { weight += stepFor(info) },
+                            onPlus = { weight = (weight + stepFor(info)).coerceAtMost(500f) },
                         )
                     }
                 }
@@ -969,6 +997,7 @@ private fun SummaryCard(
     seconds: Int,
     note: String,
     onNote: (String) -> Unit,
+    onResume: () -> Unit,
     onSave: () -> Unit,
 ) {
     val strings = state.strings
@@ -1017,6 +1046,10 @@ private fun SummaryCard(
         Text(strings.finishBody, style = MaterialTheme.typography.labelSmall, color = Palette.textQuiet)
         Spacer(Modifier.height(14.dp))
         PrimaryButton(strings.finishWorkout, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.Check, onClick = onSave)
+        Spacer(Modifier.height(8.dp))
+        // Tapped Finish by accident? The draft is still on disk either
+        // way; this just walks back into the workout.
+        SecondaryButton(strings.back, modifier = Modifier.fillMaxWidth()) { onResume() }
     }
 }
 

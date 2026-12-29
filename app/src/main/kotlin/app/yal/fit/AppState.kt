@@ -315,6 +315,7 @@ class AppState(context: Context) {
         corruption = null
         data = fresh
         persistNow(fresh)
+        rescheduleReminders()
     }
 
     fun setLang(lang: Lang) = update { it.copy(lang = lang) }
@@ -652,6 +653,8 @@ class AppState(context: Context) {
         shelveJsonFile()
         corruption = null
         update { restored }
+        // Alarms follow the restored plan, not the one it replaced.
+        rescheduleReminders()
         return true
     }
 
@@ -692,8 +695,11 @@ class AppState(context: Context) {
         }
     }
 
-    fun resetEverything() = update {
-        AppData(lang = it.lang)
+    fun resetEverything() {
+        update { AppData(lang = it.lang) }
+        // Cancel the old plan's alarms instead of letting them fire
+        // into the fresh, un-onboarded state.
+        rescheduleReminders()
     }
 
     fun newWorkoutId(): String = UUID.randomUUID().toString()

@@ -45,6 +45,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.yal.fit.data.ThemeMode
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -355,12 +358,12 @@ private fun BackupCard(state: AppState) {
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use {
-                    it.write(state.exportJson().toByteArray())
-                }
-            }
-            fileSaved = true
+            // Only claim success when the bytes actually landed.
+            fileSaved = runCatching {
+                val out = context.contentResolver.openOutputStream(uri)
+                    ?: error("No output stream for backup file")
+                out.use { it.write(state.exportJson().toByteArray()) }
+            }.isSuccess
         }
     }
     val importFileLauncher = rememberLauncherForActivityResult(
@@ -454,7 +457,12 @@ private fun RemindersCard(state: AppState) {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (!granted) denied = true
+        if (!granted) {
+            denied = true
+            // Nothing can be shown without the permission: don't leave
+            // the toggle (and its alarms) claiming otherwise.
+            state.setRemindersEnabled(false)
+        }
     }
     GlassCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -678,6 +686,7 @@ private fun HealthConnectCard(state: AppState) {
 
 @Composable
 private fun RowRow(title: String, onClick: () -> Unit) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Row(
         Modifier
             .fillMaxWidth()
@@ -691,7 +700,8 @@ private fun RowRow(title: String, onClick: () -> Unit) {
             Icons.Rounded.ArrowForward,
             contentDescription = null,
             tint = Palette.textQuiet,
-            modifier = Modifier.size(18.dp),
+            // The forward arrow must mirror in RTL (unlike the auto-mirrored back arrow).
+            modifier = Modifier.size(18.dp).rotate(if (rtl) 180f else 0f),
         )
     }
 }

@@ -459,16 +459,19 @@ private fun SessionHero(
                         ),
                     ),
             )
+            // White on the dark scrim in BOTH themes: the scrim stays dark
+            // over the player art even in Pretty, where Palette.text would
+            // be dark-on-dark and unreadable.
             Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
                 Text(
                     strings.focusName(day.focus),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = Palette.text,
+                    color = Color.White,
                 )
                 Text(
                     strings.sessionLine(count, day.minutes) + " · " + strings.clock(timeMinutes),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Palette.textSoft,
+                    color = Color.White.copy(alpha = 0.85f),
                 )
             }
             Row(Modifier.align(Alignment.TopEnd).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -48,6 +48,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        // Bank the workout timer segment first (a synchronous state
+        // update), so backgrounded time never counts as training time;
+        // the session screen restarts the segment when it resumes.
+        state.pauseDraftSegment()
         // Let queued saves land before the process can be reclaimed.
         flushScope.launch { state.flushSaves() }
     }

@@ -2,6 +2,8 @@ package app.yal.fit.ui.screens
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -76,6 +78,9 @@ fun ExerciseScreen(
     val strings = state.strings
     val library = state.library ?: return
     val info = library.find(exerciseId) ?: return
+    // System back must land where the Close button lands (the session when
+    // opened mid-workout), not dump the user Home via the shell handler.
+    BackHandler { onClose() }
 
     var playing by remember(exerciseId) { mutableStateOf(true) }
     var speed by remember(exerciseId) { mutableFloatStateOf(1f) }
@@ -331,8 +336,13 @@ fun ExerciseScreen(
                     }
                     Column(Modifier.weight(1f)) {
                         Label(strings.nextStepTitle)
-                        val next = info.next?.let { library.find(it)?.name?.of(strings.lang) }
-                        Text(next ?: strings.noNextStep, style = MaterialTheme.typography.bodySmall, color = Palette.textSoft)
+                        val nextInfo = info.next?.let { library.find(it) }
+                        Text(
+                            nextInfo?.name?.of(strings.lang) ?: strings.noNextStep,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Palette.textSoft,
+                            modifier = nextInfo?.let { Modifier.clickable { onOpenExercise(it.id) } } ?: Modifier,
+                        )
                     }
                 }
             }

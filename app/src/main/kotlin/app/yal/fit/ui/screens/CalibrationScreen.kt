@@ -1,5 +1,6 @@
 package app.yal.fit.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +73,9 @@ fun CalibrationScreen(
     val library = state.library ?: return
     val profile = state.data.profile ?: return
     val info = library.find(exerciseId) ?: return
+    // System back returns like the Close button (to the session or
+    // exercise page this was opened from), not Home.
+    BackHandler { onClose() }
     val start = Science.startingLoad(info, profile.forPlanning(), 8, 2)
 
     var playing by remember(exerciseId) { mutableStateOf(true) }
@@ -81,6 +85,8 @@ fun CalibrationScreen(
     var step by remember(exerciseId) { mutableIntStateOf(1) }
     var result by remember(exerciseId) { mutableStateOf<Float?>(null) }
     val bodyweight = start.bodyweight
+    // The ramp never suggests beyond twice the estimate's top end.
+    val capKg = (start.kgHigh * 2f).coerceAtLeast(50f)
 
     Column(
         Modifier
@@ -156,7 +162,7 @@ fun CalibrationScreen(
                             color = Palette.text,
                         )
                     }
-                    StepIcon(Icons.Rounded.Add) { weight += 2.5f }
+                    StepIcon(Icons.Rounded.Add) { weight = (weight + 2.5f).coerceAtMost(capKg) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -167,7 +173,9 @@ fun CalibrationScreen(
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton(strings.calibrateLight, modifier = Modifier.weight(1f)) {
-                        weight = roundToStep(weight * 1.2f)
+                        // Always visibly heavier: rounding alone can stall
+                        // at small weights (2.5 * 1.2 rounds back to 2.5).
+                        weight = maxOf(roundToStep(weight * 1.2f), weight + 2.5f).coerceAtMost(capKg)
                         step = (step + 1).coerceAtMost(4)
                     }
                     SecondaryButton(strings.calibrateHeavy, modifier = Modifier.weight(1f)) {

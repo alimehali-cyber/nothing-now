@@ -468,14 +468,14 @@ private fun WeightLogger(state: AppState, initial: Float) {
     Label(strings.weightTodayLabel)
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        MiniStep(Icons.Rounded.Remove) { value = (value - 0.5f).coerceAtLeast(30f) }
+        MiniStep(Icons.Rounded.Remove) { value = (value - 0.5f).coerceAtLeast(30f); saved = false }
         Text(
             strings.kg(value),
             style = MaterialTheme.typography.headlineSmall,
             color = Palette.text,
             modifier = Modifier.weight(1f),
         )
-        MiniStep(Icons.Rounded.Add) { value = (value + 0.5f).coerceAtMost(250f) }
+        MiniStep(Icons.Rounded.Add) { value = (value + 0.5f).coerceAtMost(250f); saved = false }
     }
     Spacer(Modifier.height(10.dp))
     PrimaryButton(
