@@ -730,7 +730,9 @@ private fun HistoryEditDialog(state: AppState, log: WorkoutLog, onClose: () -> U
     val editingEntry = editingSet?.let { position -> log.sets.getOrNull(position) }
     var editReps by remember(log.id, editingSet) { mutableIntStateOf(editingEntry?.reps ?: 1) }
     var editWeight by remember(log.id, editingSet) { mutableFloatStateOf(editingEntry?.weightKg ?: 0f) }
-    var editRir by remember(log.id, editingSet) { mutableIntStateOf(editingEntry?.rir ?: 2) }
+    // Effort stays null (unrecorded) unless the person actually sets it:
+    // correcting only reps or weight must not invent an RIR value.
+    var editRir by remember(log.id, editingSet) { mutableStateOf(editingEntry?.rir) }
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -771,14 +773,14 @@ private fun HistoryEditDialog(state: AppState, log: WorkoutLog, onClose: () -> U
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MiniStep(Icons.Rounded.Remove) { editRir = (editRir - 1).coerceAtLeast(0) }
+                        MiniStep(Icons.Rounded.Remove) { editRir = ((editRir ?: 2) - 1).coerceAtLeast(0) }
                         Text(
-                            strings.setRirLabel + ": " + strings.n(editRir),
+                            strings.setRirLabel + ": " + (editRir?.let { strings.n(it) } ?: "—"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.text,
                             modifier = Modifier.weight(1f),
                         )
-                        MiniStep(Icons.Rounded.Add) { editRir = (editRir + 1).coerceAtMost(4) }
+                        MiniStep(Icons.Rounded.Add) { editRir = ((editRir ?: 1) + 1).coerceAtMost(4) }
                     }
                     Spacer(Modifier.height(12.dp))
                     PrimaryButton(strings.save, modifier = Modifier.fillMaxWidth()) {
