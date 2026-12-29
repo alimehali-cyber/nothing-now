@@ -115,6 +115,7 @@ interface Strings {
     val setsLabel: String
     val repsLabel: String
     val kgLabel: String
+    val cmLabel: String
     val rirLabel: String
     fun rir(value: Int): String
     fun workoutCount(value: Int): String
@@ -641,6 +642,7 @@ class FaStrings : Strings {
     override val setsLabel = "ست"
     override val repsLabel = "تکرار"
     override val kgLabel = "کیلو"
+    override val cmLabel = "سانتی‌متر"
     override val rirLabel = "تکرار در ذخیره"
     override fun rir(value: Int) = "تا ${n(value)} تکرار پیش از ناتوانی"
     override fun workoutCount(value: Int) = "${n(value)} تمرین"

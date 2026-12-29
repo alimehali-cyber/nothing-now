@@ -65,6 +65,7 @@ import app.yal.fit.ui.components.BarcodeScannerView
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.Label
 import app.yal.fit.ui.components.LegendDot
+import app.yal.fit.ui.components.NumericField
 import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.SecondaryButton
 import app.yal.fit.ui.components.Quiet
@@ -469,12 +470,17 @@ private fun WeightLogger(state: AppState, initial: Float) {
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MiniStep(Icons.Rounded.Remove) { value = (value - 0.5f).coerceAtLeast(30f); saved = false }
-        Text(
-            strings.kg(value),
-            style = MaterialTheme.typography.headlineSmall,
-            color = Palette.text,
-            modifier = Modifier.weight(1f),
+        // Typing the weight is faster than counting it in 0.5 kg steps.
+        NumericField(
+            value = value,
+            min = 30f,
+            max = 250f,
+            decimals = 1,
+            format = { v -> strings.n(v, if (v % 1f == 0f) 0 else 1) },
+            onValue = { value = it; saved = false },
         )
+        Text(strings.kgLabel, style = MaterialTheme.typography.labelMedium, color = Palette.textQuiet)
+        Spacer(Modifier.weight(1f))
         MiniStep(Icons.Rounded.Add) { value = (value + 0.5f).coerceAtMost(250f); saved = false }
     }
     Spacer(Modifier.height(10.dp))

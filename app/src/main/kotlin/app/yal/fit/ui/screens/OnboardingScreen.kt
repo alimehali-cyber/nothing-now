@@ -63,6 +63,8 @@ import app.yal.fit.ui.components.ChoiceTile
 import app.yal.fit.ui.components.GlassCard
 import app.yal.fit.ui.components.HairLine
 import app.yal.fit.ui.components.NoteBox
+import app.yal.fit.ui.components.NumericField
+import app.yal.fit.i18n.Strings
 import app.yal.fit.ui.components.PrimaryButton
 import app.yal.fit.ui.components.Quiet
 import app.yal.fit.ui.components.RoundIconButton
@@ -285,8 +287,8 @@ fun OnboardingScreen(
                         }
                     }
                     NumberRow(strings.ageLabel, age, 14, 80, 1, strings.n(age)) { age = it }
-                    NumberRow(strings.heightLabel, height, 140, 210, 1, strings.n(height)) { height = it }
-                    NumberRow(strings.weightLabel, weight.round2(), 40f, 200f, 0.5f, strings.kg(weight)) { weight = it }
+                    EditableNumberRow(strings, strings.heightLabel, height.toFloat(), 140f, 210f, 1f, 0, strings.cmLabel) { height = it.toInt() }
+                    EditableNumberRow(strings, strings.weightLabel, weight, 40f, 200f, 0.5f, 1, strings.kgLabel) { weight = it }
                 }
 
                 STEP_BODY -> {
@@ -536,27 +538,41 @@ private fun NumberRow(
     }
 }
 
+/**
+ * A measurement the person can either count with +/- or type with the
+ * number keyboard (see [NumericField]). Used for height and weight.
+ */
 @Composable
-private fun NumberRow(
+private fun EditableNumberRow(
+    strings: Strings,
     label: String,
     value: Float,
     min: Float,
     max: Float,
     step: Float,
-    display: String,
+    decimals: Int,
+    unit: String,
     onChange: (Float) -> Unit,
 ) {
+    fun format(v: Float) = strings.n(v, if (decimals == 0 || v % 1f == 0f) 0 else decimals)
     GlassCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.bodyMedium, color = Palette.textSoft, modifier = Modifier.weight(1f))
             MiniRound(Icons.Rounded.Remove) { if (value - step >= min) onChange(value - step) }
-            Text(
-                display,
-                style = MaterialTheme.typography.titleLarge,
-                color = Palette.text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(74.dp),
+            Spacer(Modifier.width(8.dp))
+            NumericField(
+                value = value,
+                min = min,
+                max = max,
+                decimals = decimals,
+                format = { v -> format(v) },
+                onValue = onChange,
             )
+            if (unit.isNotEmpty()) {
+                Spacer(Modifier.width(6.dp))
+                Text(unit, style = MaterialTheme.typography.labelMedium, color = Palette.textQuiet)
+            }
+            Spacer(Modifier.width(8.dp))
             MiniRound(Icons.Rounded.Add) { if (value + step <= max) onChange(value + step) }
         }
     }
@@ -633,7 +649,6 @@ private fun ReviewRow(label: String, value: String) {
     }
 }
 
-private fun Float.round2(): Float = kotlin.math.round(this * 2f) / 2f
 
 private fun Modifier.toggle(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
 

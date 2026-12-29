@@ -136,6 +136,7 @@ class EnStrings : Strings {
     override val setsLabel = "Set"
     override val repsLabel = "Reps"
     override val kgLabel = "kg"
+    override val cmLabel = "cm"
     override val rirLabel = "Reps in reserve"
     override fun rir(value: Int) = if (value == 0) "to failure" else "stop $value reps before failure"
     override fun workoutCount(value: Int) = if (value == 1) "1 workout" else "$value workouts"

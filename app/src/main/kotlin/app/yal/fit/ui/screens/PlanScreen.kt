@@ -24,9 +24,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +78,7 @@ fun PlanScreen(
     val baseNutrition = Science.nutrition(profile)
     val nutrition = Science.adjustedNutrition(profile, state.data.weights, state.data.foodEntries)
     var expanded by remember { mutableStateOf<Int?>(null) }
+    var confirmRegenerate by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -303,10 +306,34 @@ fun PlanScreen(
         }
 
         SecondaryButton(strings.methodLink, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.ArrowForward, onClick = onOpenMethod)
+        // Rebuilding changes every session, so it asks first and says what
+        // is kept (history and weights) — the copy existed but was never shown.
         SecondaryButton(strings.regenerate, modifier = Modifier.fillMaxWidth()) {
-            state.regenerate()
-            expanded = null
+            confirmRegenerate = true
         }
         Spacer(Modifier.height(8.dp))
+    }
+
+    if (confirmRegenerate) {
+        AlertDialog(
+            onDismissRequest = { confirmRegenerate = false },
+            containerColor = Palette.deep,
+            titleContentColor = Palette.text,
+            textContentColor = Palette.textSoft,
+            title = { Text(strings.regenerate) },
+            text = { Text(strings.regenerateBody) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRegenerate = false
+                    state.regenerate()
+                    expanded = null
+                }) { Text(strings.regenerate, color = Palette.mint) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRegenerate = false }) {
+                    Text(strings.cancel, color = Palette.textSoft)
+                }
+            },
+        )
     }
 }
