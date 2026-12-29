@@ -44,6 +44,8 @@ import app.yal.fit.data.ActiveSession
 import app.yal.fit.data.DayPlan
 import app.yal.fit.data.ItemRole
 import app.yal.fit.data.ReadinessEntry
+import app.yal.fit.domain.Adaptation
+import app.yal.fit.domain.MissLevel
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.Science
 import app.yal.fit.domain.ScreeningLogic
@@ -92,6 +94,8 @@ fun TodayScreen(
     val rolledForward = !doneToday && !skippedToday && scheduled != null && due != null &&
         due.index != scheduled.index
     val layoffDays = Science.daysSinceLastTraining(state.data.workouts, today)
+    val miss = Adaptation.assess(program, state.data.workouts, skips, today)
+    val comeback = Adaptation.comebackActive(state.data.workouts, today)
     val weekLogs = Schedule.workoutsThisWeek(state.data.workouts, today)
     val streak = Schedule.streak(state.data.workouts, today)
     val latestWeight = state.data.weights.lastOrNull()?.kg ?: profile.weightKg
@@ -258,6 +262,32 @@ fun TodayScreen(
                 draft = activeDraft,
                 onResume = { onStart(activeDraft.dayIndex) },
             )
+        }
+
+        // --- missed training: re-align the plan rather than carry a debt
+        // (see Adaptation). Shown only when there is something to act on.
+        if (miss.level == MissLevel.RESYNC) {
+            GlassCard {
+                Text(strings.resyncTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.resyncBody(miss.missed))
+                Spacer(Modifier.height(12.dp))
+                PrimaryButton(strings.resyncButton, modifier = Modifier.fillMaxWidth()) { state.resyncRotation() }
+            }
+        }
+        miss.suggestedDays?.let { days ->
+            GlassCard {
+                Text(strings.fewerDaysTitle, style = MaterialTheme.typography.titleMedium, color = Palette.text)
+                Spacer(Modifier.height(6.dp))
+                Quiet(strings.fewerDaysBody(miss.attendedLast21, miss.expectedLast21))
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(strings.fewerDaysButton(days), modifier = Modifier.fillMaxWidth()) {
+                    state.adoptWeeklyDays(days)
+                }
+            }
+        }
+        if (comeback) {
+            NoteBox(strings.comebackBody, accent = Palette.azure)
         }
 
         // --- readiness check-in: before the session, so today's entry can

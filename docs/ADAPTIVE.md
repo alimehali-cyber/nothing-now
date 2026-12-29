@@ -166,3 +166,16 @@ RP/Fitbod-class adaptivity:
   psngamer123/openGym (rotation vs fixed-week mode, streak freezes,
   progression-rule variants), kumodd/gymledger (in-workout swap),
   arkajyotiadhikary/gym-log issue #15 (Smart Swap design).
+
+## Missed training: what the app does now (turn 4)
+
+Engine: `domain/Adaptation.kt`. Pure functions over the program, logs and skips, covered by `AdaptationTest`.
+
+| Situation | Behaviour |
+|---|---|
+| One or two planned sessions missed | Rotation rolls the focus forward. Nothing changes. |
+| A full planned week (or more) missed | Today shows "You're behind the plan". "Continue from today" excuses the missed sessions as skips, so no debt is carried and nothing is back-filled. |
+| Chronically low adherence (under half of the last 3 weeks, 3+ planned days) | Today offers a lower training-day count based on the weekdays actually trained. History is kept. |
+| First week back after a 14+ day gap | Sets are halved for that week (comeback), in line with the deload guidance (cut volume roughly 40–60%, keep loads). Loads still come from the layoff factor, so the two reductions do not stack. The window runs from the return session for 6 days. |
+
+Still open: the streak is counted in calendar weeks, `layoffFactor` does not reach the Planner, and short-session mode is not wired into the Planner.

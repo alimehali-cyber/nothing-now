@@ -665,6 +665,15 @@ class EnStrings : Strings {
     override val invalidBackup = "This backup text is not valid."
     override val restoreReplaceTitle = "Replace your current data?"
     override val restoreReplaceBody = "Your current profile, plan, training history and weights will be replaced by this backup. This cannot be undone."
+    override val resyncTitle = "You're behind the plan"
+    override fun resyncBody(missed: Int) =
+        "$missed planned ${if (missed == 1) "session" else "sessions"} went by untrained. Missed sessions are not owed: nothing is added back. Continuing from today's focus keeps the plan in step with the calendar."
+    override val resyncButton = "Continue from today"
+    override val fewerDaysTitle = "Try fewer days"
+    override fun fewerDaysBody(attended: Int, expected: Int) =
+        "In the last three weeks you trained $attended of $expected planned sessions. A plan you can keep beats a full one you keep missing. Your history stays as it is."
+    override fun fewerDaysButton(days: Int) = "Switch to $days ${if (days == 1) "day" else "days"} a week"
+    override val comebackBody = "Easing back in: sets are reduced this week after your break. Loads still follow your last logged numbers."
     override val exportFileButton = "Save backup file"
     override val importFileButton = "Load from file"
     override val healthTitle = "Health Connect"

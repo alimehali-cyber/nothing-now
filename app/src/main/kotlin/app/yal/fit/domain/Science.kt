@@ -894,7 +894,11 @@ object Science {
         skippedSessions: List<SessionSkip>,
         today: LocalDate = LocalDate.now(),
     ): Int =
-        if (isDeload(week, experience, workouts, skippedSessions, today)) {
+        // A deload week, or the first week back after a long break (see
+        // Adaptation.comebackActive), takes roughly half the sets.
+        if (isDeload(week, experience, workouts, skippedSessions, today) ||
+            Adaptation.comebackActive(workouts, today)
+        ) {
             max(1, (sets * 0.5f).roundToInt())
         } else sets
 

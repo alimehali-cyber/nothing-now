@@ -32,6 +32,7 @@ import app.yal.fit.domain.Planner
 import app.yal.fit.domain.forPlanning
 import app.yal.fit.health.HealthConnectSync
 import app.yal.fit.reminders.ReminderScheduler
+import app.yal.fit.domain.Adaptation
 import app.yal.fit.domain.Schedule
 import app.yal.fit.domain.effectiveTrainingDays
 import app.yal.fit.i18n.EnStrings
@@ -367,6 +368,28 @@ class AppState(context: Context) {
                 trainingTimeByDay = trainingTimeByDay,
             ),
         )
+    }
+
+    /**
+     * "Continue from today": resolves every planned session that went by
+     * untrained, so the rotation's next focus is the next scheduled session
+     * from today on. Nothing is back-filled; the missed sessions are simply
+     * excused (they count as skips, so adherence is not punished for them).
+     */
+    fun resyncRotation() {
+        val program = data.program ?: return
+        val extra = Adaptation.resyncSkips(program, data.workouts, data.skippedSessions, Schedule.today())
+        if (extra.isEmpty()) return
+        update { it.copy(skippedSessions = (it.skippedSessions + extra).sortedBy { skip -> skip.dateIso }) }
+        rescheduleReminders()
+    }
+
+    /** Switches to the [days] weekdays the person actually trains on; history and start date are kept. */
+    fun adoptWeeklyDays(days: Int) {
+        val profile = data.profile ?: return
+        if (data.program == null || days < 1) return
+        val chosen = Adaptation.weekdaysToKeep(data.workouts, days, Schedule.today())
+        updateSchedule(chosen, profile.trainingTimeByDay.filterKeys { it in chosen })
     }
 
     /** "Never program this again" (or undo it). Rebuilds the plan without it. */

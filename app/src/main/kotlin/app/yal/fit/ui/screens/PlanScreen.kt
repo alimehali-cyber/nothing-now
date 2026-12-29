@@ -172,7 +172,7 @@ fun PlanScreen(
                                 }
                                 Text(
                                     strings.prescription(
-                                        if (deload && item.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
+                                        if (item.role in setOf(ItemRole.MAIN, ItemRole.SECONDARY, ItemRole.ACCESSORY, ItemRole.CORE)) {
                                             item.copy(
                                                 sets = Science.setsForWeek(
                                                     item.sets, week, profile.experience,

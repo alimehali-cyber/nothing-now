@@ -499,6 +499,13 @@ interface Strings {
     val invalidBackup: String
     val restoreReplaceTitle: String
     val restoreReplaceBody: String
+    val resyncTitle: String
+    fun resyncBody(missed: Int): String
+    val resyncButton: String
+    val fewerDaysTitle: String
+    fun fewerDaysBody(attended: Int, expected: Int): String
+    fun fewerDaysButton(days: Int): String
+    val comebackBody: String
     val exportFileButton: String
     val importFileButton: String
     val healthTitle: String
@@ -1174,6 +1181,15 @@ class FaStrings : Strings {
     override val invalidBackup = "این متن پشتیبان معتبر نیست."
     override val restoreReplaceTitle = "اطلاعات فعلی با این پشتیبان جایگزین شود؟"
     override val restoreReplaceBody = "پروفایل، برنامه، سابقهٔ تمرین و وزن‌های فعلی با محتوای این پشتیبان عوض می‌شوند. این کار برگشت ندارد."
+    override val resyncTitle = "عقب افتاده‌ای از برنامه"
+    override fun resyncBody(missed: Int) =
+        "${n(missed)} جلسهٔ برنامه‌ریزی‌شده بدون تمرین گذشت. جلسه‌های از دست‌رفته قرض نیستند و چیزی جبران نمی‌شود. از تمرکز امروز ادامه بده تا برنامه با تقویم هم‌تراز شود."
+    override val resyncButton = "ادامه از امروز"
+    override val fewerDaysTitle = "برنامهٔ کم‌تر، ولی واقعی‌تر"
+    override fun fewerDaysBody(attended: Int, expected: Int) =
+        "در سه هفتهٔ گذشته ${n(attended)} از ${n(expected)} جلسهٔ برنامه را تمرین کردی. برنامه‌ای که بتوانی ادامه بدهی، از برنامهٔ کامل ولی رهاشده بهتر است. سابقه‌ات دست نمی‌خورد."
+    override fun fewerDaysButton(days: Int) = "تغییر به ${n(days)} روز در هفته"
+    override val comebackBody = "بازگشت آرام: ست‌های این هفته بعد از وقفه کم‌تر شده‌اند. وزن‌ها همچنان از آخرین عددهای ثبت‌شده می‌آیند."
     override val exportFileButton = "ذخیره فایل پشتیبان"
     override val importFileButton = "بارگذاری از فایل"
     override val healthTitle = "اتصال به Health Connect"
