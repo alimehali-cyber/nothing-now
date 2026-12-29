@@ -43,19 +43,27 @@ class BackupTest {
     }
 
     @Test
-    fun corruptNumbersAreSanitizedOnDecode() {
+    fun corruptProfileNumbersAreClampedOnDecode() {
         // A hand-edited backup with absurd numbers must not crash the maths
         // downstream (Float.roundToInt overflows on out-of-range values):
-        // decode clamps profile fields and logged weights into sane ranges,
-        // and drops non-finite weight entries entirely.
+        // decode clamps profile fields into sane ranges.
         val restored = decodeBackup(
-            """{"lang":"FA","profile":{"name":"X","age":999,"heightCm":0,"weightKg":1000000000,"daysPerWeek":99,"minutesPerSession":45},"weights":[{"dateIso":"2026-01-01","kg":5000},{"dateIso":"2026-01-02","kg":1e999}]}""",
+            """{"lang":"FA","profile":{"name":"X","age":999,"heightCm":0,"weightKg":1000000000,"daysPerWeek":99,"minutesPerSession":45}}""",
         )!!
         val profile = restored.profile!!
         assertEquals(110, profile.age)
         assertEquals(100, profile.heightCm)
         assertEquals(600f, profile.weightKg)
         assertEquals(7, profile.daysPerWeek)
+    }
+
+    @Test
+    fun hugeAndNonFiniteWeightsAreHandledOnDecode() {
+        // 1e39 overflows Float (but not Double), so it decodes to Infinity
+        // and must be dropped; an ordinary huge value is clamped.
+        val restored = decodeBackup(
+            """{"lang":"FA","weights":[{"dateIso":"2026-01-01","kg":5000},{"dateIso":"2026-01-02","kg":1e39}]}""",
+        )!!
         assertEquals(listOf(1000f), restored.weights.map { it.kg })
     }
 
