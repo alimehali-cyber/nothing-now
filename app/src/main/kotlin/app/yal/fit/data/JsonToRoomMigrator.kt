@@ -25,8 +25,9 @@ internal const val META_JSON_MIGRATION_FROM_VERSION = "jsonMigrationFromVersion"
  *   only AFTER the transaction commits. A failed rename leaves the flag set
  *   (no re-import) and reports `archivedTo = null`.
  *
- * Not wired into startup/AppState yet: that cutover is a separate, approved
- * step. Until then the JSON store remains the live path.
+ * Wired at boot (AppState.loadMigratedData runs it before the first Room
+ * read); the rename-retry for a crash between commit and archive happens
+ * naturally because the flag check short-circuits later runs.
  */
 class JsonToRoomMigrator(
     private val db: YalDatabase,

@@ -113,6 +113,21 @@ data class UserProfile(
     val exerciseSubstitutes: Map<String, String> = emptyMap(),
 )
 
+/**
+ * Clamps the numeric profile fields into sane ranges. Applied at the decode
+ * choke point (boot file and backup import) and on profile updates, so a
+ * corrupt or hand-edited backup can never crash the nutrition maths with
+ * out-of-range values (e.g. Float.roundToInt() overflow). Identity for
+ * anything the app's own bounded steppers can produce.
+ */
+fun UserProfile.sanitized(): UserProfile = copy(
+    age = age.coerceIn(5, 110),
+    heightCm = heightCm.coerceIn(100, 260),
+    weightKg = if (weightKg.isFinite()) weightKg.coerceIn(20f, 600f) else 75f,
+    daysPerWeek = daysPerWeek.coerceIn(1, 7),
+    minutesPerSession = minutesPerSession.coerceIn(10, 480),
+)
+
 // ---------------------------------------------------------------------------
 // The exercise library (assets/exercises.json)
 // ---------------------------------------------------------------------------

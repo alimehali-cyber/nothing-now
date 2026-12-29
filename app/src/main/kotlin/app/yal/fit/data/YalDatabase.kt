@@ -20,12 +20,11 @@ data class MetaEntity(
 
 /**
  * Room database entry point holding the ten approved Phase 1B.1 tables.
- *
- * Phase 1B.2 Step 2: the full data model, DAOs and `YalRepository` exist and
- * are tested, but this database is still not instantiated by the app — the
- * existing JSON persistence (see `Store.kt`) remains the live path, and no
- * JSON -> Room migration or AppState wiring happens in this step. Schema
- * export is on and the generated schema is checked in.
+ * This is the app's live store (Phase 1 cutover): AppState reads/writes the
+ * snapshot through [YalRepository], and the legacy JSON file is consumed
+ * once by [JsonToRoomMigrator] at boot. Schema export is on and the
+ * generated schema is checked in; any future version bump needs an explicit
+ * migration here — there is intentionally no destructive fallback.
  */
 @Database(
     entities = [

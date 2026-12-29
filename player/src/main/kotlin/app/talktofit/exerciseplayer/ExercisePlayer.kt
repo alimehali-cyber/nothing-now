@@ -53,7 +53,9 @@ fun ExercisePlayer(
                 shown.sex = sex
                 view.load(exercise, sex, library)
             }
-            if (muscle != null) view.muscle = muscle
+            // Null means "no isolation": reset to 0 (the setter ignores
+            // unchanged values, so this is free on ordinary recompositions).
+            view.muscle = muscle ?: 0
             if (shown.frame != frame) {
                 shown.frame = frame
                 frame?.let(view::seek)

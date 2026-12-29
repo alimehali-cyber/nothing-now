@@ -83,7 +83,13 @@ object HealthConnectSync {
             time = time,
             zoneOffset = offsetAt(time),
             weight = Mass.kilograms(kg.toDouble()),
-            metadata = Metadata.manualEntry(),
+            // Deterministic id + fresh version: re-weighing the same day
+            // upserts the one record instead of stacking duplicates.
+            metadata = Metadata.manualEntry(
+                clientRecordId = "yal-weight-$dateIso",
+                clientRecordVersion = System.currentTimeMillis(),
+                device = null,
+            ),
         )
         runCatching { client.insertRecords(listOf(record)) }
     }
@@ -92,14 +98,14 @@ object HealthConnectSync {
     suspend fun writeWorkout(context: Context, log: WorkoutLog, title: String?) {
         val end = Instant.now()
         val start = end.minusSeconds(log.seconds.coerceAtLeast(60).toLong())
-        insertSession(context, start, end, title)
+        insertSession(context, start, end, title, clientRecordId = "yal-workout-${log.id}")
     }
 
     /** A past workout (backfill after enabling): anchored at noon of its day. */
     suspend fun writePastWorkout(context: Context, log: WorkoutLog, title: String?) {
         val start = noonOf(log.dateIso)
         val end = start.plusSeconds(log.seconds.coerceAtLeast(60).toLong())
-        insertSession(context, start, end, title)
+        insertSession(context, start, end, title, clientRecordId = "yal-workout-${log.id}")
     }
 
     private suspend fun insertSession(
@@ -107,6 +113,7 @@ object HealthConnectSync {
         start: Instant,
         end: Instant,
         title: String?,
+        clientRecordId: String,
     ) {
         val client = client(context) ?: return
         if (!grantedPermissions(context).containsAll(writePermissions)) return
@@ -117,7 +124,13 @@ object HealthConnectSync {
             endZoneOffset = offsetAt(end),
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
             title = title,
-            metadata = Metadata.manualEntry(),
+            // Same log id upserts one session instead of duplicating on
+            // every re-enable/backfill (see writeWeight).
+            metadata = Metadata.manualEntry(
+                clientRecordId = clientRecordId,
+                clientRecordVersion = System.currentTimeMillis(),
+                device = null,
+            ),
         )
         runCatching { client.insertRecords(listOf(record)) }
     }

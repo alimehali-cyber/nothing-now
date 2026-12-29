@@ -43,6 +43,23 @@ class BackupTest {
     }
 
     @Test
+    fun corruptNumbersAreSanitizedOnDecode() {
+        // A hand-edited backup with absurd numbers must not crash the maths
+        // downstream (Float.roundToInt overflows on out-of-range values):
+        // decode clamps profile fields and logged weights into sane ranges,
+        // and drops non-finite weight entries entirely.
+        val restored = decodeBackup(
+            """{"lang":"FA","profile":{"name":"X","age":999,"heightCm":0,"weightKg":1000000000,"daysPerWeek":99,"minutesPerSession":45},"weights":[{"dateIso":"2026-01-01","kg":5000},{"dateIso":"2026-01-02","kg":1e999}]}""",
+        )!!
+        val profile = restored.profile!!
+        assertEquals(110, profile.age)
+        assertEquals(100, profile.heightCm)
+        assertEquals(600f, profile.weightKg)
+        assertEquals(7, profile.daysPerWeek)
+        assertEquals(listOf(1000f), restored.weights.map { it.kg })
+    }
+
+    @Test
     fun legacyProfileWithoutWeekdayChoiceDerivesSpacedDays() {
         // A profile saved before weekday choice existed: only the count is stored.
         val restored = decodeBackup(

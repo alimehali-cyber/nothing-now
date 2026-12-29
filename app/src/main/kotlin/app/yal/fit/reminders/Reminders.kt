@@ -127,10 +127,12 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 }
 
-/** Alarms do not survive a reboot; rebuild them from the stored snapshot. */
+/** Alarms do not survive a reboot (or an app update); rebuild from the snapshot. */
 class ReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
         runCatching {
             val app = context.applicationContext
             val db = Room.databaseBuilder(app, YalDatabase::class.java, YalDatabase.DATABASE_NAME).build()

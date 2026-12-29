@@ -731,7 +731,7 @@ object Science {
             perHand -> 2f
             else -> 5f
         }
-        fun round(kg: Float) = (max(step, (kg / step).roundToInt() * step))
+        fun round(kg: Float) = (max(step, (kg / step).coerceIn(0f, 1_000_000f).roundToInt() * step))
         val mid = round(value)
         return LoadSuggestion(
             kg = mid,
@@ -973,7 +973,8 @@ object Science {
             else -> base
         }
         if (deload) next *= 0.8f
-        return max(stepKg, (next / stepKg).roundToInt() * stepKg)
+        if (stepKg <= 0f) return next.coerceAtLeast(0f)
+        return max(stepKg, (next / stepKg).coerceIn(0f, 1_000_000f).roundToInt() * stepKg)
     }
 
     /**

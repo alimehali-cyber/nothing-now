@@ -46,7 +46,28 @@ fun decodeAppData(text: String): DecodeOutcome {
     if (version > SCHEMA_VERSION) return DecodeOutcome.NewerVersion
     val migrated = if (version < SCHEMA_VERSION) migrateJsonObject(root, version) else root
     return try {
-        DecodeOutcome.Ok(yalJson.decodeFromJsonElement(AppData.serializer(), migrated), version)
+        val decoded = yalJson.decodeFromJsonElement(AppData.serializer(), migrated)
+        // Hygiene at the one decode choke point (boot file and backups):
+        // clamp profile numbers and logged weights/sets into sane ranges so
+        // a corrupt or hand-edited file can never crash maths downstream.
+        // Identity for anything the app itself wrote.
+        val clean = decoded.copy(
+            profile = decoded.profile?.sanitized(),
+            weights = decoded.weights
+                .filter { it.kg.isFinite() }
+                .map { it.copy(kg = it.kg.coerceIn(0f, 1000f)) },
+            workouts = decoded.workouts.map { log ->
+                log.copy(
+                    sets = log.sets.map { set ->
+                        set.copy(
+                            weightKg = if (set.weightKg.isFinite()) set.weightKg.coerceIn(0f, 5000f) else 0f,
+                            reps = set.reps.coerceIn(0, 10_000),
+                        )
+                    },
+                )
+            },
+        )
+        DecodeOutcome.Ok(clean, version)
     } catch (e: Exception) {
         DecodeOutcome.Unreadable
     }

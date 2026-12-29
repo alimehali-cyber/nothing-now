@@ -19,6 +19,7 @@ import app.yal.fit.data.ReadinessEntry
 import app.yal.fit.data.SessionSkip
 import app.yal.fit.data.Sex
 import app.yal.fit.data.ThemeMode
+import app.yal.fit.data.sanitized
 import app.yal.fit.data.UserProfile
 import app.yal.fit.data.WeightEntry
 import app.yal.fit.data.WorkoutLog
@@ -339,7 +340,8 @@ class AppState(context: Context) {
      * silently put the person back on week one. The plan is open-ended, so the
      * current week number survives a rebuild untouched.
      */
-    fun updateProfile(profile: UserProfile, rebuild: Boolean = true) {
+    fun updateProfile(rawProfile: UserProfile, rebuild: Boolean = true) {
+        val profile = rawProfile.sanitized()
         val current = library
         val normalized = profile.normalizedSchedule()
         val start = data.program?.startDateIso ?: Schedule.iso(Schedule.today())
