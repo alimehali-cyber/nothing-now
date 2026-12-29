@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.yal.fit.data.VolumeRow
 import app.yal.fit.i18n.Strings
@@ -50,15 +51,19 @@ fun VolumeBar(row: VolumeRow, name: String, strings: Strings, modifier: Modifier
                 .height(12.dp)
                 .padding(horizontal = 4.dp),
         ) {
+            // Canvas coordinates are physical: mirror the segments in RTL so
+            // bars grow from the start (right) edge like the labels do.
+            val rtl = layoutDirection == LayoutDirection.Rtl
             val h = size.height
             val radius = CornerRadius(h / 2, h / 2)
             drawRoundRect(Palette.strokeSoft, size = Size(size.width, h), cornerRadius = radius)
             val bandStart = (row.minRecommended / ceiling).coerceIn(0f, 1f) * size.width
             val bandEnd = (row.maxUseful / ceiling).coerceIn(0f, 1f) * size.width
+            val bandWidth = (bandEnd - bandStart).coerceAtLeast(2f)
             drawRoundRect(
                 Palette.azure.copy(alpha = 0.22f),
-                topLeft = Offset(bandStart, 0f),
-                size = Size((bandEnd - bandStart).coerceAtLeast(2f), h),
+                topLeft = Offset(if (rtl) size.width - bandStart - bandWidth else bandStart, 0f),
+                size = Size(bandWidth, h),
                 cornerRadius = radius,
             )
             // Direct sets are solid; indirect sets (rows saved before the
@@ -69,15 +74,17 @@ fun VolumeBar(row: VolumeRow, name: String, strings: Strings, modifier: Modifier
             val indirectSets = if (accounted > 0f) row.indirectSets else 0f
             val directWidth = (directSets / ceiling).coerceIn(0f, 1f) * size.width
             val indirectWidth = (indirectSets / ceiling).coerceIn(0f, 1f) * size.width
+            val directShown = directWidth.coerceAtLeast(3f)
             drawRoundRect(
                 Palette.mint,
-                size = Size(directWidth.coerceAtLeast(3f), h),
+                topLeft = Offset(if (rtl) size.width - directShown else 0f, 0f),
+                size = Size(directShown, h),
                 cornerRadius = radius,
             )
             if (indirectWidth > 0f) {
                 drawRoundRect(
                     Palette.azure.copy(alpha = 0.55f),
-                    topLeft = Offset(directWidth, 0f),
+                    topLeft = Offset(if (rtl) size.width - directWidth - indirectWidth else directWidth, 0f),
                     size = Size(indirectWidth, h),
                     cornerRadius = radius,
                 )
@@ -119,10 +126,13 @@ fun WeightChart(
                 return@Canvas
             }
             val stepX = size.width / (points.size - 1)
+            // Mirror positions in RTL: the first/last labels below sit at the
+            // right/left ends (Row flips), so point 0 must sit at the right.
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            fun x(index: Int) = if (rtl) size.width - index * stepX else index * stepX
             val line = Path()
             points.forEachIndexed { index, value ->
-                val x = index * stepX
-                if (index == 0) line.moveTo(x, y(value)) else line.lineTo(x, y(value))
+                if (index == 0) line.moveTo(x(index), y(value)) else line.lineTo(x(index), y(value))
             }
             val area = Path().apply {
                 addPath(line)
@@ -138,8 +148,7 @@ fun WeightChart(
             if (trendShown.isNotEmpty()) {
                 val trendPath = Path()
                 trendShown.forEachIndexed { index, value ->
-                    val x = index * stepX
-                    if (index == 0) trendPath.moveTo(x, y(value)) else trendPath.lineTo(x, y(value))
+                    if (index == 0) trendPath.moveTo(x(index), y(value)) else trendPath.lineTo(x(index), y(value))
                 }
                 drawPath(
                     trendPath,
@@ -152,8 +161,8 @@ fun WeightChart(
                 )
             }
             points.forEachIndexed { index, value ->
-                drawCircle(Palette.deep, radius = 3.5.dp.toPx(), center = Offset(index * stepX, y(value)))
-                drawCircle(accent, radius = 2.2.dp.toPx(), center = Offset(index * stepX, y(value)))
+                drawCircle(Palette.deep, radius = 3.5.dp.toPx(), center = Offset(x(index), y(value)))
+                drawCircle(accent, radius = 2.2.dp.toPx(), center = Offset(x(index), y(value)))
             }
         }
         if (labels.isNotEmpty()) {

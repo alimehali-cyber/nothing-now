@@ -89,7 +89,9 @@ fun ExerciseScreen(
     // sixty times a second would recompose the page for nothing, so the frames
     // land in a plain counter and the slider reads it a few times a second.
     val liveFrame = remember(exerciseId) { java.util.concurrent.atomic.AtomicInteger(0) }
-    LaunchedEffect(playing) {
+    // Keyed on the counter too: switching exercise mid-play must restart
+    // the ticker against the new exercise's counter, not the old one's.
+    LaunchedEffect(playing, liveFrame) {
         while (playing) {
             frame = liveFrame.get()
             kotlinx.coroutines.delay(120)

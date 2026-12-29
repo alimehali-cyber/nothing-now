@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import app.yal.fit.ui.theme.Palette
 import app.yal.fit.ui.theme.SquircleShape
@@ -209,12 +210,17 @@ fun Modifier.glass(
                 with(drawContext.canvas) {
                     save()
                     clipPath(path)
-                    // Light falling across the pane from the top-left.
+                    // Light falling across the pane from the top-start corner.
+                    val rtl = layoutDirection == LayoutDirection.Rtl
                     drawRect(
                         brush = Brush.linearGradient(
                             colors = listOf(Palette.glassSheen, Color.Transparent),
-                            start = Offset.Zero,
-                            end = Offset(size.width * 0.72f, size.height * 0.62f),
+                            start = if (rtl) Offset(size.width, 0f) else Offset.Zero,
+                            end = if (rtl) {
+                                Offset(size.width * 0.28f, size.height * 0.62f)
+                            } else {
+                                Offset(size.width * 0.72f, size.height * 0.62f)
+                            },
                         ),
                     )
                     // Thickness: the foot of the pane darkens like glass edge-on.
